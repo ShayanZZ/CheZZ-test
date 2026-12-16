@@ -99,6 +99,7 @@ export function TooltipHost() {
       ref={box}
       class={`tip-pop${tip ? ' on' : ''}`}
       role="tooltip"
+      aria-live="polite"
       popover="manual"
       style={{ left: `${place.left}px`, top: `${place.top}px` }}
     >

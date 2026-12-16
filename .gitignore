@@ -15,3 +15,4 @@ tools/vision/.cache/
 tools/openings/.cache/
 test-results/
 playwright-report/
+.wrangler/

@@ -1,5 +1,13 @@
 # Changelog
 
+## m5n (2026-12-16): install button, Cloudflare Workers
+
+- Added an Install button to the top bar, shown when the browser offers installation.
+- Added `wrangler.jsonc` for Cloudflare Workers.
+- Cloudflare no longer sends one-year cache headers: Workers applied them to "not found" answers too.
+- Tooltips are now a polite live region (accessibility audit).
+- Dependabot waits 14 days and skips TypeScript majors; CI lists failed browser tests on the run page.
+
 ## m5m (2026-12-16): Docker without a domain
 
 - Fixed: the HTTP-only Compose command failed with "CHEZZ_DOMAIN is missing". Caddy now checks it when it starts.

@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-16 (build `CheZZ-m5m`).
+Last updated: 2026-12-16 (build `CheZZ-m5n`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -166,6 +166,11 @@ responsive layout · keyboard shortcuts.
 - [ ] M5 Release hardening
 
 ## 7. Current state
+
+**`CheZZ-m5n`:** Vercel deployed (preset "Other"). Cloudflare moved to Workers static assets (`wrangler.jsonc`). Install button
+added. Workers config tested with `wrangler dev`; long cache rules removed from `_headers`. CI `e2e` failed on the first push;
+all 69 ran here without a failure (in groups), so read the names on the next run (GitHub annotations). **Not finished:** piece sets (4 of the planned
+Classic, Symmetric and about 7 more: Modern and Geometric exist). `v1.0.0` waits for green CI; the owner asks for the remaining sets.
 
 **`CheZZ-m5m`:** fixed the HTTP-only Compose command (a required variable in the `https` profile stopped it); added the Cloudflare
 and Vercel build variables to DEPLOY. A git clone of the repo installs and builds. The owner has a step-by-step deploy guide

@@ -2,12 +2,12 @@
 
 All targets serve `apps/web/dist` (`pnpm build`) with the headers in `apps/web/public/_headers`.
 
-| Target           | Setup                                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel           | Import the repo; `vercel.json` sets install, build, output and headers. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used.                                              |
-| Cloudflare Pages | Build command `pnpm build`, output `apps/web/dist`. Set `PNPM_VERSION` to the version in `packageManager` (the build image defaults to pnpm 10). `_headers` is copied from `public/`. |
-| VPS (Docker)     | `docker compose -f deploy/docker-compose.yml up -d --build`; add `--profile https` and set `CHEZZ_DOMAIN` for TLS.                                                                    |
-| Single file      | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (3.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release.             |
+| Target             | Setup                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel             | Import the repo; `vercel.json` sets install, build, output and headers. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used.                                  |
+| Cloudflare Workers | Import the repo. Build command `pnpm build`, deploy command `npx wrangler@4.170.0 deploy`; `wrangler.jsonc` does the rest.                                                |
+| VPS (Docker)       | `docker compose -f deploy/docker-compose.yml up -d --build`; add `--profile https` and set `CHEZZ_DOMAIN` for TLS.                                                        |
+| Single file        | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (3.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release. |
 
 ## Requirements
 
@@ -32,7 +32,7 @@ only after pressing Download in Settings. If a host cannot take that much output
 Settings then says that this site does not offer the strong engine.
 
 Chunk names contain the first 10 hex digits of the WASM's SHA-256 (`stockfish-19.<hash>.wasm.001`), so they are cached for
-a year as immutable (`vercel.json`, `_headers`, `deploy/nginx/nginx.conf`) and a new Stockfish release gets new names.
+a year as immutable (`vercel.json`, `deploy/nginx/nginx.conf`; not on Cloudflare, see `_headers`) and a new Stockfish release gets new names.
 `engine-packs.json` is `no-cache`. nginx adds the long `Cache-Control` only to successful responses, so a missing chunk is
 never cached.
 
@@ -54,9 +54,8 @@ Checked against the vendors' documentation on 2026-12-15.
   `engine-packs.json`, the fallback to `index.html`, gzip.
 - Caddy: `caddy validate` on `deploy/Caddyfile` (Caddy 2.11.9).
 - The single-file build and the size guard, in CI and in the browser tests.
-- Cloudflare Pages, local runtime (`wrangler pages dev`, 4.170.0): headers on the page, `sw.js`, assets and
-  `engine-packs.json`; a missing asset or engine chunk answers 404 with `no-store`. This relies on `public/404.html`:
-  without it Pages answers any unknown path with the app's page, and the one-year cache rules would apply to it.
+- Cloudflare Workers, local runtime (`wrangler dev`, 4.170.0): the service worker installs, the page is cross-origin
+  isolated and opens offline, and a missing asset or engine chunk answers 404 without a long cache.
 - The Docker build stage, replayed step by step on a clean copy of the repository (no Docker daemon).
 - Not validated: the Docker image itself, and real Vercel and Cloudflare deployments. Do the checks below on the first
   real deployment of each.

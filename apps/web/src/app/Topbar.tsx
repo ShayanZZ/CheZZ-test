@@ -1,6 +1,7 @@
 import { useSlidingMark } from '../ui/motion';
 import { PIECE_SETS, pieceSetById } from '@chezz/pieces';
 import { t, tKey } from '../i18n';
+import { installApp, installOffer } from '../pwa/install';
 import { BOARD_THEMES, settings, updateSettings } from '../storage/settings';
 import { BrandMark } from '../ui/BrandMark';
 import { Icon } from '../ui/Icon';
@@ -23,6 +24,17 @@ export function Topbar({ onSettings }: { onSettings: () => void }) {
         <h1 class="brand-name">{t('app.name')}</h1>
       </div>
       <div class="top-actions">
+        {installOffer.value && (
+          <button
+            type="button"
+            class="icon-btn"
+            title={t('topbar.install')}
+            aria-label={t('topbar.install')}
+            onClick={installApp}
+          >
+            <Icon name="download" />
+          </button>
+        )}
         <Menu
           title={t('topbar.appearance')}
           iconOnly

@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 90_000,
   // One at a time: each test runs the engine, and parallel runs make slower computers time out.
   workers: 1,
+  // On GitHub, failed tests are also listed as annotations on the run page.
+  reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
     viewport: { width: 1280, height: 800 },

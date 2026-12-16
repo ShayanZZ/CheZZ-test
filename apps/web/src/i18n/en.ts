@@ -3,6 +3,7 @@ const messages = {
   'app.tagline': 'Play, analyse and review chess — online or offline.',
   'topbar.appearance': 'Appearance: board colours and piece set',
   'topbar.settings': 'Open settings',
+  'topbar.install': 'Install CheZZ',
   'topbar.theme': 'Board colours',
   'topbar.pieces': 'Piece set',
   'topbar.sound.on': 'Sound effects are on. Select to mute.',

@@ -3,9 +3,17 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # Releases younger than 14 days are not adopted.
+    cooldown: { default-days: 14 }
+    # typescript-eslint does not support the next TypeScript major yet.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    # Releases younger than 14 days are not adopted.
+    cooldown: { default-days: 14 }

@@ -1,0 +1,9 @@
+// Cloudflare Workers, static assets only. Headers come from apps/web/public/_headers.
+{
+  "name": "chezz",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "404-page",
+  },
+}
