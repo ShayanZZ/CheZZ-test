@@ -1,0 +1,17 @@
+{
+  "name": "@chezz/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "Scaffold for online multiplayer (WebSocket rooms). Not built yet.",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@chezz/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@chezz/config": "workspace:*"
+  }
+}

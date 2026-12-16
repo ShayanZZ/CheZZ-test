@@ -1,0 +1,5 @@
+{
+  "extends": "@chezz/config/tsconfig.node.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["*.config.ts", "vite.shared.ts"]
+}

@@ -1,0 +1,559 @@
+/* Player strips */
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: var(--bsz, 600px);
+  max-width: 100%;
+  min-height: var(--row-h);
+  padding: 6px 12px;
+  overflow: hidden;
+  background: var(--plate-grad);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition:
+    box-shadow var(--dur-smooth) var(--ease-smooth),
+    border-color var(--dur-smooth) var(--ease-smooth);
+}
+.plate.active {
+  border-color: var(--brass-line);
+  box-shadow: var(--glow-active);
+}
+.plate-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.plate-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brass);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.plate.active .plate-dot {
+  opacity: 1;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.plate-name {
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.plate-badge {
+  padding: 2px 7px;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--brass);
+  border: 1px solid rgb(212 169 78 / 40%);
+  border-radius: var(--r-pill);
+}
+.plate-badge.strong {
+  color: var(--bg-0);
+  background: var(--brass);
+  border-color: var(--brass);
+}
+.plate-think {
+  display: inline-flex;
+  gap: 3px;
+  max-width: 0;
+  margin-left: 5px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width var(--dur-smooth) var(--ease-smooth),
+    opacity var(--dur-smooth) var(--ease-smooth);
+}
+.plate-think.on {
+  max-width: 26px;
+  opacity: 1;
+}
+.plate-think i {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brass);
+  animation: blink 1s infinite;
+}
+.plate-think i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.plate-think i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.clock {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 1.19rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition:
+    color var(--dur-smooth) var(--ease-smooth),
+    border-color var(--dur-smooth) var(--ease-smooth);
+}
+.plate.active .clock,
+.clock.running {
+  color: var(--ink);
+  border-color: rgb(212 169 78 / 35%);
+}
+.clock.low.running {
+  color: var(--danger);
+  animation: tick-down 0.8s steps(2) infinite;
+}
+
+/* Side panel */
+.status-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--row-h);
+  padding-block: 5px;
+}
+.status-main {
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.status-main.check {
+  color: var(--danger-text);
+}
+.status-main.win {
+  color: var(--brass);
+}
+.status-sub {
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+.btn-row.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/*
+ * The game's own buttons. Every cell is wide enough for its label with room to spare: a label that does not fit on
+ * one line wraps under the icon (balanced), and the height is the same for four and for five buttons. The Draw cell
+ * is a column that opens and closes (0fr to 1fr), so the other buttons slide aside instead of jumping.
+ */
+.btn-row.actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0fr) repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  margin-inline: -3px;
+  transition: grid-template-columns var(--dur-smooth) var(--ease-smooth);
+}
+.btn-row.actions.has-draw {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.btn-row.actions > .btn {
+  min-height: var(--row-h);
+  margin-inline: 3px;
+  padding: 6px 5px;
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.btn-row.actions > .btn > span {
+  overflow: visible;
+  text-wrap: balance;
+}
+.btn-row.actions:not(.has-draw) > .draw-slot {
+  margin-inline: 0;
+  padding-inline: 0;
+  overflow: hidden;
+  border-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.claim-row {
+  padding-top: 7px;
+}
+.btn-row.foot {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  margin-top: 0;
+}
+/* Like the game's own buttons above: a label that does not fit on one line (Board editor) wraps under its icon. */
+.btn-row.foot .btn.stacked {
+  min-height: var(--row-h);
+  padding-inline: 2px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.btn-row.foot .btn.stacked > span {
+  overflow: visible;
+  text-wrap: balance;
+}
+.btn-row .btn {
+  padding-inline: 6px;
+}
+.chips.grid4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px;
+}
+.chips.grid4 .chip,
+.chips.grid3 .chip {
+  overflow: hidden;
+  padding-inline: 6px;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+/* Moves */
+.moves-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.moves-head .card-title {
+  margin: 0;
+}
+.nav {
+  display: flex;
+  gap: 5px;
+}
+.movelist {
+  /* Room under the buttons above: the card pulls the list up under them, so this has to be generous. */
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 2.4em 1fr 1fr;
+  grid-auto-rows: min-content;
+  row-gap: 2px;
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brass-2) var(--well);
+}
+@media (width > 980px) {
+  .movelist {
+    max-height: none;
+  }
+}
+.mv-num {
+  padding: 3px 0;
+  color: var(--faint);
+}
+.mv {
+  padding: 3px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  transition: background 0.12s;
+}
+.mv:hover {
+  background: rgb(255 255 255 / 7%);
+}
+.mv.current {
+  font-weight: 700;
+  color: var(--ink-warm);
+  background: rgb(212 169 78 / 20%);
+}
+.moves-empty {
+  grid-column: 1 / -1;
+  padding: 8px 0;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+.link {
+  font-family: var(--font-sans);
+}
+
+/* Pieces a side has taken, small and overlapping, with the material lead after them. */
+.plate-caps {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-inline: 10px;
+  overflow: hidden;
+}
+.cap-group {
+  display: inline-flex;
+  margin-left: 6px;
+}
+.cap-group:first-child {
+  margin-left: 0;
+}
+.cap {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin-left: -6px;
+  --piece-fill: var(--piece-white-fill);
+  --piece-stroke: var(--piece-white-stroke);
+}
+.cap:first-child {
+  margin-left: 0;
+}
+.cap.black {
+  --piece-fill: var(--piece-black-fill);
+  --piece-stroke: var(--piece-black-stroke);
+}
+.cap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cap-lead {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Export dialog: tabs, then one panel per format (the layout follows the original CheZZ). */
+.dl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.dl-tab {
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  transition:
+    color var(--dur-smooth) var(--ease-smooth),
+    background var(--dur-smooth) var(--ease-smooth),
+    border-color var(--dur-smooth) var(--ease-smooth);
+}
+.dl-tab:hover {
+  color: var(--ink);
+}
+.dl-tab.on {
+  color: var(--ink-warm);
+  background: var(--brass-wash);
+  border-color: var(--brass);
+}
+.export-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.export-text {
+  min-height: 190px;
+}
+.export-canvas {
+  align-self: center;
+  width: min(100%, 420px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+}
+.export-canvas.video {
+  width: min(100%, 340px);
+  background: #16211b;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.export-actions {
+  display: flex;
+  gap: 8px;
+}
+.export-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+.vp-transport {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.vp-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition:
+    background var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth);
+}
+.vp-btn:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+.vp-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.vp-btn.on {
+  color: var(--ink-warm);
+  background: var(--brass-wash);
+  border-color: var(--brass);
+}
+.vp-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.vp-btn svg path[d^='M7 4.8'] {
+  fill: currentcolor;
+}
+.vp-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+.trimbar {
+  position: relative;
+  height: 46px;
+  margin: 4px 8px 0;
+  cursor: pointer;
+  touch-action: none;
+  background: rgb(0 0 0 / 35%);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.trim-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: rgb(212 169 78 / 28%);
+  border-radius: 6px;
+}
+.trim-handle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  z-index: 2;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: var(--brass);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
+}
+.trim-handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  content: '';
+  background: var(--brass-ink);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  pointer-events: none;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 70%);
+}
+.vp-progress {
+  height: 8px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 40%);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.vp-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass-2), var(--brass));
+  transition: width 0.2s;
+}
+.vp-progress-label {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.resume-facts {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.resume-facts li:first-child {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--ink-warm);
+}
+
+/* A line for a notable state (check, result, engine problem, viewing an earlier position) inside the moves card. */
+.status-card.note {
+  min-height: 0;
+  padding: 2px 0 8px;
+  background: none;
+  border: 0;
+}
+
+/* Phones: shorter player strips (name and clock), more room for the board. */
+@media (max-width: 980px) {
+  .plate {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+}

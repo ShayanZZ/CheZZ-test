@@ -1,0 +1,4 @@
+{
+  "extends": "@chezz/config/tsconfig.node.json",
+  "include": ["src"]
+}

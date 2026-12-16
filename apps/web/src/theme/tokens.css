@@ -1,0 +1,208 @@
+/*
+ * Design tokens. Values are measured from the original CheZZ.html (see docs/DESIGN.md).
+ * Everything else in the app reads these variables; nothing hard-codes a colour, radius, shadow or duration.
+ */
+:root {
+  color-scheme: dark;
+
+  /* The window in layout pixels; smaller than the window itself only while the page is scaled down (see app/scale.ts). */
+  --app-w: 100vw;
+  --app-h: 100dvh;
+
+  /* Surfaces */
+  --bg-0: #0b1310;
+  --bg-1: #122019;
+  --panel: #141f1a;
+  --panel-2: #0f1814;
+  --panel-raised: #16211b;
+  --card-grad: linear-gradient(180deg, var(--panel), var(--panel-2));
+  --plate-grad: linear-gradient(180deg, #16221c, #111b16);
+  --modal-base: #121d17;
+  --modal-grad: linear-gradient(180deg, #1a2820, var(--modal-base));
+  --tip-grad: linear-gradient(180deg, #1d2b23, #131e18);
+  --frame-grad: linear-gradient(160deg, #27352c, #17221c 70%);
+  --well: rgb(0 0 0 / 28%);
+  --well-strong: rgb(0 0 0 / 40%);
+  --veil: rgb(6 10 8 / 68%);
+
+  /* Text */
+  --ink: #ece7d8;
+  --ink-warm: #f2dcab;
+  --muted: #93a396;
+  --faint: #5d6f63;
+
+  /* Lines and fills */
+  --line: rgb(236 231 216 / 9%);
+  --line-strong: rgb(236 231 216 / 30%);
+  --line-modal: rgb(236 231 216 / 14%);
+  --fill-1: rgb(255 255 255 / 3%);
+  --fill-2: rgb(255 255 255 / 5%);
+  --fill-3: rgb(255 255 255 / 8%);
+
+  /* Brand and signal colours */
+  --brass: #d4a94e;
+  --brass-2: #b98d33;
+  --brass-3: #7d6126;
+  --brass-ink: #1b1406;
+  --brass-wash: rgb(212 169 78 / 16%);
+  --brass-line: rgb(212 169 78 / 45%);
+  --danger: #d96459;
+  --danger-ink: #f0b0a8;
+  --danger-text: #f0a396;
+  --good: #8fbf77;
+  --hint: #5ab0ff;
+
+  /* Move ratings from the game review. Every rating also has a symbol and a text label: colour is never the only cue. */
+  --class-great: #5ab0ff;
+  --class-best: #8fbf77;
+  --class-excellent: #b4d79e;
+  --class-good: #93a396;
+  --class-inaccuracy: #e6cc55;
+  --class-mistake: #ea9a45;
+  --class-blunder: #e0675c;
+  --class-book: #b39a74;
+  --class-forced: #93a396;
+
+  --on-class: #0b1310;
+
+  /* The evaluation bar and graph: White's share is light, Black's is dark. */
+  --eval-white: #ece7d8;
+  --eval-black: #2a2d2b;
+  --on-eval-white: #1b1f1d;
+
+  /* Colours a person can change in Settings, Colours. The app writes the saved values to <html> (`storage/colors.ts`);
+     these are the defaults used until it does. */
+  --piece-white-fill: #f5f0e4;
+  --piece-white-stroke: #1b1f1d;
+  --piece-black-fill: #3b403d;
+  --piece-black-stroke: #ece6d6;
+  --c-last: #e9b24a;
+  --c-check: #e03c32;
+  --arrow-best: #4696ff;
+  --arrow-alt: #ffaa1e;
+
+  /* Marks and arrows the person draws on the board with the right mouse button (`features/board/shapes.ts`): red by
+     default, green with Shift, blue with Ctrl or Cmd, yellow with Alt. Chosen to stay apart from the engine's blue and
+     orange arrows and readable on every board colour. */
+  --shape-red: #e5484d;
+  --shape-green: #34c759;
+  --shape-blue: #2f6fe0;
+  --shape-yellow: #f5d142;
+
+  /* Type */
+  --font-serif: 'Palatino Linotype', palatino, 'Book Antiqua', 'Iowan Old Style', georgia, serif;
+  --font-sans:
+    'Avenir Next', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', consolas, menlo, monospace;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-2xl: 16px;
+  --r-pill: 99px;
+
+  /* Elevation */
+  --shadow-card: 0 14px 34px -22px rgb(0 0 0 / 80%);
+  --shadow-pop: 0 18px 44px -16px rgb(0 0 0 / 85%);
+  --shadow-modal: 0 40px 90px -30px rgb(0 0 0 / 90%);
+  --shadow-tip: 0 22px 48px -18px rgb(0 0 0 / 95%), 0 0 0 1px rgb(0 0 0 / 40%);
+  --shadow-board:
+    0 30px 60px -25px rgb(0 0 0 / 75%), 0 4px 14px rgb(0 0 0 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+  --glow-active: 0 0 0 1px rgb(212 169 78 / 18%), 0 6px 22px -12px rgb(212 169 78 / 35%);
+
+  /* Motion. Phones use shorter durations (see below); reduced motion turns movement off (global.css). */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-menu: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-rise: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.6, 0.4, 1);
+  --dur-fast: 150ms;
+  --dur-smooth: 300ms;
+  --dur-exit: 160ms;
+  --dur-piece: 250ms;
+
+  /* Layout */
+  --gap: 8px;
+  /* One height for every full-width row beside the board: the player strips, the status card and the buttons in the
+     panel's foot row, so the panel lines up with the board column at the top and at the bottom. */
+  --row-h: 60px;
+  --eval-col: 24px;
+  --panel-w: 320px;
+  /* The bar is 56px tall (12px above, 44px buttons); the rest is the clear space between the buttons and the first strip. */
+  --topbar-h: 66px;
+  /* Space the board column leaves free at the top. `useTopFit` lowers it to a small margin when the brand and the buttons fit beside the board. */
+  --top-reserve: var(--topbar-h);
+  --touch: 44px;
+  --z-bg: -1;
+  --z-topbar: 30;
+  --z-modal: 100;
+  --z-toast: 120;
+  --z-ghost: 130;
+  --z-tip: 200;
+}
+
+@media (width <= 600px) {
+  :root {
+    --dur-smooth: 150ms;
+  }
+}
+
+/* Board themes: square colours, coordinate colours and highlights. */
+:root,
+:root[data-theme='green'] {
+  --sq-light: #eeeed2;
+  --sq-dark: #769656;
+}
+:root[data-theme='walnut'] {
+  --sq-light: #e3c193;
+  --sq-dark: #9e6b45;
+}
+:root[data-theme='slate'] {
+  --sq-light: #dee3e6;
+  --sq-dark: #7c96aa;
+}
+:root[data-theme='ink'] {
+  --sq-light: #e6e1d3;
+  --sq-dark: #55605b;
+}
+:root[data-theme='brown'] {
+  --sq-light: #efd9b7;
+  --sq-dark: #b38863;
+}
+:root[data-theme='ocean'] {
+  --sq-light: #d9e8ef;
+  --sq-dark: #4f8aa8;
+}
+:root[data-theme='purple'] {
+  --sq-light: #e7dff0;
+  --sq-dark: #8a6aa8;
+}
+:root[data-theme='ice'] {
+  --sq-light: #eef3f6;
+  --sq-dark: #a9bccb;
+}
+:root[data-theme='rose'] {
+  --sq-light: #f3e1dd;
+  --sq-dark: #c27f7a;
+}
+:root[data-theme='midnight'] {
+  --sq-light: #8b95a6;
+  --sq-dark: #3c4558;
+}
+:root[data-theme='sand'] {
+  --sq-light: #f0e6cc;
+  --sq-dark: #c3a86b;
+}
+:root[data-theme='custom'] {
+  --sq-light: var(--custom-light, #eeeed2);
+  --sq-dark: var(--custom-dark, #769656);
+}
+:root {
+  --hl-last: color-mix(in srgb, var(--c-last) 42%, transparent);
+  --hl-selected: rgb(255 255 255 / 24%);
+  --hl-hover: rgb(255 255 255 / 28%);
+  --hl-target: rgb(16 28 16 / 32%);
+}

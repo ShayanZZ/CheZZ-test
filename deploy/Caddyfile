@@ -1,0 +1,5 @@
+# Terminates TLS (automatic certificates) and proxies to the nginx container.
+{$CHEZZ_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:80
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@chezz/web",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "CheZZ web app: Vite + Preact PWA.",
+  "scripts": {
+    "dev": "pnpm prepare:engine && vite",
+    "build": "pnpm prepare:engine && vite build && node ../../tools/split-engine.mjs dist/engine-pack",
+    "build:single": "pnpm prepare:engine && vite build --config vite.single.config.ts && node ../../tools/finalize-single.mjs dist-single",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+    "prepare:engine": "node ../../tools/copy-engine.mjs"
+  },
+  "dependencies": {
+    "@chezz/analysis": "workspace:*",
+    "@chezz/core": "workspace:*",
+    "@chezz/engine": "workspace:*",
+    "@chezz/pieces": "workspace:*",
+    "@chezz/vision": "workspace:*",
+    "@preact/signals": "2.11.4",
+    "idb": "8.0.4",
+    "preact": "11.2.0",
+    "workbox-window": "7.4.1"
+  },
+  "devDependencies": {
+    "@chezz/config": "workspace:*",
+    "@preact/preset-vite": "2.10.6",
+    "stockfish": "19.0.1",
+    "vite": "8.4.1",
+    "vite-plugin-pwa": "2.0.0",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

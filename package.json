@@ -1,0 +1,38 @@
+{
+  "name": "chezz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CheZZ — an offline-first chess app with Stockfish-powered play and analysis.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @chezz/web dev",
+    "build": "pnpm --filter @chezz/web build",
+    "build:single": "pnpm --filter @chezz/web build:single",
+    "preview": "pnpm --filter @chezz/web preview",
+    "lint": "eslint --config packages/config/eslint.config.mjs .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "icons": "node tools/icons/generate.mjs",
+    "size-guard": "node tools/size-guard.mjs apps/web/dist",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm size-guard"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "26.6.11",
+    "axe-core": "4.14.1",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

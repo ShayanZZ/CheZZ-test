@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+**/dist-single
+**/dev-dist
+.git
+.github
+docs

@@ -1,0 +1,173 @@
+/* App shell shared by the play, home and (later) analysis screens: top bar, board column and side panel. */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  /* The same space above the logo and the buttons as beside them. */
+  padding: calc(12px + env(safe-area-inset-top)) 12px 0;
+  /* The bar spans the window, but only the brand and the buttons take clicks: the board may sit under the gap. */
+  pointer-events: none;
+}
+.topbar > * {
+  pointer-events: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.brand-mark {
+  display: block;
+  filter: drop-shadow(0 2px 8px rgb(212 169 78 / 40%));
+}
+.brand-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+.top-actions {
+  /* The appearance list opens against the right edge of this group, so it stays inside narrow windows. */
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--top-reserve) + env(safe-area-inset-top)) 16px
+    calc(12px + env(safe-area-inset-bottom));
+}
+.layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/*
+ * --bsz is the width of the framed board and of the player strips: as large as the window allows, without
+ * letting the board and both strips outgrow the height of the screen. The panel reads it too.
+ */
+.layout {
+  --bsz: min(
+    calc(var(--app-w) - 32px - var(--panel-w) - 12px),
+    calc(
+      var(--app-h) - var(--top-reserve) - 2 * var(--row-h) - 2 * var(--gap) - 12px -
+        env(safe-area-inset-top)
+    )
+  );
+}
+.arena {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  min-width: 0;
+}
+.panel {
+  display: flex;
+  flex: 0 0 var(--panel-w);
+  flex-direction: column;
+  gap: var(--gap);
+  width: var(--panel-w);
+  min-width: 0;
+  max-width: 100%;
+  /* As tall as the board column and level with it at the top (the first card with the top player strip) and at the bottom
+     (the foot row with the bottom strip); the move list takes the space that is left. */
+  height: calc(var(--bsz) + 2 * var(--row-h) + 2 * var(--gap));
+  overflow: hidden;
+}
+.panel > * {
+  flex: none;
+}
+.panel > .moves-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (width <= 980px) {
+  .layout {
+    flex-direction: column;
+    align-items: center;
+  }
+  .layout {
+    --bsz: min(
+      calc(var(--app-w) - 20px),
+      720px,
+      calc(var(--app-h) - var(--top-reserve) - 2 * var(--row-h) - 2 * var(--gap) - 12px)
+    );
+  }
+  .arena {
+    width: 100%;
+  }
+  .panel {
+    flex: 0 0 auto;
+    width: var(--bsz);
+    height: auto;
+    margin-top: 0;
+    overflow: visible;
+  }
+  .panel > .moves-card {
+    flex: none;
+  }
+}
+@media (width <= 600px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .brand-name {
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+  }
+  .top-actions {
+    gap: 7px;
+  }
+  .app {
+    padding-inline: 10px;
+  }
+}
+
+/* Two oversized, barely visible pieces drift slowly behind the board on wide screens. */
+.bg-glyph {
+  position: fixed;
+  z-index: 0;
+  font-family: var(--font-serif);
+  line-height: 1;
+  color: rgb(212 169 78 / 5%);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.bg-glyph.g1 {
+  bottom: -10vmin;
+  left: -6vmin;
+  font-size: 44vmin;
+}
+.bg-glyph.g2 {
+  top: -6vmin;
+  right: -4vmin;
+  font-size: 34vmin;
+  animation-delay: -8s;
+}
+@media (width <= 980px) {
+  .bg-glyph {
+    display: none;
+  }
+}

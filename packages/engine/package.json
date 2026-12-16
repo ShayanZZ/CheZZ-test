@@ -1,0 +1,24 @@
+{
+  "name": "@chezz/engine",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "sideEffects": false,
+  "description": "Engine interface, Stockfish UCI worker, strength policy, worker pool and engine-pack loader.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing/node-transport": "./tests/node-transport.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc && tsc -p tests"
+  },
+  "dependencies": {
+    "@chezz/core": "workspace:*",
+    "stockfish": "19.0.1"
+  },
+  "devDependencies": {
+    "@chezz/config": "workspace:*",
+    "@types/node": "26.6.11"
+  }
+}
