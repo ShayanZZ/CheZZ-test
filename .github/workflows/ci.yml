@@ -31,7 +31,10 @@ jobs:
           name: CheZZ.html
           path: apps/web/dist-single/CheZZ.html
   e2e:
-    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,4 +48,4 @@ jobs:
       - run: pnpm build
       # Without the single file, its browser tests are skipped.
       - run: pnpm build:single
-      - run: pnpm e2e
+      - run: pnpm e2e --shard=${{ matrix.shard }}/4

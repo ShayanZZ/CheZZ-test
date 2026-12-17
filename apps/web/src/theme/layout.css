@@ -109,7 +109,8 @@
     --bsz: min(
       calc(var(--app-w) - 20px),
       720px,
-      calc(var(--app-h) - var(--top-reserve) - 2 * var(--row-h) - 2 * var(--gap) - 12px)
+      /* On very short screens (high page zoom) the page scrolls rather than the board vanishing. */
+        max(120px, var(--app-h) - var(--top-reserve) - 2 * var(--row-h) - 2 * var(--gap) - 12px)
     );
   }
   .arena {

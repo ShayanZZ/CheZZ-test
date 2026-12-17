@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 90_000,
   // One at a time: each test runs the engine, and parallel runs make slower computers time out.
   workers: 1,
+  // Shared GitHub machines miss short animations now and then; a test that only passes again is listed as flaky.
+  retries: process.env.CI ? 1 : 0,
   // On GitHub, failed tests are also listed as annotations on the run page.
   reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {

@@ -183,6 +183,13 @@ function rateMoves(
     const cpLoss = isBest
       ? 0
       : Math.max(0, centipawnsFor(before.eval, mover) - centipawnsFor(after.eval, mover));
+    // The clamped values above flatten large advantages, so material is measured on the engine's own numbers.
+    const from = before.eval.score;
+    const to = after.eval.score;
+    const materialLoss =
+      !isBest && from.kind === 'cp' && to.kind === 'cp' && Math.abs(from.value) < 1500
+        ? (from.value - to.value) * (mover === 'white' ? 1 : -1)
+        : undefined;
     const classification = classifyMove(
       {
         played: play.uci,
@@ -192,6 +199,7 @@ function rateMoves(
         gapToSecond,
         winBefore: winPercentFor(before.eval, mover),
         book: isBookPosition(after.fen),
+        materialLoss,
       },
       thresholds,
     );

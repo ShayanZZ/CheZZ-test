@@ -71,7 +71,7 @@ test('on a phone: status line, heat notice, and Back closes what is open', async
   expect(page.url()).toBe(address);
 
   const list = page.locator('.menu-pop');
-  await page.locator('.top-actions button').first().click();
+  await page.getByRole('button', { name: /^Appearance/ }).click();
   await expect(list).toBeVisible();
   await page.goBack();
   await expect(list).toHaveCount(0);

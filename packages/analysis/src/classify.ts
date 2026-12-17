@@ -35,6 +35,12 @@ export interface ClassifyThresholds {
   mistakeBelow: number;
   /** A move in the book is rated `book` while it loses less than this; a theory move that loses more is rated on its loss. */
   bookBelow: number;
+  /**
+   * Pawns given away also count, in hundredths: in a decided position the win percentage hardly moves when a whole
+   * piece is lost.
+   */
+  mistakeCpLoss: number;
+  blunderCpLoss: number;
   /** The engine's first choice is a great move when the second-best line is at least this much worse. */
   onlyMoveGap: number;
   /** No great move when the mover already had at least this win percentage: finding a win there is expected. */
@@ -47,6 +53,8 @@ export const DEFAULT_THRESHOLDS: ClassifyThresholds = {
   inaccuracyBelow: 10,
   mistakeBelow: 20,
   bookBelow: 5,
+  mistakeCpLoss: 250,
+  blunderCpLoss: 400,
   onlyMoveGap: 15,
   alreadyWonAbove: 95,
 };
@@ -66,10 +74,12 @@ export interface ClassifyInput {
   winBefore?: number | undefined;
   /** The position after the move is a named opening position. */
   book?: boolean | undefined;
+  /** Unclamped centipawns the move gave away; absent when a mate score is involved. */
+  materialLoss?: number | undefined;
 }
 
 export function classifyMove(
-  { played, best, winLoss, forced, gapToSecond, winBefore, book }: ClassifyInput,
+  { played, best, winLoss, forced, gapToSecond, winBefore, book, materialLoss = 0 }: ClassifyInput,
   t: ClassifyThresholds = DEFAULT_THRESHOLDS,
 ): MoveClass {
   if (forced) return 'forced';
@@ -78,6 +88,8 @@ export function classifyMove(
     const decided = winBefore !== undefined && winBefore >= t.alreadyWonAbove;
     return !decided && gapToSecond !== undefined && gapToSecond >= t.onlyMoveGap ? 'great' : 'best';
   }
+  if (materialLoss >= t.blunderCpLoss) return 'blunder';
+  if (materialLoss >= t.mistakeCpLoss && winLoss < t.mistakeBelow) return 'mistake';
   if (winLoss < t.excellentBelow) return 'excellent';
   if (winLoss < t.goodBelow) return 'good';
   if (winLoss < t.inaccuracyBelow) return 'inaccuracy';

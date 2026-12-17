@@ -57,3 +57,13 @@ describe('classifyMove', () => {
     expect(new Set(MOVE_CLASSES).size).toBe(MOVE_CLASSES.length);
   });
 });
+
+describe('material given away in a decided position', () => {
+  const move = { played: 'd7b8', best: 'e8e7', winLoss: 3, forced: false };
+
+  it('is rated by what was lost, although the win percentage hardly moved', () => {
+    expect(classifyMove({ ...move, materialLoss: 447 })).toBe('blunder');
+    expect(classifyMove({ ...move, materialLoss: 300 })).toBe('mistake');
+    expect(classifyMove({ ...move, materialLoss: 100 })).toBe('good');
+  });
+});
