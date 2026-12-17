@@ -41,4 +41,6 @@ export function withTransition(update: () => void): void {
     return settle();
   });
   transition.finished.then(end, end);
+  // A transition that a newer one replaces rejects `ready`: that is expected, and the change is still applied.
+  transition.ready.catch(() => undefined);
 }

@@ -1181,3 +1181,11 @@ progress::-moz-progress-bar {
 .app.analysis .panel:has([data-view='moves']) {
   animation: no-scrollbar 500ms;
 }
+
+/* In a very narrow panel (400% zoom) the heading and its control take two rows instead of pushing the page sideways. */
+.review-panel .card-head {
+  flex-wrap: wrap;
+}
+.review-panel .card-head .field {
+  max-width: 100%;
+}

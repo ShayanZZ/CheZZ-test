@@ -1682,3 +1682,14 @@ details[open]::details-content {
 .dialog-body.result > .dialog-head > h2 {
   padding-left: 42px;
 }
+
+/* A fieldset is never narrower than its content unless told: on a narrow screen that pushes the page sideways. */
+fieldset.field {
+  min-inline-size: 0;
+}
+
+.install-steps {
+  padding-left: 20px;
+  list-style: decimal;
+  line-height: 1.7;
+}

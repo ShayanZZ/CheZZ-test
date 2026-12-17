@@ -1,6 +1,6 @@
 import type { Color, GameOutcome } from '@chezz/core';
 import { useSignalEffect } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Topbar } from '../../app/Topbar';
 import { LibraryAction } from '../library/LibraryAction';
 import { feedback } from '../../audio/feedback';
@@ -65,7 +65,8 @@ export function AnalysisScreen({ session, onSettings }: AnalysisScreenProps) {
   });
 
   // Keyboard: arrows step through the line, Home and End jump to its ends, F turns the board.
-  useEffect(() => {
+  // A layout effect: a key pressed the instant a game appears must reach that game, also on a slow device.
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (

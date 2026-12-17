@@ -1,5 +1,12 @@
 # Changelog
 
+## m5o (2026-12-17): install help, fixes from the first CI run
+
+- Safari and Firefox (where they can install) show the steps behind the Install button, which can be hidden.
+- Fixed: a key pressed right after a game loaded could be ignored on a slow device.
+- Fixed: an uncaught error when one screen change interrupted another.
+- Fixed: with a wide system font, a game button label ran to its edge and the analysis board scrolled sideways at 400% zoom.
+
 ## m5n (2026-12-16): install button, Cloudflare Workers
 
 - Added an Install button to the top bar, shown when the browser offers installation.

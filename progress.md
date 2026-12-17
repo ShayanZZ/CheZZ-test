@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-16 (build `CheZZ-m5n`).
+Last updated: 2026-12-16 (build `CheZZ-m5o`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -166,6 +166,10 @@ responsive layout · keyboard shortcuts.
 - [ ] M5 Release hardening
 
 ## 7. Current state
+
+**`CheZZ-m5o`:** Vercel and Cloudflare Workers are deployed (no Pages project). Install help for Safari/Firefox added
+(`app/InstallButton.tsx`, `e2e/install.spec.ts`). Fixed four of the six CI failures' causes; the library "unfinished game"
+failure is unexplained. Next: read the CI result, then the remaining piece sets (new chat).
 
 **`CheZZ-m5n`:** Vercel deployed (preset "Other"). Cloudflare moved to Workers static assets (`wrangler.jsonc`). Install button
 added. Workers config tested with `wrangler dev`; long cache rules removed from `_headers`. CI `e2e` failed on the first push;

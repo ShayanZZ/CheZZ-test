@@ -2,12 +2,12 @@
 
 All targets serve `apps/web/dist` (`pnpm build`) with the headers in `apps/web/public/_headers`.
 
-| Target             | Setup                                                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel             | Import the repo; `vercel.json` sets install, build, output and headers. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used.                                  |
-| Cloudflare Workers | Import the repo. Build command `pnpm build`, deploy command `npx wrangler@4.170.0 deploy`; `wrangler.jsonc` does the rest.                                                |
-| VPS (Docker)       | `docker compose -f deploy/docker-compose.yml up -d --build`; add `--profile https` and set `CHEZZ_DOMAIN` for TLS.                                                        |
-| Single file        | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (3.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release. |
+| Target             | Setup                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Vercel             | Import the repo; set **Application Preset** to **Other** (not Services); `vercel.json` sets install, build, output and headers. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used. |
+| Cloudflare Workers | Import the repo. Build command `pnpm build`, deploy command `npx wrangler@4.170.0 deploy`; `wrangler.jsonc` does the rest. Do not create a Pages project: Pages skips this configuration.        |
+| VPS (Docker)       | `docker compose -f deploy/docker-compose.yml up -d --build`; add `--profile https` and set `CHEZZ_DOMAIN` for TLS.                                                                               |
+| Single file        | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (3.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release.                        |
 
 ## Requirements
 

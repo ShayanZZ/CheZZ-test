@@ -162,13 +162,18 @@
  * is a column that opens and closes (0fr to 1fr), so the other buttons slide aside instead of jumping.
  */
 .btn-row.actions {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0fr) repeat(2, minmax(0, 1fr));
+  /* `min-content`: with a wide system font the cell with the longest word takes the room it needs. */
+  grid-template-columns:
+    repeat(2, minmax(min-content, 1fr)) minmax(0, 0fr)
+    repeat(2, minmax(min-content, 1fr));
   column-gap: 0;
   margin-inline: -3px;
   transition: grid-template-columns var(--dur-smooth) var(--ease-smooth);
 }
 .btn-row.actions.has-draw {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(2, minmax(min-content, 1fr)) minmax(0, 1fr)
+    repeat(2, minmax(min-content, 1fr));
 }
 .btn-row.actions > .btn {
   min-height: var(--row-h);
