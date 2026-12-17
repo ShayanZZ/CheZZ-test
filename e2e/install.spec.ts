@@ -17,7 +17,7 @@ test('without an install prompt the steps are shown, and the button can be hidde
   const button = page.getByRole('button', { name: 'Install CheZZ' });
   await button.click();
   await expect(page.locator('dialog[open]')).toContainText('Add to Home Screen');
-  await page.getByRole('button', { name: 'Hide this button' }).click();
+  await page.getByRole('button', { name: 'Hide the install button' }).click();
   await expect(button).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.brand-name')).toBeVisible();

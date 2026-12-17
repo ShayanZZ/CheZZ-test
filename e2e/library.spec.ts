@@ -174,6 +174,23 @@ test.describe('game library', () => {
     await expect(page.locator('.viewbar.on')).toHaveCount(0);
   });
 
+  test('a game is not lost when the page reloads before the database has it', async ({ page }) => {
+    // The first page's database writes never happen, as when a reload cancels them.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('loaded')) return;
+      sessionStorage.setItem('loaded', '1');
+      IDBObjectStore.prototype.put = () => {
+        throw new Error('cancelled');
+      };
+    });
+    await startTwoPlayers(page);
+    await playFoolsMate(page);
+    await page.reload();
+    await page.locator('dialog[open] .close-x').click();
+    const library = await openLibrary(page);
+    await expect(library.locator('.lib-row')).toContainText('by checkmate');
+  });
+
   test('on a phone nothing sticks out of the library', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto('/');

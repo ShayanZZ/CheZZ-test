@@ -135,7 +135,13 @@ export async function openPgn(page: Page, pgn: string): Promise<void> {
   await expect(text.or(dialog.getByRole('heading', { name: /replace/i }))).toBeVisible();
   if (!(await text.isVisible())) await dialog.locator('.btn.primary').click();
   await text.fill(pgn);
+  // The new game replaces the board a moment after the dialog closes (a view transition); mark the old one, or a key
+  // pressed in that moment lands on it.
+  await page.locator('.app.analysis').evaluate((board) => {
+    board.setAttribute('data-before', '');
+  });
   await dialog.locator('.btn.primary').click();
+  await expect(page.locator('.app.analysis:not([data-before])')).toBeVisible();
   await expect(page.locator('.tree .move').first()).toBeVisible();
   // The keys are ignored while a dialog is open, and the dialog stays open for its closing animation (longer on a slow computer).
   await expect(page.locator('dialog[open]')).toHaveCount(0);

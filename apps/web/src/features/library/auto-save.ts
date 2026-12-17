@@ -31,7 +31,7 @@ export function keepSession(session: PlaySession): void {
   if (opened.get(session) === lineOf(session.game)) return;
   if (session.game.tree.mainline().length < MIN_KEPT_PLIES && !session.over) return;
   kept.add(session);
-  library.add([
+  library.keep(
     entryFromPlayed(session.game, {
       source: session.setup.mode,
       playerColor: session.playerColor,
@@ -39,11 +39,11 @@ export function keepSession(session: PlaySession): void {
       time: session.setup.time,
       playedAt: Date.now(),
     }),
-  ]);
+  );
 }
 
 /** An unfinished game found on the start screen that the person lets go by starting another. */
 export function keepSaved(saved: SavedGame): void {
   if (saved.moves.length < MIN_KEPT_PLIES) return;
-  library.add([entryFromSaved(saved)]);
+  library.keep(entryFromSaved(saved));
 }

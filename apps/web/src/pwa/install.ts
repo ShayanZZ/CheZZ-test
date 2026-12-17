@@ -22,23 +22,26 @@ export function installApp(): void {
   void offer?.prompt();
 }
 
-/** Browsers that can install the app by hand but cannot offer it to the page. */
-export type ManualInstall = 'ios' | 'macSafari' | 'firefoxAndroid' | 'firefoxWindows';
+/** The kind of steps that install the app by hand; `unsupported` is a browser that cannot install it at all. */
+export type ManualInstall =
+  'ios' | 'macSafari' | 'android' | 'desktop' | 'firefoxAndroid' | 'firefoxWindows' | 'unsupported';
 
-function browserWithSteps(): ManualInstall | null {
+function browserWithSteps(): ManualInstall {
   const ua = navigator.userAgent;
   // An iPad can present itself as a Mac; a Mac has no touch screen.
   if (/iPhone|iPad|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1))
     return 'ios';
+  const android = ua.includes('Android');
   if (ua.includes('Firefox/')) {
-    if (ua.includes('Android')) return 'firefoxAndroid';
-    return ua.includes('Windows') ? 'firefoxWindows' : null;
+    if (android) return 'firefoxAndroid';
+    return ua.includes('Windows') ? 'firefoxWindows' : 'unsupported';
   }
-  const safari = ua.includes('Version/') && ua.includes('Safari/') && !/Chrom|Edg/.test(ua);
-  return safari && ua.includes('Macintosh') ? 'macSafari' : null;
+  if (android) return 'android';
+  if (/Chrom|Edg/.test(ua)) return 'desktop';
+  return ua.includes('Macintosh') && ua.includes('Safari/') ? 'macSafari' : 'unsupported';
 }
 
-/** The steps to show, or null: already running as an app, opened as a file, or no way to install. */
+/** The steps to show, or null: already running as an app or opened as a file. */
 export function manualInstall(): ManualInstall | null {
   const asApp =
     matchMedia('(display-mode: standalone)').matches ||

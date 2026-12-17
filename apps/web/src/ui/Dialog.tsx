@@ -6,7 +6,9 @@ import { Icon } from './Icon';
 import { Morph } from './Morph';
 
 interface DialogProps {
-  title: string;
+  title: ComponentChildren;
+  /** No close button in the corner: the dialog has its own button that does it. */
+  plain?: boolean;
   /** One line under the title. */
   subtitle?: string;
   onClose: () => void;
@@ -36,6 +38,7 @@ export function Dialog({
   class: extra,
   centered = false,
   mark,
+  plain = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -112,15 +115,17 @@ export function Dialog({
         {mark}
         <div class="dialog-head">
           <h2 id={titleId}>{title}</h2>
-          <button
-            type="button"
-            class="icon-btn small close-x"
-            title={t('action.close')}
-            aria-label={t('action.close')}
-            onClick={requestClose}
-          >
-            <Icon name="close" />
-          </button>
+          {plain ? null : (
+            <button
+              type="button"
+              class="icon-btn small close-x"
+              title={t('action.close')}
+              aria-label={t('action.close')}
+              onClick={requestClose}
+            >
+              <Icon name="close" />
+            </button>
+          )}
         </div>
         {/* Anything inside that changes size (tabs, options that appear) animates the dialog's height. */}
         <Morph>

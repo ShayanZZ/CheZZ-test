@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import type { LibraryGame, StoredReview } from './entry';
+import { localOutbox, type Outbox } from './outbox';
 import { MemoryGameStore, openGameStore, type GameStore } from './storage';
 
 export interface AddResult {
@@ -24,6 +25,7 @@ export class GameLibrary {
 
   constructor(
     private readonly open: (onFallback: (reason: string) => void) => Promise<GameStore>,
+    private readonly outbox?: Outbox,
   ) {}
 
   /** Opens the store and reads the games, once. Safe to call from several places. */
@@ -40,6 +42,7 @@ export class GameLibrary {
         // Games added while the store was opening are already in the signal: keep them.
         const known = new Set(this.games.value.map((game) => game.id));
         this.games.value = [...this.games.value, ...stored.filter((game) => !known.has(game.id))];
+        this.deliver(new Set(stored.map((game) => game.id)));
       } catch (error) {
         this.problem.value = describe(error);
       }
@@ -63,9 +66,15 @@ export class GameLibrary {
     }
     if (added.length > 0) {
       this.games.value = [...this.games.value, ...added];
-      this.write((store) => store.put(added));
+      this.put(added);
     }
     return { added, duplicates };
+  }
+
+  /** `add` for a game just played, which exists nowhere else: it survives a reload that comes before the write. */
+  keep(game: LibraryGame): void {
+    this.outbox?.add([game]);
+    this.add([game]);
   }
 
   /** Removes games and returns them, so the caller can offer to put them back. */
@@ -74,6 +83,7 @@ export class GameLibrary {
     const removed = this.games.value.filter((game) => wanted.has(game.id));
     if (removed.length === 0) return [];
     this.games.value = this.games.value.filter((game) => !wanted.has(game.id));
+    this.outbox?.remove(ids);
     this.write((store) => store.remove(removed.map((game) => game.id)));
     return removed;
   }
@@ -83,7 +93,8 @@ export class GameLibrary {
     const back = games.filter((game) => !present.has(game.id));
     if (back.length === 0) return;
     this.games.value = [...this.games.value, ...back];
-    this.write((store) => store.put(back));
+    this.outbox?.add(back);
+    this.put(back);
   }
 
   /** The game with this `key`, if the library has it. */
@@ -108,6 +119,24 @@ export class GameLibrary {
     return this.queue;
   }
 
+  private put(games: readonly LibraryGame[]): void {
+    this.write(async (store) => {
+      await store.put(games);
+      this.outbox?.remove(games.map((game) => game.id));
+    });
+  }
+
+  /** Writes what an earlier page noted but did not get into the database. */
+  private deliver(stored: ReadonlySet<string>): void {
+    const waiting = this.outbox?.read() ?? [];
+    this.outbox?.remove(waiting.filter((game) => stored.has(game.id)).map((game) => game.id));
+    const shown = new Set(this.games.value.map((game) => game.id));
+    const missing = waiting.filter((game) => !stored.has(game.id) && !shown.has(game.id));
+    if (missing.length === 0) return;
+    this.games.value = [...this.games.value, ...missing];
+    this.put(missing);
+  }
+
   private write(job: (store: GameStore) => Promise<void>): void {
     this.queue = this.queue.then(async () => {
       try {
@@ -127,7 +156,7 @@ const describe = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** The library of this page. */
-export const library = new GameLibrary(openGameStore);
+export const library = new GameLibrary(openGameStore, localOutbox());
 
 export const memoryLibrary = (): GameLibrary =>
   new GameLibrary(() => Promise.resolve(new MemoryGameStore()));

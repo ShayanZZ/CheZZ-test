@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-16 (build `CheZZ-m5o`).
+Last updated: 2026-12-17 (build `CheZZ-m5p`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -166,6 +166,13 @@ responsive layout · keyboard shortcuts.
 - [ ] M5 Release hardening
 
 ## 7. Current state
+
+**`CheZZ-m5p`:** both CI failures of m5o fixed. (1) Real bug: a game left just before a reload was lost, because the IndexedDB
+write was cancelled after the saved copy was deleted; `features/library/outbox.ts` now keeps it until the database has it.
+(2) Test timing: `openPgn` pressed End before the view transition had put the new board up. Install popup redesigned after the
+owner's TetriZZ one, and the button now shows in every browser outside the installed app. Verify (469 unit tests) and the
+install, library, analysis, a11y, overlay-buttons, shrink and single-file specs pass on Linux; the other specs were not run.
+prettier 3.10.2 adopted. **Next:** owner reads CI; then the remaining piece sets, one at a time (start with Outline).
 
 **`CheZZ-m5o`:** Vercel and Cloudflare Workers are deployed (no Pages project). Install help for Safari/Firefox added
 (`app/InstallButton.tsx`, `e2e/install.spec.ts`). Fixed four of the six CI failures' causes; the library "unfinished game"

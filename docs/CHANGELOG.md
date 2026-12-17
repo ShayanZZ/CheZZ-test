@@ -1,5 +1,10 @@
 # Changelog
 
+## m5p (2026-12-17)
+
+- Fixed: a just-played game could be lost by reloading at once.
+- Install dialog redesigned; shown in every browser outside the installed app.
+
 ## m5o (2026-12-17): install help, fixes from the first CI run
 
 - Safari and Firefox (where they can install) show the steps behind the Install button, which can be hidden.

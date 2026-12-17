@@ -1688,8 +1688,59 @@ fieldset.field {
   min-inline-size: 0;
 }
 
+.dialog.install {
+  width: min(420px, calc(var(--app-w) * 0.94));
+  text-align: center;
+}
+.dialog.install .dialog-head > h2 {
+  padding-left: 0;
+  font-family: var(--font-serif);
+  letter-spacing: 0.08em;
+}
+.install-tile {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--brass-line);
+  border-radius: var(--r-2xl);
+}
+.install-zz {
+  color: var(--brass);
+}
+.install-lead,
+.install-note {
+  color: var(--muted);
+  line-height: 1.55;
+}
 .install-steps {
-  padding-left: 20px;
+  margin: 16px 0;
+  padding: 14px 16px 14px 36px;
   list-style: decimal;
+  text-align: left;
   line-height: 1.7;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.install-steps strong {
+  color: var(--ink-warm);
+  font-weight: 600;
+}
+.install .install-ok {
+  min-width: 120px;
+  margin-inline: auto;
+}
+.install-hide {
+  display: block;
+  margin: 14px auto 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.dialog.install .install-ok {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
 }
