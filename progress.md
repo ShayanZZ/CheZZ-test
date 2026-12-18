@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-17 (build `CheZZ-m5p`).
+Last updated: 2026-12-18 (build `CheZZ-m5q`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -166,6 +166,20 @@ responsive layout · keyboard shortcuts.
 - [ ] M5 Release hardening
 
 ## 7. Current state
+
+**`CheZZ-m5q`:** the engine levels below 1320 rebuilt (the owner's complaint from the chat after m5p, which was never put in this
+file). Measured first: 100 and 250 played like a random mover and 500, 800 and 1100 played alike. Now one continuous scale
+(search depth 1 to 4 plus an attention lapse that shrinks with the level; `ANCHORS` in `packages/engine/src/strength.ts`).
+Games: every level beats the one below it (25 to 36 of 36), 1320 against 1319 is even (19 of 36). The game review was checked on
+24 bot games and needed no change (195 of 199 moves losing 250 cp or more are rated mistake or blunder). Numbers, method and the
+manual tools (`packages/engine/tests/manual/`, `packages/analysis/tests/manual/`): `docs/ENGINE.md`. Unit tests rewritten (17).
+**Still open from the owner's last chat (not done, nothing was seen of the failure):** (1) GitHub CI `e2e` failed again after
+m5p: ask for the red test names or the log text; (2) he asks whether the e2e job is needed and wants CI to take about 10 minutes
+(it already runs 4 shards, but every shard repeats `pnpm build` and `pnpm build:single`; plan: one build job that uploads
+`apps/web/dist` and `CheZZ.html`, shards download them, cache the Playwright browser, and run the checks in parallel with the
+build); (3) the Cloudflare Pages project (chezz-test.pages.dev) still returns 404 while the Workers deployment works (ask which
+build command and output directory the Pages project uses; the repo is set up for Workers, `wrangler.jsonc`).
+**Next:** those three, then the remaining piece sets, one at a time (start with Outline).
 
 **`CheZZ-m5p`:** both CI failures of m5o fixed. (1) Real bug: a game left just before a reload was lost, because the IndexedDB
 write was cancelled after the saved copy was deleted; `features/library/outbox.ts` now keeps it until the database has it.

@@ -1,5 +1,15 @@
 # Changelog
 
+## m5q (2026-12-18)
+
+- **Levels below 1320 rebuilt.** Measured first: 100 and 250 played like a random mover, and 500, 800 and 1100 played alike.
+  Now one continuous scale: candidate moves are ranked with a search whose depth grows with the level (1 to 4 plies), and
+  every move has an attention lapse whose size shrinks smoothly with the level. Each level beats the one below it in games
+  (25 to 36 of 36 wins), and the seam at 1320 is even (19 of 36). Details and numbers: `docs/ENGINE.md`, "Measured behaviour below 1320".
+- Game review checked on 24 bot games: 195 of the 199 moves that lose 250 cp or more were rated mistake or blunder. No change.
+- `strength.test.ts` rewritten for the new model (17 tests). Manual tools for calibration, games, thinking time and the review
+  check added under `packages/*/tests/manual/` (not run by `pnpm test`).
+
 ## m5p (2026-12-17)
 
 - Fixed: a just-played game could be lost by reloading at once.
