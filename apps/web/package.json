@@ -21,14 +21,14 @@
     "@chezz/vision": "workspace:*",
     "@preact/signals": "2.11.4",
     "idb": "8.0.4",
-    "preact": "11.2.0",
+    "preact": "11.3.0",
     "workbox-window": "7.4.1"
   },
   "devDependencies": {
     "@chezz/config": "workspace:*",
     "@preact/preset-vite": "2.10.6",
     "stockfish": "19.0.1",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-singlefile": "2.3.4"
   }
