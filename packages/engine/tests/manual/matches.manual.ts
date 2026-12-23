@@ -4,7 +4,7 @@
  * Manual strength check by games (not part of `pnpm test`). Plays the two levels of every pair against each other from
  * six openings with both colours, REPEAT times, and adjudicates by a reference search (700 cp, or 250 cp at ply MAX_PLY).
  *
- *   PAIRS=250:100,500:250,1320:1319 REPEAT=3 pnpm exec vitest run --config tests/manual/vitest.config.ts matches
+ *   PAIRS=500:250,800:500 REPEAT=3 [TRIAL_SCALE='[...]'] pnpm exec vitest run --config tests/manual/vitest.config.ts matches
  *
  * Prints "A vs B: A scored X of N" and appends it to /tmp/matches-out.txt. 36 games take about 20 s per pair.
  */
@@ -34,6 +34,7 @@ const pairs = (process.env.PAIRS ?? '100:250,250:500')
   .split(',')
   .map((p) => p.split(':').map(Number));
 const MAX_PLY = Number(process.env.MAX_PLY ?? 130);
+const scale = process.env.TRIAL_SCALE ? JSON.parse(process.env.TRIAL_SCALE) : undefined;
 const OUT = process.env.OUT ?? '/tmp/matches-out.txt';
 
 const mk = (fen) => Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -62,6 +63,7 @@ it('matches', { timeout: 6_000_000 }, async () => {
       for (const aWhite of [true, false]) {
         let fen = START;
         for (const m of opening) fen = apply(fen, m);
+        const played = [...opening];
         let result = null; // 1 = white wins, 0 = black wins, 0.5 draw
         for (let ply = opening.length; ply < MAX_PLY; ply++) {
           const pos = mk(fen);
@@ -78,12 +80,17 @@ it('matches', { timeout: 6_000_000 }, async () => {
             }
           }
           const level = (pos.turn === 'white') === aWhite ? a : b;
-          const mv = await chooseMove(eng, { fen }, planStrength(level));
+          const mv = await chooseMove(
+            eng,
+            { fen: START, moves: played },
+            planStrength(level, { scale }),
+          );
           if (!mv) {
             result = 0.5;
             break;
           }
           fen = apply(fen, mv);
+          played.push(mv);
         }
         if (result === null) {
           const cp = await refCp(fen);

@@ -152,13 +152,13 @@
 
 /* Board themes: square colours, coordinate colours and highlights. */
 :root,
+:root[data-theme='sage'] {
+  --sq-light: #b7c4a8;
+  --sq-dark: #6f8f68;
+}
 :root[data-theme='green'] {
   --sq-light: #eeeed2;
   --sq-dark: #769656;
-}
-:root[data-theme='walnut'] {
-  --sq-light: #e3c193;
-  --sq-dark: #9e6b45;
 }
 :root[data-theme='slate'] {
   --sq-light: #dee3e6;
@@ -176,29 +176,29 @@
   --sq-light: #d9e8ef;
   --sq-dark: #4f8aa8;
 }
-:root[data-theme='purple'] {
-  --sq-light: #e7dff0;
-  --sq-dark: #8a6aa8;
+:root[data-theme='mauve'] {
+  --sq-light: #ccc0ce;
+  --sq-dark: #8d6e91;
 }
 :root[data-theme='ice'] {
   --sq-light: #eef3f6;
   --sq-dark: #a9bccb;
 }
-:root[data-theme='rose'] {
-  --sq-light: #f3e1dd;
-  --sq-dark: #c27f7a;
+:root[data-theme='clay'] {
+  --sq-light: #d5c4be;
+  --sq-dark: #aa7e6e;
 }
-:root[data-theme='midnight'] {
-  --sq-light: #8b95a6;
-  --sq-dark: #3c4558;
+:root[data-theme='teal'] {
+  --sq-light: #bccbcd;
+  --sq-dark: #548083;
 }
-:root[data-theme='sand'] {
-  --sq-light: #f0e6cc;
-  --sq-dark: #c3a86b;
+:root[data-theme='stone'] {
+  --sq-light: #cbc7c3;
+  --sq-dark: #8b8379;
 }
 :root[data-theme='custom'] {
-  --sq-light: var(--custom-light, #eeeed2);
-  --sq-dark: var(--custom-dark, #769656);
+  --sq-light: var(--custom-light, #ffffff);
+  --sq-dark: var(--custom-dark, #000000);
 }
 :root {
   --hl-last: color-mix(in srgb, var(--c-last) 42%, transparent);

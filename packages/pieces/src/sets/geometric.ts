@@ -1,4 +1,4 @@
-import { circle, polygon, rrect } from '../path';
+import { circle, polygon, rrect, matchTop, scaleArt } from '../path';
 import type { PieceArt, PieceSet } from '../types';
 
 /**
@@ -89,5 +89,14 @@ export const geometric: PieceSet = {
   license: 'CC0-1.0',
   outline: 2.2,
   lineWidth: 1.6,
-  pieces: { king, queen, rook, bishop, knight, pawn },
+  // The bishop is slimmer and the pawn clearly smaller than the other pieces, so that the two are not taken for each other at a glance.
+  pieces: {
+    // The king is lowered a little so that its top is as high as the queen's and clear of the edge of the square.
+    king: matchTop(king, queen),
+    queen,
+    rook,
+    bishop: scaleArt(bishop, 0.96, 1),
+    knight,
+    pawn: scaleArt(pawn, 0.95, 0.94),
+  },
 };

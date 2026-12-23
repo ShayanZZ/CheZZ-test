@@ -10,7 +10,7 @@ export interface GameSetup {
   mode: PlayMode;
   /** Side played against the engine. */
   color: ColorChoice;
-  /** Approximate engine Elo. */
+  /** Approximate rating, comparable with chess.com and Lichess. */
   level: number;
   /** `undefined`: no clock. */
   time: TimeControl | undefined;

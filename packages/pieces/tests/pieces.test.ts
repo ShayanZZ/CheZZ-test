@@ -72,9 +72,12 @@ describe('piece sets', { timeout: 30_000 }, () => {
     const target = process.env.PIECES_PREVIEW;
     if (!target) return;
     const cell = Number(process.env.PIECES_CELL ?? 150);
+    // PIECES_ONLY=<id>[,<id>] draws just those sets (a smaller picture to look at).
+    const only = process.env.PIECES_ONLY?.split(',');
+    const shown = only ? PIECE_SETS.filter((set) => only.includes(set.id)) : PIECE_SETS;
     const rows: string[] = [];
     const defs: string[] = [];
-    PIECE_SETS.forEach((set, row) => {
+    shown.forEach((set, row) => {
       (
         [
           ['white', WHITE],
@@ -95,7 +98,7 @@ describe('piece sets', { timeout: 30_000 }, () => {
         });
       });
     });
-    const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${cell * 6}" height="${cell * PIECE_SETS.length * 2}"><defs>${defs.join('')}</defs>${rows.join('')}</svg>`;
+    const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${cell * 6}" height="${cell * shown.length * 2}"><defs>${defs.join('')}</defs>${rows.join('')}</svg>`;
     writeFileSync(target, new Resvg(doc).render().asPng());
   });
 });

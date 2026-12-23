@@ -77,3 +77,32 @@ for (const [screen, width, height] of [
     await expect(selected).toHaveText('Board');
   });
 }
+
+for (const [screen, width, height] of [
+  ['desktop', 1440, 900],
+  ['phone', 390, 844],
+] as const) {
+  test(`settings: every piece set tile has the same size (${screen})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.locator('dialog[open] .close-x').click();
+    const dialog = await openSettings(page);
+    const tiles = dialog.locator('.set-option');
+    expect(await tiles.count()).toBeGreaterThanOrEqual(6);
+    await expect
+      .poll(() =>
+        tiles.evaluateAll(
+          (all) =>
+            [
+              ...new Set(
+                all.map((tile) => {
+                  const box = tile.getBoundingClientRect();
+                  return `${String(Math.round(box.width))}x${String(Math.round(box.height))}`;
+                }),
+              ),
+            ].length,
+        ),
+      )
+      .toBe(1);
+  });
+}

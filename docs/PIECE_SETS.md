@@ -1,12 +1,12 @@
 # Piece sets
 
-Status: Classic and Symmetric ship (M1b), Modern since M3-4 (chat 36), Geometric since M3-5 (chat 37); the other sets and the review of every set are M3. All art is original and CC0; never reuse existing sets (for example cburnett).
+Status: Classic and Symmetric ship (M1b), Modern since M3-4 (chat 36), Geometric since M3-5 (chat 37), Outline since m5r (chat 47), Emblem since m5t (chat 48; a Figurine set shipped in m5s and was replaced; redrawn in m5u, chat 49); the other sets and the review of every set are M3. All art is original and CC0; never reuse existing sets (for example cburnett).
 
 - Keep the Symmetric set. Its rule: every piece is identical after a 180 degree rotation, so two players
   facing each other see the same piece. Refine shapes for clarity; test each piece rotated.
 - Add about seven more original sets: Staunton (Classic already is a turned, Staunton-style set, so this one is skipped unless the owner wants a more
-  traditional carved look), flat modern (done: Modern), outline, shaded 3D style (needs gradient support in the
-  renderer first), pixel (needs square joins in the renderer), geometric minimal (done: Geometric), figurine. The owner looks at a review sheet of ONE set and says what to change before the next is built.
+  traditional carved look), flat modern (done: Modern), outline (done: Outline), shaded 3D style (needs gradient support in the
+  renderer first), pixel (needs square joins in the renderer), geometric minimal (done: Geometric), Emblem (done). The owner looks at a review sheet of ONE set and says what to change before the next is built.
 - A set is a folder with a manifest and 12 SVGs, checked by the validator in `packages/pieces`.
 
 ## How a set is written
@@ -78,3 +78,51 @@ The queen's crown is taller (centre point 8, was 16; inner points 20, outer 28; 
 ## Geometric (chat 37, M3-5)
 
 Second extra set (`packages/pieces/src/sets/geometric.ts`, id `geometric`, CC0, not symmetric): straight edges, circles and one flat bar for a foot (corner radius 1.2; pawn 46 wide, knight 46, bishop 50, rook 52, queen and king 56). Heads: a ball on a cone (pawn); a block with two square notches and a line under the crenellation (rook); a diamond with a ball on top and a slit rising to the right, on a cone (bishop); an angular horse with faceted mane line and a round eye (knight); a three-peak crown with a ball on each peak (queen); a flat crown block under a cross (king). Heights (tops): king 5, queen 8, bishop 9.4, knight 13, rook 17, pawn 22. The bishop's slit ends are 6.9 and 7.6 units from the diamond's edge (checked numerically, the owner asked for this margin on Modern). The picture-import model includes the set (`tools/vision/build-model.mjs`, `own-sets.test.ts`). Review sheet: `PIECES_PREVIEW=/tmp/sheet.png PIECES_CELL=170 pnpm exec vitest run --project @chezz/pieces` (Geometric is the bottom two rows; `PIECES_CELL=46` for phone size).
+
+## Outline (chat 47, m5r)
+
+Third extra set (`packages/pieces/src/sets/outline.ts`, id `outline`, CC0, not symmetric): slim line-art pieces. The contour is
+1.7 units (the other sets use 2.2) and every piece carries engraved lines: a seam on the two-step plinth, rims and folds, a small
+glint on each ball. Heads: ball pawn; rook with three teeth and stone courses; slim mitre with a slanted slit (`M45.5 43.5L54 32.5`,
+ends 8.3 and 7.7 units from the mitre's edge, measured on the curve); queen with five ball-tipped points over one band; king with a cross joined to a three-lobed crown
+(no dome, so it is not a helmet); a long-necked horse with a pricked ear, two mane lines, a mouth line, eye and nostril. The queen and
+king share one gown. Heights (tops): king 3.5, queen 6.7, bishop 6.3, knight 12.5, rook 16, pawn 20.5. The contour was first 1.0 and
+was too faint for white pieces on light squares at phone size (0.5 px at 46 px), so it is 1.7. The picture-import model includes the
+set (`tools/vision/build-model.mjs`, `own-sets.test.ts`). Review sheet: `PIECES_PREVIEW=/tmp/sheet.png PIECES_CELL=150 pnpm exec
+vitest run --project @chezz/pieces` (Outline is the bottom two rows; `PIECES_CELL=46` for phone size).
+
+## Emblem (chat 48, m5t; redrawn four times in chat 49, m5u; replaces the Figurine set of m5s)
+
+The owner found the extra sets too alike: every piece had the same stem and foot and only the head differed, while the chess.com and
+Lichess main sets differ in the whole shape. Emblem (`packages/pieces/src/sets/emblem.ts`, id `emblem`, CC0, not symmetric) gives
+each piece a silhouette of its own on one thin base. History: m5t heads on a thin stand (rejected); a stepped foot with collar and trumpet
+neck (rejected: same bottom on king, queen and bishop); one base and one top line for all six (rejected: king like a grave, queen sharp,
+rook like a perspective drawing, thin knight neck, bishop like a bowling ball, pawn as tall as the rest); then a rounded set (pearl
+crown, straight tower, arch bishop). The owner then sent screenshots of the chess.com pieces (green board) and the Lichess pieces
+(blue board) and asked for the chess.com queen, bishop and knight and the Lichess king as models, every piece unique at a glance and none
+sharing parts. The current version is drawn for this project (similar in idea, not copied outlines):
+
+- **Pawn:** a round pin, the smallest piece (ball r 14). **Rook:** a battlement with a curved waist that flares to the base (wider at the
+  bottom than at the top, so no perspective look) and a door arch. **Bishop:** a leaf-shaped mitre with a ball on its tip and a slit that
+  hooks across the middle. **Queen:** a five-point crown, a ball on every tip, over a bowl that narrows to the base. **King:** two big rounded
+  lobes with a leaf between them, a band and a small cross. **Knight:** a horse head with one ear, two mane lines, eye, nostril and mouth on
+  a broad neck (48 units at the base).
+- **One thin base per piece** (`base(width)`, one rounded bar, 46 to 62 wide): no collar, no neck, no second step.
+- **Heights as in the other sets:** king and queen tops at 5.4, bishop 9.4, knight 12, rook 17, pawn 30.
+
+**In the other sets (chat 49).** Bishop against pawn: in Classic, Modern, Outline and Geometric the pawn is drawn smaller than the rest
+(`scaleArt(pawn, 0.92 to 0.95, 0.91 to 0.94)`, enlarged a little after the first, too small, attempt) and the bishop slimmer, except in
+Outline where the owner wanted it a little fatter (1.06). The king is lowered uniformly until its top is as high as the queen's
+(`matchTop(king, queen)`). Classic's bishop is now a leaf-shaped mitre with a hooked slit on the two-step plinth (inspired by the chess.com
+bishop, not the same). Outline: the king's cross is bigger and the rook's stray vertical line in the top centre is gone. Modern: the
+knight's back no longer sticks out past its foot. `scaleArt`, `artTop` and `matchTop` are in `path.ts`.
+
+**Cut-outs (chat 49).** A second subpath inside a body path is a hole: `pieceMarkup` fills with `fill-rule:evenodd`, so the board shows
+through it and it gets its own outline. `crescent()` in `path.ts` draws the chess.com-like cut used by the Classic and Emblem bishops
+(width 11; below about 8 the outline closes the gap). Emblem's base is now 5.5 high (bodies end at y 85) and its pawn is as tall as the
+pawns of the other sets. Symmetric bishop with a cut: two preview variants were sent (two crescents half a turn apart, or one
+S-shaped cut); not applied until the owner chooses.
+
+Review sheet: `PIECES_ONLY=emblem PIECES_CELL=170 PIECES_PREVIEW=/tmp/sheet.png pnpm exec vitest run --project @chezz/pieces` (`PIECES_CELL=46`
+for phone size). The picture-import model includes the set (rebuild after any art change, see `docs/HISTORY.md`). Shaded and pixel still need the
+two renderer options (gradients, square joins): ask the owner before building them.

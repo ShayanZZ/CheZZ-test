@@ -15,7 +15,7 @@
 
 - Photographs of physical boards (perspective, glare). Not planned; only screenshots are read.
 - Name pieces of an art style it has never seen (a fantasy set): it still finds every piece, colour and group, and the editor changes a whole group at once.
-- Tell whose turn it is or which castling rights exist: the editor asks.
+- Know whose turn it is when no last move is highlighted and no king is in check, or whether castling is still allowed: castling is offered where king and rook are at home, and the editor changes both.
 
 ## Tests
 

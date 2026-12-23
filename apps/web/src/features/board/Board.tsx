@@ -88,6 +88,7 @@ export function Board({ session }: BoardProps) {
       showDestinations: config.legalMoves,
       coordinates: config.coordinates,
       animate: config.animations && !first.current,
+      motion: config.animations,
       label: tKey(`play.turn.${snapshot.turn}`),
     });
     first.current = false;

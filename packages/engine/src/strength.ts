@@ -1,3 +1,4 @@
+import { humanPrior } from './naturalness';
 import type {
   Engine,
   EngineOptions,
@@ -7,69 +8,82 @@ import type {
   SearchResult,
 } from './types';
 
-/** The range Stockfish's own `UCI_Elo` accepts (calibrated by its authors against CCRL engine ratings). */
-export const ENGINE_ELO = { min: 1320, max: 3190 } as const;
-
 /**
- * Top of the strength scale shown to people: Stockfish playing without any limit. Stockfish's own `UCI_Elo` stops at
- * 3190 (`ENGINE_ELO.max`); the unlimited engine is simply listed at the round figure 3200.
+ * Top of the strength scale shown to people: Stockfish playing without any limit, listed at the round figure 3200
+ * (the figure chess.com uses for its strongest engine bot).
  */
 export const MAX_ELO = 3200;
-/** The weakest level the sampling layer offers. Below `ENGINE_ELO.min` the play is a deliberately fallible player (see `planStrength`). */
+/** The weakest level on the scale: a first-time player who still loses pieces to a one-move capture. */
 export const MIN_ELO = 100;
 
-/**
- * Node budget of Stockfish's limiter levels, grown with the target. Nodes (not time) make the strength independent of
- * the device. Measured with the real engine (depth 1 + skill level is where its limiter chooses, and it keeps getting
- * better when searched on): a search stopped at that depth plays clearly worse than the budgets below at 1320 to 2300
- * (average loss 56 against 25 centipawns at 1320), and levels beyond about 3050 need more nodes than the earlier
- * 750 000 to reach that depth at all. Up to 2800 the budget is the earlier log scale from 20 000 to 750 000; from
- * 2800 it rises to `TOP_LIMITER_NODES` at 3189, where most positions reach the depth (19) at which that level chooses.
- */
-const LOW_LIMITER_NODES = 20_000;
-const MID_LIMITER_NODES = 352_000;
-const MID_LIMITER_ELO = 2_800;
-export const TOP_LIMITER_NODES = 2_500_000;
+/** Node budget of the top level (no limit of any kind): about depth 24 to 28 with the lite network, 3 to 6 s. */
+export const TOP_NODES = 2_500_000;
 
 /**
- * Fixed points of the scale below the engine's own floor. Between two of them every number is interpolated: the search
- * depth stepwise by chance (so the average is smooth), the lapse size and the number of lines on a log or linear scale.
+ * Fixed points of the scale. Between two of them every number is interpolated: the search depth stepwise by chance
+ * (so the average is smooth), the lapse and slip on a log scale, the number of lines linearly. One model runs the
+ * whole scale, from 100 to just below `MAX_ELO` (there is no separate "engine limiter" level), so a higher target is
+ * never weaker and no seam shows anywhere.
  *
  * - `depth`: how far ahead the player looks when it ranks its candidate moves (plies, with Stockfish's capture search
- *   on top). From 2 up it never leaves a piece to a one-move capture because it saw it; below that it only sees
- *   captures of the move it has just made.
- * - `lapseCp`: the mean size, in centipawns, of the player's attention lapse on a move (see `pickMove`).
+ *   on top). Below 2 it only sees captures of the move it has just made; from about 5 it finds most two-move tactics.
+ * - `lapseCp`: the mean size, in centipawns, of the player's ordinary imprecision on a move (see `pickMove`).
+ * - `slip`: the chance, per move, of a real oversight (a hung piece, a missed capture) on top of that.
  * - `candidates`: how many lines it ranks.
  *
- * Values come from measuring the average loss and the share of piece-sized mistakes against a deeper reference
- * search, and from games between neighbouring levels (`docs/ENGINE.md`, "Measured behaviour below 1320").
+ * The values are fitted so that a level plays like a person of that rating: the share of moves that lose a piece or
+ * more and the average loss follow published figures for players of that rating, and every level beats the one below
+ * it with the score that the rating difference predicts (`docs/ENGINE.md`, "The human scale"). The rating is an
+ * approximation: chess.com and Lichess ratings differ from each other (Lichess runs a few hundred points higher at
+ * club level) and from any engine scale, and a person of a given rating plays more unevenly than any program.
  */
 interface Anchor {
   elo: number;
   depth: number;
   lapseCp: number;
+  slip: number;
   candidates: number;
 }
 const ANCHORS: readonly Anchor[] = [
-  { elo: MIN_ELO, depth: 1, lapseCp: 60_000, candidates: 40 },
-  { elo: 250, depth: 1, lapseCp: 5_000, candidates: 40 },
-  { elo: 500, depth: 2, lapseCp: 1_800, candidates: 30 },
-  { elo: 800, depth: 3, lapseCp: 850, candidates: 24 },
-  { elo: 1_100, depth: 3.5, lapseCp: 650, candidates: 20 },
-  { elo: ENGINE_ELO.min, depth: 4, lapseCp: 450, candidates: 16 },
+  { elo: MIN_ELO, depth: 1, lapseCp: 700, slip: 0.24, candidates: 40 },
+  { elo: 250, depth: 1, lapseCp: 520, slip: 0.14, candidates: 36 },
+  { elo: 500, depth: 1.05, lapseCp: 320, slip: 0.056, candidates: 26 },
+  { elo: 800, depth: 1.3, lapseCp: 270, slip: 0.05, candidates: 22 },
+  { elo: 1_100, depth: 1.9, lapseCp: 230, slip: 0.03, candidates: 15 },
+  { elo: 1_400, depth: 3.1, lapseCp: 170, slip: 0.016, candidates: 12 },
+  { elo: 1_800, depth: 4.9, lapseCp: 114, slip: 0.01, candidates: 10 },
+  { elo: 2_300, depth: 8.3, lapseCp: 70, slip: 0.0045, candidates: 6 },
+  { elo: 2_800, depth: 11.5, lapseCp: 32, slip: 0.0018, candidates: 4 },
+  { elo: 3_000, depth: 17, lapseCp: 8, slip: 0, candidates: 2 },
+  { elo: MAX_ELO, depth: 22, lapseCp: 0, slip: 0, candidates: 1 },
 ];
 
 export interface StrengthOptions {
-  /** Node budget at "maximum" strength (no engine-side limit). Default `TOP_LIMITER_NODES`. */
+  /** Node budget at "maximum" strength (no engine-side limit). Default `TOP_NODES`. */
   maxNodes?: number;
+  /** Replaces the built-in scale (manual calibration tools only). */
+  scale?: readonly ScalePoint[];
 }
 
-/** How to choose among the engine's top lines when the target is below the engine's own floor. */
+/** One fixed point of the scale (see `ANCHORS`). */
+export type ScalePoint = Anchor;
+
+/** The built-in scale, for the calibration tools and the tests. */
+export const SCALE: readonly ScalePoint[] = ANCHORS;
+
+/** How to choose among the engine's top lines. */
 export interface SamplingPlan {
   /** Number of lines to ask for and to choose from. */
   candidates: number;
-  /** Mean size of the attention lapse in centipawns: higher means more willing to play a worse move. */
+  /** Mean size of the ordinary imprecision in centipawns: higher means more willing to play a slightly worse move. */
   lapseCp: number;
+  /** Chance per move of a real oversight, where far worse moves can be played too. */
+  slip: number;
+  /**
+   * How much the choice follows what people tend to play (`humanPrior`): 1 at the weak levels, falling to 0 where the
+   * lapse is only a few centipawns. Unused (0) when `pickMove` is given no prior.
+   */
+  natural: number;
 }
 
 export interface StrengthPlan {
@@ -80,83 +94,63 @@ export interface StrengthPlan {
   limits: SearchLimits;
   sampling?: SamplingPlan;
   /**
-   * Between two depths of the scale below 1320: with this chance the search goes one ply deeper (`limits.depth + 1`).
+   * Between two depths of the scale: with this chance the search goes one ply deeper (`limits.depth + 1`).
    * The chance rises from 0 to 1 with the target, so the average depth, and with it the strength, has no steps.
    */
   deeper?: number;
 }
 
-/** The two anchors of the scale below the engine's floor that a target lies between. */
-function anchorsAround(elo: number): [Anchor, Anchor] {
-  for (let i = 1; i < ANCHORS.length; i++) {
-    const lower = ANCHORS[i - 1];
-    const upper = ANCHORS[i];
+/** The two anchors of the scale that a target lies between. */
+function anchorsAround(scale: readonly Anchor[], elo: number): [Anchor, Anchor] {
+  for (let i = 1; i < scale.length; i++) {
+    const lower = scale[i - 1];
+    const upper = scale[i];
     if (lower && upper && elo < upper.elo) return [lower, upper];
   }
   throw new RangeError(`No anchors around ${elo}`);
 }
 
-const logLerp = (a: number, b: number, t: number) => a * Math.pow(b / a, t);
-
-/** Node budget of the limiter level for a target between 1320 and 3189 (see `LOW_LIMITER_NODES`). */
-export function limiterNodes(elo: number): number {
-  if (elo >= MID_LIMITER_ELO) {
-    const t = (elo - MID_LIMITER_ELO) / (ENGINE_ELO.max - MID_LIMITER_ELO);
-    return Math.round(logLerp(MID_LIMITER_NODES, TOP_LIMITER_NODES, t));
-  }
-  const t = (elo - ENGINE_ELO.min) / (MID_LIMITER_ELO - ENGINE_ELO.min);
-  return Math.round(logLerp(LOW_LIMITER_NODES, MID_LIMITER_NODES, t));
-}
-
-/** Stockfish's own limiter: `UCI_Elo` between 1320 and 3189 with a node budget that grows with the target. */
-function limiterPlan(elo: number): StrengthPlan {
-  return {
-    elo,
-    options: { limitStrength: true, elo, multiPv: 1 },
-    limits: { nodes: limiterNodes(elo) },
-  };
-}
+/** Interpolates on a log scale; a zero end (no lapse) falls back to a straight line. */
+const logLerp = (a: number, b: number, t: number) =>
+  a > 0 && b > 0 ? a * Math.pow(b / a, t) : a + (b - a) * t;
 
 /**
- * Turns a target strength ("approximate engine Elo") into engine settings:
- *
- * - 3190 and above (the top level is listed as 3200): no strength limit, a fixed node budget.
- * - 1320 to 3189: Stockfish's `UCI_LimitStrength` / `UCI_Elo` with a node budget that grows with the target
- *   (`limiterNodes`). Its scale is the engine's own, calibrated by its authors against CCRL engine ratings.
- * - below 1320: a fallible player on one continuous scale. It ranks the moves with a shallow search whose depth grows
- *   with the target (1 ply at the bottom, 5 just below 1320), then has an attention lapse of random size on every move
- *   (`pickMove`): usually small, occasionally large enough to play a poor move, and rarer and smaller the higher the
- *   target. Both the depth and the lapse are interpolated between fixed points (`ANCHORS`), so a higher target is
- *   never weaker and there is no jump at 1320.
- *
- * The scale below 1320 is an ordering with measured spacing, not a calibration against a rating list.
+ * Turns a target strength (an approximate rating, comparable with chess.com and Lichess) into engine settings: a
+ * fallible player on one continuous scale. It ranks the moves with a search whose depth grows with the target (1 ply
+ * at the bottom, 22 just below the top), then plays with two kinds of human error (`pickMove`): ordinary
+ * imprecision on every move, and an occasional real oversight. Both get rarer and smaller the higher the target.
+ * `MAX_ELO` is the unlimited engine with a fixed node budget.
  */
 export function planStrength(
   target: number,
-  { maxNodes = TOP_LIMITER_NODES }: StrengthOptions = {},
+  { maxNodes = TOP_NODES, scale = ANCHORS }: StrengthOptions = {},
 ): StrengthPlan {
   const elo = Math.round(Math.min(MAX_ELO, Math.max(MIN_ELO, target)));
-  if (elo >= ENGINE_ELO.max) {
+  if (elo >= MAX_ELO) {
     return {
       elo,
-      options: { limitStrength: false, elo: ENGINE_ELO.max, multiPv: 1 },
+      options: { limitStrength: false, elo: MAX_ELO, multiPv: 1 },
       limits: { nodes: maxNodes },
     };
   }
-  if (elo >= ENGINE_ELO.min) return limiterPlan(elo);
-  const [lower, upper] = anchorsAround(elo);
+  const [lower, upper] = anchorsAround(scale, elo);
   const t = (elo - lower.elo) / (upper.elo - lower.elo);
   const depth = lower.depth + t * (upper.depth - lower.depth);
   const wholeDepth = Math.floor(depth);
   const deeper = depth - wholeDepth;
-  const candidates = Math.round(lower.candidates + t * (upper.candidates - lower.candidates));
+  const candidates = Math.max(
+    1,
+    Math.round(lower.candidates + t * (upper.candidates - lower.candidates)),
+  );
+  const lapseCp = logLerp(lower.lapseCp, upper.lapseCp, t);
+  const slip = logLerp(lower.slip, upper.slip, t);
   return {
     elo,
-    options: { limitStrength: false, elo: ENGINE_ELO.max, multiPv: candidates },
+    options: { limitStrength: false, elo: MAX_ELO, multiPv: candidates },
     // A node budget would stop the search before most of the lines had been looked at; a depth limit gives every move
     // its turn.
     limits: { depth: wholeDepth },
-    sampling: { candidates, lapseCp: logLerp(lower.lapseCp, upper.lapseCp, t) },
+    sampling: { candidates, lapseCp, slip, natural: Math.min(1, lapseCp / 100) },
     ...(deeper > 0 ? { deeper } : {}),
   };
 }
@@ -172,20 +166,41 @@ export function scoreToCp(line: InfoLine, clampCp = 1000): number {
 /** How far the weights fall with the loss of a line, as a share of the lapse (and a floor, in centipawns). */
 const LAPSE_SPREAD = 0.3;
 const LAPSE_FLOOR_CP = 10;
+/** Mean size of the lapse in the rare moment of a real oversight (`SamplingPlan.slip`). */
+const SLIP_MEAN_CP = 700;
+/** Shape of the Weibull draw for ordinary imprecision: 3 is light-tailed, so a big lapse needs a slip, not bad luck. */
+const LAPSE_SHAPE = 3;
+/** Gamma(1 + 1 / LAPSE_SHAPE): turns the scale of that draw into its mean. */
+const LAPSE_GAMMA = 0.892_979_511;
+
+/**
+ * The size of the attention lapse on this move, in centipawns. Ordinary imprecision is light-tailed (a Weibull draw
+ * with shape 2, mean `sampling.lapseCp`): often a few tenths of a pawn, hardly ever a piece. With the chance
+ * `sampling.slip` the player has a real oversight instead, drawn from an exponential distribution with a mean of
+ * `SLIP_MEAN_CP`, big enough to reach a piece-losing move. People at every level play mostly sound moves, a few
+ * slightly inaccurate ones and now and then a blunder: the two parts set how many of each.
+ * Uses two draws of `random`: the first decides whether this is a slip, the second the size.
+ */
+function drawLapse(sampling: SamplingPlan, random: () => number): number {
+  const isSlip = random() < sampling.slip;
+  const draw = Math.min(random(), 0.999_999);
+  if (isSlip) return -SLIP_MEAN_CP * Math.log(1 - draw);
+  return (sampling.lapseCp / LAPSE_GAMMA) * Math.pow(-Math.log(1 - draw), 1 / LAPSE_SHAPE);
+}
 
 /**
  * Chooses the move to play. Without a sampling plan this is the engine's best move. With one, the player has an
- * attention lapse of random size on this move: `lapse` is drawn from an exponential distribution with mean
- * `sampling.lapseCp`, only lines that are worse than the best by no more than the lapse can be chosen, and among them a
- * line is drawn with probability proportional to exp(-loss / (0.3 * lapse + 10)), so a small lapse plays the best
- * move or one just as good and a large one may pick any move that is not worse than the lapse. Most moves are
- * therefore sound and a few are not, as with a person, and the share of poor moves is the knob that sets the level.
+ * attention lapse of random size on this move (`drawLapse`): only lines that are worse than the best by no more than
+ * the lapse can be chosen, and among them a line is drawn with probability proportional to
+ * exp(-loss / (0.3 * lapse + 10)), so a small lapse plays the best move or one just as good and a large one may pick
+ * any move that is not worse than the lapse. The share of poor moves is the knob that sets the level.
  * `random` is injectable (default `Math.random`) so tests are deterministic.
  */
 export function pickMove(
   result: SearchResult,
   sampling: SamplingPlan | undefined,
   random: () => number = Math.random,
+  prior?: ReadonlyMap<string, number>,
 ): string | null {
   if (!sampling || result.bestMove === null) return result.bestMove;
   const lines = result.lines
@@ -194,11 +209,17 @@ export function pickMove(
   if (lines.length === 0) return result.bestMove;
   const scores = lines.map((line) => scoreToCp(line));
   const best = Math.max(...scores);
-  const lapse = -sampling.lapseCp * Math.log(1 - Math.min(random(), 0.999_999));
+  const lapse = drawLapse(sampling, random);
   const pool = lines
     .map((line, i) => ({ move: line.pv[0] ?? result.bestMove, loss: best - (scores[i] ?? best) }))
     .filter(({ loss }) => loss <= lapse);
-  const weights = pool.map(({ loss }) => Math.exp(-loss / (LAPSE_SPREAD * lapse + LAPSE_FLOOR_CP)));
+  const natural = prior ? sampling.natural : 0;
+  const weights = pool.map(({ move, loss }) =>
+    Math.exp(
+      -loss / (LAPSE_SPREAD * lapse + LAPSE_FLOOR_CP) +
+        natural * ((move === null ? undefined : prior?.get(move)) ?? 0),
+    ),
+  );
   let draw = random() * weights.reduce((a, b) => a + b, 0);
   for (const [i, weight] of weights.entries()) {
     draw -= weight;
@@ -217,7 +238,7 @@ export interface ChooseMoveOptions {
 
 /**
  * Applies a plan to an engine, searches, and returns the move to play (`null`: no legal move, or stopped early).
- * Between two depths of the scale below 1320 the plan may search one ply deeper (`plan.deeper`).
+ * Between two depths of the scale the plan may search one ply deeper (`plan.deeper`).
  */
 export async function chooseMove(
   engine: Engine,
@@ -239,5 +260,10 @@ export async function chooseMove(
     ...(signal ? { signal } : {}),
     ...(onInfo ? { onInfo } : {}),
   }).result;
-  return pickMove(result, plan.sampling, random);
+  return pickMove(
+    result,
+    plan.sampling,
+    random,
+    plan.sampling ? humanPrior(position.fen, position.moves) : undefined,
+  );
 }

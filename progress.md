@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-18 (build `CheZZ-m5q`).
+Last updated: 2026-12-19 (build `CheZZ-m5t`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -52,7 +52,7 @@ Last updated: 2026-12-18 (build `CheZZ-m5q`).
 - **Rules / PGN:** `chessops` wrapped by `packages/core` (replaces all custom rules code)
 - **Engine:** **Stockfish 19** via npm `stockfish` (nmrugg/stockfish.js, GPLv3). Custom engine is dropped.
 - **Engine builds:** Lite single-thread (~1.7 MB) precached always. Lite multi-thread (~1.6 MB) auto-used when cross-origin isolated. Full NNUE (~94 MB) = opt-in download, shipped as ≤20 MiB chunks. ASM-JS = last-resort fallback.
-- **Difficulty:** `UCI_LimitStrength` / `UCI_Elo` (1320–3190, calibrated vs CCRL — label as "≈ engine Elo", not chess.com/Lichess ratings) + MultiPV sampling layer for levels below 1320. Node-limited so strength is device-independent.
+- **Difficulty (rebuilt chat 49, m5u):** one depth-and-error model for every level from 100 to just below 3200 (no `UCI_Elo` limiter), labelled as an approximate rating comparable with chess.com and Lichess; 3200 = unlimited engine. Fitted by games between neighbours, against Lichess's computer levels rebuilt with the real engine, and by error shares: `docs/ENGINE.md`, "The human scale".
 - **License:** **GPL-3.0-or-later** (Stockfish + chessops are GPL). `LICENSE`, `THIRD_PARTY_NOTICES` (shipped as `LICENSE.txt` / `THIRD_PARTY_NOTICES.txt` beside the app and as a comment in `index.html`; no About screen, removed at the owner's request in chat 46). Original art/sounds: CC0. (Not legal advice.)
 - **Piece sets:** Original, license-clean designs. **Keep the Symmetric set** (purpose: two people on one phone, face to face — every piece must look identical from both sides, i.e. invariant under 180° rotation; refine shapes for clarity). Add ~7 more original sets in the styles other games use: Staunton, flat modern, outline, shaded 3D-style, pixel, geometric minimal, figurine.
 - **Colors:** Board-theme gallery + custom light/dark squares + hue/brightness/contrast; custom piece fill/outline; highlight/arrow/check colors; exportable presets.
@@ -75,8 +75,10 @@ image import v2 · store wrappers.
 ## 3. Versions
 
 Exact pins live in the `package.json` files; releases younger than 14 days are not adopted. Check `pnpm outdated -r` and
-`npm view <pkg> time` at the start of each chat. Node 26 (27 is alpha), pnpm 12.26.0. Held on 2026-12-15: prettier (12-17), pnpm (12-18), preact (12-19), vite (12-22), stockfish 19.0.2 (12-24), typescript-eslint 8.75.0 (12-21),
-and @types/node, eslint, @preact/signals, @playwright/test 1.66.0 (released 12-10/11, eligible 12-24/25). `@playwright/test` 1.65.2 (a patch, released 12-01) is eligible from the evening of 12-15: adopt it first thing next chat. `typescript` 6.0.3 in `packages/config` is deliberate (lint only).
+`npm view <pkg> time` at the start of each chat. Node 26 (27 is alpha), pnpm 12.26.0. **preact 11.3.0 adopted on 2026-12-19.**
+Held, with the day each becomes eligible: @types/node 26.6.12, stockfish 19.0.2, @playwright/test 1.66.0 and
+@preact/signals 2.12.0 (all 12-24), eslint 10.17.0 (12-25), prettier 3.10.3 and typescript-eslint 8.76.0 (12-28), vite 8.4.4 (12-29),
+pnpm 12.30.1 and typescript 7.1.2 (12-31). `typescript` 6.0.3 in `packages/config` is deliberate (lint only).
 
 ## 4. Target architecture
 
@@ -163,9 +165,81 @@ responsive layout · keyboard shortcuts.
 - [x] M5-1 Accessibility first slice, About removed
 - [x] M5-2 Browser tests: every check runs from `pnpm e2e`
 - [x] M5-3 Docs review, focus and zoom spec, content-hashed engine chunks, release candidate 1.0.0
+- [x] M5-4 Piece-set tiles equal, Figurine set, engine levels measured against published error rates (no level change yet)
 - [ ] M5 Release hardening
 
 ## 7. Current state
+
+**`CheZZ-m5u` (chat 49):** (1) **Engine levels rebuilt** (owner: make every level match chess.com and Lichess human levels): one
+depth-and-error model for 100 to just below 3200 (no `UCI_Elo` limiter), 3200 = unlimited engine; fitted by games between
+neighbours, against Lichess's computer levels rebuilt with the real engine, and by error shares. Numbers, method, tools
+(`profile.manual.ts`, `lichess.manual.ts`, `matches.manual.ts`, `calibrate.manual.ts`): `docs/ENGINE.md`, "The human scale".
+The owner's complaint (500 blunders far more than a person) is addressed: 250 cp or more on 17 % of moves (was 27 %), queen-sized
+losses 2.5 % (was 8 %). The label now reads "≈ 1500 Elo" (no "engine Elo"). (2) **Emblem redrawn** (owner: the shapes did not look
+good): stepped foot, collar and trumpet neck, tapering tower, ogive mitre, coronet over a cup, domed crown with arches, new horse
+head; sheet shown by the Emblem section of `docs/PIECE_SETS.md`; vision model rebuilt. **Not verified by the owner:** the new
+Emblem pieces by eye on every board colour; how the levels feel (he is the only test against people: 100 to 800 are placed by the
+ladder, not by a Lichess level). **Not measured (one core is too slow):** 2800 against Lichess level 7 (2800 beat 2300 12 of 12), games
+between 2800, 3000 and 3200. **Next:** the owner's verdict on Emblem, Outline; levels adjusted from his live feedback (the anchors
+are the table in `docs/ENGINE.md`, one line each in `ANCHORS`); then M4a-2 / M2b-2b extras. Sandbox: background jobs started
+with `setsid nohup` were killed at the end of some calls in this chat: poll within the same call (`sleep` up to 280 s) or run in
+chunks; a run of 24 games at depth 12 takes more than 15 minutes on one core.
+
+**`CheZZ-m5u`, second half (chat 49, after the owner's tests):** (1) the 500 level played aimless moves (king walks, rooks on a7 and
+h7, a shuffled bishop): the weak levels now choose among natural moves (`packages/engine/src/naturalness.ts`, `docs/ENGINE.md`), and the
+levels were re-fitted by games and against the rebuilt Lichess levels; the engine is still Stockfish (depth-limited lines plus the human
+choice). (2) **Emblem redrawn a third time** (rounded and soft, one thin base, five tall pieces at one height, smaller pawn, king as a
+three-lobed crown, queen as a crown of pearls, straight rook, arch bishop with a centred slit, thick-necked knight). (3) In Classic,
+Modern, Outline and Geometric the pawn is smaller, the bishop slimmer and the king lowered to the queen's top (`scaleArt`, `matchTop`).
+(4) Board colours: new default **Sage** (light #b7c4a8, dark #6f8f68: exactly the colours of the sample sheets; the owner rejected #eeeed2); the old Green is second in the list in
+Walnut's place; Walnut removed (saved Walnut becomes Brown). The owner did not want the blue colour: not built. **Not verified by the
+owner:** the new Emblem by eye, the feel of the 500 level, the Sage colour. **Third round (same chat, after his screenshots of chess.com and Lichess pieces):** Emblem redrawn from them (see `docs/PIECE_SETS.md`), Classic bishop redesigned, Outline bishop fatter / bigger king cross / rook line removed, Modern knight back pulled in, pawns slightly bigger again. **Next:** his verdict on these; then M4a-2 / M2b-2b extras.
+
+**`CheZZ-m5u-d` (chat 49, fourth round):** bishop cut-outs (Classic fatter, Emblem), Emblem fixes (lower base, queen, knight, king
+lines, pawn height), Symmetric bishop cut as a preview only, board themes Mauve / Teal / Clay / Stone instead of Purple / Midnight /
+Rose / Sand, custom board starts black and white, in-app colour picker (HEX first). Checks: unit tests, lint, typecheck, all browser
+tests (69 passed, 5 skipped). **Not verified by the owner:** the new pieces and colours. **Next steps:** (1) the owner's verdict on
+these, on the Symmetric bishop preview and on how the 500 level plays; (2) M5 release hardening: his test round, the first real
+deployments with the checklist in `docs/DEPLOY.md` (Vercel, Cloudflare Pages, Docker on the VPS), then tag `v1.0.0`; (3) open
+milestones: M2b-2b review extras, M3 (Shaded and Pixel piece sets need renderer options: ask first), M4 (M4a-2 vision in a
+worker, turn and castling detection); (4) open questions: the tagline reads like it promises online play, mobile performance
+(86 to 91, lazy loading), whether Maximum thinks too long, tuning of the move-rating limits.
+
+**`CheZZ-m5t` (chat 48, second half):** (1) The owner finds the extra piece sets too alike and wants sets with clearly different
+silhouettes like chess.com and Lichess (king, queen and bishop are just heads on a small stand): **Figurine removed, Emblem added**
+(`docs/PIECE_SETS.md`); sheet shown, waits for his OK, as does Outline. Build the next sets (shaded, pixel) with the same rule: the
+silhouettes must differ, not only the heads. (2) He wants the engine levels to match how people play at that rating in online
+games (so the labels do not mislead), still based on Stockfish: this is the rebuild of the whole scale described below
+(`docs/ENGINE.md`, "Findings of chat 48"); he asked whether it stays Stockfish-based (yes: same engine, strength set by search
+depth plus small slips, checked against published human error rates; chess.com and Lichess ratings differ from each other and
+from any engine scale, so it can only be approximate). He has not yet picked between the three options listed in the m5s block.
+
+**`CheZZ-m5s` (chat 48):** (1) Settings, Board: all piece-set tiles are one size (the Symmetric caption is gone; browser test added).
+(2) Figurine piece set built (replaced by Emblem in m5t).
+(3) preact 11.3.0 adopted. (4) **Engine levels, the owner's complaint (500 blunders far more than a 500 player, "worse since m5q"):
+he is right, and it is NOT fixed yet.** Measured: the 500 level loses 250 cp or more on 27% of moves (600 cp or more on 8%); published
+figures for players under 600 are 1 to 4 blunders per 100 moves. A depth ladder with small lapses gives human-like rates (500:
+about 7 to 10%, 800: 4%, 1100: 3%) and a clean order, BUT Stockfish's limiter (the presets 1400 and up) is weaker than its label:
+a depth-5 bot beats it 23 to 24 of 24 at every level from 1320 to 1900, so making 500 to 1100 human-like breaks the order of the
+presets. Full numbers, the trial tools (`strength-trial.ts`, `matches-trial.manual.ts`) and the plan: `docs/ENGINE.md`, "Findings of
+chat 48". **(Done in chat 49, see above:** probe the limiter at 2300 and 2800 against
+depths 6 to 9, set the anchors, check neighbours by games, change `ANCHORS` / the seam in `strength.ts`, rewrite the strength unit
+tests, update `LEVELS` copy if needed, re-measure error shares. Then: the owner's verdict on Figurine and Outline, M4a-2 / M2b-2b extras.
+Do not run `pkill -f` or `kill` by pattern in the sandbox: it kills the shell that contains the pattern (happened twice in chat 48).
+
+**`CheZZ-m5r`:** (1) **CI is green.** The owner's run of 2026-12-18 (commit f6c82b5) passed: 4 min 10 s, 71 browser tests in four
+shards (the 9 min 24 s run before it had failed on three specs that later chats fixed). So the owner's wish for about 10 minutes
+is already met and the workflow is unchanged; the `e2e` job is kept (it found the reload bug of m5p and the timing bugs since).
+Readable without a login: the public run pages at `github.com/<owner>/CheZZ-test/actions/runs/<id>` show the annotations with the
+failing test names (the GitHub API is rate-limited from the sandbox). (2) One flaky test: `capture.spec.ts:33` failed on its first
+attempt in two runs (0 effects seen for the two-click capture) and passed on the retry; not reproduced in 12 runs with the CPU busy;
+the spec now also reports `plain` (a plain fade seen instead of the effect), so the next flake names its cause. No app change.
+(3) Cloudflare Pages: `docs/DEPLOY.md` already says not to create a Pages project (Workers is deployed and works); if the owner
+wants Pages anyway: build command `pnpm build`, output directory `apps/web/dist`. (4) **Outline piece set** added (sheet shown, waits
+for his OK; contour 1.7 after a first draft with 1.0 was too faint at phone size); vision model rebuilt. `pnpm lint`, `format:check`,
+`typecheck` and `pnpm test` (482 unit tests) pass; browser specs run on Linux: capture, settings, single-file, a11y, overlay-buttons.
+**Next:** owner looks at the Outline sheet and says what to change, then the next set (figurine; shaded and pixel need the two
+renderer options first, ask him), then M4a-2 / M2b-2b extras.
 
 **`CheZZ-m5q`:** the engine levels below 1320 rebuilt (the owner's complaint from the chat after m5p, which was never put in this
 file). Measured first: 100 and 250 played like a random mover and 500, 800 and 1100 played alike. Now one continuous scale
@@ -173,13 +247,13 @@ file). Measured first: 100 and 250 played like a random mover and 500, 800 and 1
 Games: every level beats the one below it (25 to 36 of 36), 1320 against 1319 is even (19 of 36). The game review was checked on
 24 bot games and needed no change (195 of 199 moves losing 250 cp or more are rated mistake or blunder). Numbers, method and the
 manual tools (`packages/engine/tests/manual/`, `packages/analysis/tests/manual/`): `docs/ENGINE.md`. Unit tests rewritten (17).
-**Still open from the owner's last chat (not done, nothing was seen of the failure):** (1) GitHub CI `e2e` failed again after
+**Open items from the owner's last chat (all answered in m5r):** (1) GitHub CI `e2e` failed again after
 m5p: ask for the red test names or the log text; (2) he asks whether the e2e job is needed and wants CI to take about 10 minutes
 (it already runs 4 shards, but every shard repeats `pnpm build` and `pnpm build:single`; plan: one build job that uploads
 `apps/web/dist` and `CheZZ.html`, shards download them, cache the Playwright browser, and run the checks in parallel with the
 build); (3) the Cloudflare Pages project (chezz-test.pages.dev) still returns 404 while the Workers deployment works (ask which
 build command and output directory the Pages project uses; the repo is set up for Workers, `wrangler.jsonc`).
-**Next:** those three, then the remaining piece sets, one at a time (start with Outline).
+**Next:** (done in m5r) the three items, then the remaining piece sets, one at a time.
 
 **`CheZZ-m5p`:** both CI failures of m5o fixed. (1) Real bug: a game left just before a reload was lost, because the IndexedDB
 write was cancelled after the saved copy was deleted; `features/library/outbox.ts` now keeps it until the database has it.
@@ -230,6 +304,22 @@ chat, so the full `pnpm e2e` (63 tests) is for the owner.
 **Owner to test:** `pnpm install`, `pnpm build`, `pnpm build:single`, `pnpm e2e` (69 tests; needs both builds, or two groups are skipped).
 If a spec fails, send the red error text. Then run `pnpm e2e focus-zoom` once and read the printed "Tab order, …" lines: whether each
 order makes sense is the one check left to a person (it looked logical here: top bar, board, game controls, move buttons, footer actions).
+
+**m5u-l (2026-12-23):** turn is read from the last-move highlight (`packages/vision/src/turn.ts`: exactly two tinted squares, one occupied; else White, check overrides). M4a-2 is complete; try it on real chess.com/Lichess screenshots. Still open: symmetric bishop preview, move-animation check, "draw by repetition" notice (asked what he expects).
+
+**m5u-k (2026-12-23):** screenshot reading runs in an inline worker (`features/analysis/vision.worker.ts`; works in both builds, `e2e/picture.spec.ts`); a picture with Black's king in check now opens with Black to move. Left of M4a-2: turn detection from the last-move highlight.
+
+**m5u-j (2026-12-23):** arrival overshoot/lean (`settle`) removed at the owner's request: a piece glides and stops, no end effect (do not add one back). Screenshot import now sets castling rights where king and rook are at home (part of M4a-2; turn detection and the worker are still open). Still open: symmetric bishop preview, "draw by repetition" notice (ask what he expects).
+
+**m5u-i (2026-12-23):** Emblem knight cheek line joins the jaw; arrival settles once with no swing back (260 ms); wrong drop returns in 180 ms. Waiting on the owner: symmetric bishop preview.
+
+**m5u-h (2026-12-23):** Emblem knight refitted to the owner’s edited image; landing ring removed, arriving pieces now overshoot and lean along their direction (`settle`); drop-back slides again (stale `instant` class). Waiting on the owner: symmetric bishop preview.
+
+**m5u-g (2026-12-23):** Emblem knight redrawn (flowing mane); quiet moves now land with a soft ring and press (`land` in board-view.ts; not in the replay clip). Waiting on the owner: symmetric bishop preview.
+
+**m5u-f (2026-12-22):** Emblem queen bottom narrower and rounded, bishop on the common stand, knight muzzle reshaped; bishop ball joins cleaned (Classic, Emblem). Symmetric bishop with cuts sent as a preview only, waiting for the owner (not in the code).
+
+**m5u-e (2026-12-22):** Emblem bishop/king/queen/knight redrawn, stands restored, Classic bishop slot; colour picker survives scrollbar use and has per-colour reset; analysis sends move history. Open: "draw by repetition" notice; measure the 500 level (review of owner game).
 
 **Next (M5, in order):** owner's test round (above); first real deployments with the checklist in `docs/DEPLOY.md` (Vercel, Cloudflare Pages,
 Docker on the VPS); then tag `v1.0.0` (steps in CONTRIBUTING.md, "Releasing"). Lighthouse and the docs review are done.

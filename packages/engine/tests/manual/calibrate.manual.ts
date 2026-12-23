@@ -4,7 +4,7 @@
  * Manual strength calibration (not part of `pnpm test`). Measures how much each level loses per move against a deeper
  * reference search, on positions taken from games the engine plays against itself.
  *
- *   LEVELS=100,250,500,800,1100,1319,1320 SAMPLES=1 pnpm exec vitest run --config tests/manual/vitest.config.ts calibrate
+ *   LEVELS=250,500,800,1100,1400 SAMPLES=1 [TRIAL_SCALE='[...]'] pnpm exec vitest run --config tests/manual/vitest.config.ts calibrate
  *
  * Level -1 is a uniformly random mover (the floor). Results are printed and written to /tmp/calibrate-out.txt.
  * Positions are cached in /tmp/positions.json; delete it to draw new ones. About 30 s per level on one core.
@@ -25,10 +25,11 @@ const { parseUci, makeUci } = await load('util');
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const POS_FILE = '/tmp/positions.json';
-const levels = (process.env.LEVELS ?? '100,250,500,800,1100,1319,1320').split(',').map(Number);
+const levels = (process.env.LEVELS ?? '250,500,800,1100,1400,1800').split(',').map(Number);
 const SAMPLES = Number(process.env.SAMPLES ?? 2);
 const REF_NODES = Number(process.env.REF_NODES ?? 60000);
-const PLAN_MODULE = process.env.PLAN_MODULE;
+// A trial scale (JSON array of anchors, see `SCALE` in strength.ts) replaces the built-in one.
+const scale = process.env.TRIAL_SCALE ? JSON.parse(process.env.TRIAL_SCALE) : undefined;
 
 function legalUci(fen: string): string[] {
   const pos = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -99,9 +100,7 @@ it('calibrate', { timeout: 3_000_000 }, async () => {
     return line ? scoreToCp(line, 1500) : 0;
   };
   const bestCache = new Map<string, number>();
-  const plan = process.env.PLAN_MODULE
-    ? ((await import(PLAN_MODULE!)).planStrength as typeof planStrength)
-    : planStrength;
+  const plan = (level: number) => planStrength(level, { scale });
   const rows: string[] = [];
   for (const level of levels) {
     const p: StrengthPlan = level < 0 ? (null as never) : plan(level);

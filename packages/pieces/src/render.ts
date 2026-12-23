@@ -6,7 +6,8 @@ export const CSS_COLORS: PieceColors = { fill: 'var(--piece-fill)', stroke: 'var
 
 /**
  * SVG markup (no wrapper element) for one piece. The silhouette is stroked once underneath and filled on top,
- * so the outline follows the union of all parts without inner lines.
+ * so the outline follows the union of all parts without inner lines. A second subpath inside a body path is a hole (even-odd
+ * fill): the board shows through it and it gets an outline of its own, like the cut in the chess.com bishop's head.
  */
 export function pieceMarkup(
   set: PieceSet,
@@ -16,10 +17,12 @@ export function pieceMarkup(
   const outline = art.body
     .map(
       (d) =>
-        `<path d="${d}" style="fill:${colors.stroke};stroke:${colors.stroke};stroke-width:${set.outline * 2};stroke-linejoin:round"/>`,
+        `<path d="${d}" style="fill:${colors.stroke};fill-rule:evenodd;stroke:${colors.stroke};stroke-width:${set.outline * 2};stroke-linejoin:round"/>`,
     )
     .join('');
-  const fill = art.body.map((d) => `<path d="${d}" style="fill:${colors.fill}"/>`).join('');
+  const fill = art.body
+    .map((d) => `<path d="${d}" style="fill:${colors.fill};fill-rule:evenodd"/>`)
+    .join('');
   const lines = (art.lines ?? [])
     .map(
       (d) =>

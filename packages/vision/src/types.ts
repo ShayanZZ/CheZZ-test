@@ -38,4 +38,6 @@ export interface Detection {
   readonly flipped: boolean;
   /** How board-like the found grid is, 0 to 1. */
   readonly quality: number;
+  /** Who moves next, when the picture marks the last move. */
+  readonly turn?: PieceColor | undefined;
 }

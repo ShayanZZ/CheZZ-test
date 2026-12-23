@@ -1,5 +1,68 @@
 # Changelog
 
+## m5u (2026-12-19, revised 2026-12-20)
+
+- **Engine levels rebuilt to match people.** One model now runs the whole scale from 100 to just below 3200: a depth-limited search
+  that ranks several candidate lines, plus two kinds of human error (light-tailed ordinary imprecision and a rare real oversight).
+  Stockfish's own `UCI_Elo` limiter is no longer used (its Elo is an engine-list calibration and played weaker than its label).
+  Fitted by games between neighbouring levels, against Lichess's own computer levels rebuilt with the real engine, and against the size
+  and frequency of mistakes: the 500 level now loses 250 cp or more on 17 % of its moves (it was 27 %) and a queen-sized loss on
+  2.5 % (it was 8 %); 1400, 1800 and 2300 score about 0.4, 0.56 and 0.8 against Lichess levels 4, 5 and 6. Numbers, method and the
+  manual tools: `docs/ENGINE.md`, "The human scale".
+- **Strength is now shown as an approximate rating comparable with chess.com and Lichess** ("≈ 1400 Elo") instead of "engine Elo"
+  (new game dialog, tooltip, `docs/UI_COPY.md`). Saved games and settings keep their numbers.
+- **Emblem piece set redrawn.** The first version (heads straight on a slim stand) looked rough: a sack under the queen's crown, a
+  bell for the king, a cloud-like mane. Now a stepped foot and a short collar and trumpet neck under every piece, tapering tower with
+  a flared battlement, slim ogive mitre with a rising slit, five-point coronet over a cup, a domed crown with two arches under
+  the cross, and a horse head with two ears and a smooth mane. Heights rise in the usual order. Details: `docs/PIECE_SETS.md`.
+- **Second half of m5u (owner's tests):** (1) the first version of the scale played aimless moves at the low levels (king walks,
+  rooks on the edge, shuffled bishops): the weak levels now choose among natural moves (`naturalness.ts`: development, castling,
+  centre pawns, captures, checks; no edge pawns, king walks or shuffles) and their mistakes look like a person's; the levels were
+  re-fitted (`docs/ENGINE.md`). The engine is still Stockfish. (2) **Emblem redrawn** (four times in all, last from the owner's chess.com and Lichess screenshots: chess.com-style queen, bishop and knight, a Lichess-style king, a rook with a curved waist; king and queen as tall as in the other sets): each piece is only its own emblem on one thin base, with no stand, collar or neck; soft
+  and rounded (crown of pearls, three-lobed crown, straight tower, pointed arch with a centred slit, thick-necked knight); five tall
+  pieces at one height and the pawn smaller. (3) **Bishop and
+  pawn told apart in the other sets:** the pawn is smaller and the bishop slimmer in Classic, Modern, Outline and Geometric (`scaleArt`),
+  and their kings are lowered to the queen's height so they no longer touch the edge of the square (`matchTop`).
+  (4) **Board colours:** new default **Sage** (light #b7c4a8 and dark #6f8f68, the colours of the sample sheets the owner liked; he asked for exactly those after a lighter version); the old Green takes Walnut's place in the list; Walnut
+  removed (a saved Walnut board becomes Brown). The picture-import model was rebuilt for the new art.
+- **Fourth round (`CheZZ-m5u-d`):** the bishop's head in Classic and Emblem has a real cut through it (a second subpath makes a
+  hole; the renderer now fills with the even-odd rule), and the Classic bishop is fatter. Emblem: lower base so the pieces are bigger, a
+  rounder queen on a smaller base, a knight without the hump, king lines inside the shape, a pawn as tall as in the other sets.
+  A cut for the Symmetric bishop was only sent as a preview. Board themes Purple, Midnight, Rose and Sand are replaced by the muted
+  Mauve, Teal, Clay and Stone; the custom board starts black and white (saved old values are moved). The colour fields open an
+  in-app picker that starts on HEX, with HEX, RGB and HSL tabs (`ui/ColorField.tsx`), instead of the browser's colour dialog.
+- Unit tests of the strength model rewritten (19); exports `ENGINE_ELO`, `TOP_LIMITER_NODES` and `limiterNodes` removed, `SCALE`,
+  `TOP_NODES` and `ScalePoint` added.
+
+## m5t (2026-12-19)
+
+- **Emblem piece set replaces Figurine.** The owner found the extra sets too alike (same stem and foot, only the head differs). In
+  Emblem each piece is only its emblem on a slim stand (ball pawn, tower with a door, horse head, mitre, coronet, crowned cross), so
+  the silhouettes differ as much as the pieces do. The picture import reads it (model rebuilt). Details: `docs/PIECE_SETS.md`.
+- The owner wants every engine level to play like a person of that rating in online games, still on Stockfish (decision pending on
+  the scale rebuild, see `docs/ENGINE.md`, "Findings of chat 48").
+
+## m5s (2026-12-19)
+
+- **Settings, Board:** every piece-set tile now has the same size. The Symmetric tile carried an extra line ("Identical from both
+  sides") that made its row taller; the line, its string and its CSS are gone (the New game dialog's face-to-face option still says
+  what Symmetric is for). New browser test: `settings: every piece set tile has the same size` (desktop and phone).
+- **Figurine piece set** added (turned, baluster-stem figures on one rounded foot; sheet shown to the owner, waits for his OK).
+  The picture import reads it (model rebuilt, `own-sets.test.ts` lists it). Details: `docs/PIECE_SETS.md`.
+- `PIECES_ONLY=<id>[,<id>]` draws only those sets on the review sheet.
+- `preact` 11.3.0 adopted (it turned 14 days old on 2026-12-19).
+- **Engine levels measured again after the owner's complaint (no change to the levels yet):** the 500 level loses 250 cp or more
+  on about 27% of its moves, published figures for real players under 600 are 1 to 4 blunders per 100 moves. Method, numbers and the
+  plan are in `docs/ENGINE.md`, "Findings of chat 48".
+
+## m5r (2026-12-18)
+
+- **Outline piece set** added (slim line-art pieces with engraved details); it appears in Settings, Board and in the top-bar
+  piece menu, and the picture import reads boards drawn with it. Details: `docs/PIECE_SETS.md`.
+- The capture browser test now reports, when it fails, whether the board showed the plain fade instead of the capture effect (it
+  failed once on its first attempt in two CI runs and passed on the retry; not reproduced in 12 runs with the CPU busy).
+- CI checked: the run of 2026-12-18 passed (4 min 10 s, 71 browser tests in four shards); no change to the workflow.
+
 ## m5q (2026-12-18)
 
 - **Levels below 1320 rebuilt.** Measured first: 100 and 250 played like a random mover, and 500, 800 and 1100 played alike.

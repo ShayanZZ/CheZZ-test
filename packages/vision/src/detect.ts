@@ -1,3 +1,4 @@
+import { sideToMove } from './turn';
 import { KINDS, kindDistances } from './classify';
 import { CELL, readCell, sampleCell, type CellReading } from './cells';
 import { findGrid } from './grid';
@@ -168,7 +169,7 @@ export function detectPosition(image: RasterImage): Detection | undefined {
   const black = rows('b');
   const mean = (a: number[]): number => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
   const flipped = white.length >= 3 && black.length >= 3 && mean(white) < mean(black) - 1.5;
-  return { grid, cells, flipped, quality };
+  return { grid, cells, flipped, quality, turn: sideToMove(image, grid, cells) };
 }
 
 /** The piece-placement field of a FEN for the detected position, read from White's side unless `flipped` says otherwise. */

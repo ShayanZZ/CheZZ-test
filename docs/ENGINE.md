@@ -10,7 +10,7 @@ Package: `@chezz/engine`. Stockfish 19 through the `stockfish` npm package (GPL-
 | `uci.ts`        | Pure UCI parsing (`info`, `bestmove`, `option`) and command building (`position`, `go`).                  |
 | `transport.ts`  | `UciTransport` (send a line, receive lines) and `WorkerTransport` for a browser Web Worker.               |
 | `uci-engine.ts` | `UciEngine`: handshake, option clamping, one search at a time, stop/abort, failure and shutdown handling. |
-| `strength.ts`   | `planStrength` (target Elo to engine settings), `pickMove` (sampling below 1320), `chooseMove`.           |
+| `strength.ts`   | `planStrength` (target rating to engine settings), `pickMove` (the human errors), `chooseMove`.           |
 | `pool.ts`       | `EnginePool`: fixed-size set of single-thread engines for batch work such as full-game review.            |
 | `builds.ts`     | Build manifest, `selectBuild`, `detectCapabilities`, `createEngine`.                                      |
 | `packs.ts`      | `PackLoader`: chunked, verified, resumable download of the strong engine into Cache Storage.              |
@@ -94,101 +94,111 @@ Since chat 44 the level (`settings.analysis.power`) applies to analysis and revi
 
 ## Strength
 
-`planStrength(targetElo)` returns engine options, search limits and, below the engine's own floor, a sampling plan (how
-many lines to rank and how large the player's attention lapses are) and the chance of searching one ply deeper (`deeper`).
-Labelled in the UI as approximate engine Elo (`docs/UI_COPY.md`).
+`planStrength(target)` turns a target rating into engine settings, and `chooseMove` plays it. The target is an approximate
+rating that is meant to be comparable with chess.com and Lichess ratings (`docs/UI_COPY.md`): a level plays about like a person of
+that rating. Since chat 49 (`m5u`) there is **one model for the whole scale** from 100 to just below 3200, and no use of
+Stockfish's own `UCI_LimitStrength` / `UCI_Elo` limiter (its Elo is calibrated against engine rating lists, not against people, and
+measured weaker than its label next to a depth-limited player). Level 3200 is the unlimited engine.
 
-| Target       | Method                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3190 and up  | No limiter, fixed node budget (`maxNodes`, default `TOP_LIMITER_NODES` = 2 500 000, so the top level never searches less than the one below it).                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 1320 to 3189 | `UCI_LimitStrength` + `UCI_Elo` with a node budget (`limiterNodes`): log scale 20 000 (1320) to 352 000 (2800), then up to 2 500 000 (3190).                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| below 1320   | A fallible player on one continuous scale (`ANCHORS` in `strength.ts`): the candidate moves (MultiPV 40 down to 16) are ranked with a depth-limited search whose depth rises from 1 (100 to 250) through 2 (500) and 3 (800) to 4 (1320), then every move has an attention lapse of random, exponentially distributed size (mean 60 000 cp at 100, 5 000 at 250, 1 800 at 500, 850 at 800, 650 at 1100, 450 at 1319); only lines no worse than the lapse can be played, weighted by exp(-loss / (0.3 lapse + 10)). Depth and lapse are interpolated (depth by chance, lapse on a log scale), so there are no steps. |
+**The model.** Every move is searched with MultiPV (the candidate lines, `candidates`) to a fixed depth (`depth`, plies; a
+fraction means "one ply deeper with that chance", so the average has no steps; Stockfish adds its capture search on top, so even
+depth 1 does not leave a piece to a plain capture). Then the player makes two kinds of human error (`pickMove`):
 
-Node limits (not time) keep the strength the same on fast and slow devices. A thinking-time cap is available
-(`maxTimeMs`) and can only make a slow device weaker.
+- **Ordinary imprecision** (`lapseCp`, mean size in centipawns): a light-tailed (Weibull, shape 3) lapse. Only lines that lose no more
+  than the lapse can be played, weighted by exp(-loss / (0.3 lapse + 10)). It makes the many small and middling inaccuracies of club
+  play and almost never gives a piece away.
+- **A slip** (`slip`, chance per move): a real oversight, with a lapse from an exponential distribution of mean 700 cp, so a hung piece
+  or a missed capture can be played. Rarer the higher the level.
 
-**Maximum (chat 45).** It was left at 750 000 nodes when the limiter budgets rose, below the 2 500 000 of 3189. Measured on
-six positions with the lite build: about depth 20 at 750 000 nodes (1.0 to 1.7 s), 24 to 28 at 2 500 000 (3.3 to 5.6 s,
-still inside the 8 s thinking cap; a clock shortens it).
+**Natural moves (chat 49, second half; `naturalness.ts`).** The first version of the scale chose at random among the lines inside
+the lapse, and the owner's first test of the 500 level showed what that does: a king that walks out (Kd2, Ke3), rooks on a7 and h7,
+edge pawns pushed in the first moves, a bishop shuffled Bh6, Bf8, Bg7, Bh6. People choose among natural moves and their mistakes are
+natural-looking moves that happen to be bad. So each candidate also gets a prior from simple features of the move
+(`humanPrior`, a log weight added to the choice, scaled by `natural` = min(1, lapse / 100), so it fades out by 2800): development of
+a knight or bishop (+1.3 / +1.0, a knight to the edge file -0.7), castling (+1.6), a centre pawn from its start square (+1.3), a capture
+(+0.9, +0.5 when it takes something worth more, +0.5 for a recapture), a check (+0.5), a little centralisation; against it an edge pawn in
+the opening (-1.3, -0.3 later), a king walk (-2.2, not in the endgame or in check), an early rook move (-1.1) or queen move (-1.0), a
+piece that moves again right after it moved while minor pieces are still at home (-1.6, with a straight undo -2.0 more), a minor piece
+back to its first rank (-0.8). It needs the game so far (`position.moves`), which the app passes. Aimless moves of the 500 level in
+the first 12 moves, bot against itself (`playthrough.manual.ts`, 8 games): shuffles 18.8 % of moves before, 4.2 % after; edge pawn
+pushes in the first 8 moves 12 % before, 2.6 % after; king walks 4.2 % before, none after. The games now read like a club beginner's:
+development, castling, trades and the odd silly move, instead of a king out on e3.
 
-**Measured with the real Stockfish 19 lite (chat 43, Node harness over `chooseMove`; to repeat, drive `chooseMove` through any UCI process).**
+Node limits are not used below the top: a depth limit gives every candidate its turn and keeps the strength independent of the
+device. A thinking-time cap (`maxTimeMs`) can only make a slow device weaker. The top level searches a fixed node budget
+(`TOP_NODES` = 2 500 000, about depth 24 to 28, 3 to 6 s with the lite network; the Full network is used when it is downloaded).
 
-- Stockfish's limiter chooses at depth 1 + skill level (level from the polynomial in `Skill`, `search.h`), but its move
-  keeps getting better when the search runs on: at 1320 a search stopped at depth 1 had an average loss of 56 cp and 9% blunders
-  (over 200 cp) against 25 cp and 1% with 20 000 nodes (depth about 9); at 2300 25 cp and 2.8% at depth 6 against 12 cp and 0% with
-  134 000 nodes; at 1800 and 2800 the node budgets are saturated. So the limiter is searched with node budgets, not stopped at its
-  pick depth (a first version of chat 43 did that and was reverted).
-- The old budgets (20 000 to 750 000) were too small above about 3050: at 3100, 13 of 18 positions did not reach the pick depth (17),
-  at 3189 17 of 18 (depth 19). Reaching depth 19 takes a median 2.0 million and at most 6.5 million nodes, 17 takes 1.2 million (up
-  to 2.9 million), 14 (Elo 3000) 0.4 million (up to 1 million). The budget now rises to 2.5 million at 3190.
-- (History, replaced in m5q: see "Measured behaviour below 1320" below.) The first sampler below 1320 ran backwards and had a cliff. Games against each other (24 to 70 each): 800 lost to 500 (2 of 20),
-  1100 lost to 800 (6 of 20), 1320 beat 1319 20 to 0; average loss 112 cp (14% blunders) at 1319 against 21 cp (1%) at 1320.
-- (History, replaced in m5q.) With the four anchors and the blend: 250 beat 100 (23 of 24), 500 beat 250 (24 of 24), 1000 beat 500 (28 of 40), 1100 beat 800
-  (15 of 23), 1319 beat 1100 (8.5 of 13), 1320 against 1319 5 of 13 (no jump), 1400 against 1320 7 of 14. **800 against 500
-  is even (35.5 of 70):** the two lowest bands of the blend are close together; the spacing below 1320 is compressed
-  (about 110 to 150 points per 300 to 500 nominal).
-- 1400 beat 1320 63% of 24 earlier and 1800 beat 1400 19 of 20 with the depth-limited first version; 2300 beat 1800 13 of 15 with the
-  old budgets, and 1800 beat 1400 6 of 6 (the Elo labels above 1320 are the engine authors' calibration, whose spacing held
-  within the noise of these small samples).
+| Rating | Depth                   | Lapse (cp) | Slip   | Lines |
+| ------ | ----------------------- | ---------- | ------ | ----- |
+| 100    | 1                       | 700        | 24 %   | 40    |
+| 250    | 1                       | 520        | 14 %   | 36    |
+| 500    | 1.05                    | 320        | 5.6 %  | 26    |
+| 800    | 1.3                     | 270        | 5 %    | 22    |
+| 1100   | 1.9                     | 230        | 3 %    | 15    |
+| 1400   | 3.1                     | 170        | 1.6 %  | 12    |
+| 1800   | 4.9                     | 114        | 1 %    | 10    |
+| 2300   | 8.3                     | 70         | 0.45 % | 6     |
+| 2800   | 11.5                    | 32         | 0.18 % | 4     |
+| 3000   | 17                      | 8          | 0      | 2     |
+| 3200   | unlimited (2.5 M nodes) | 0          | 0      | 1     |
 
-**What is verified and what is not.** Tests check that every level returns a legal move, that the maximum level
-agrees with a deep reference search far more often than the weakest level, that the sampling maths is correct, and the plan
-shapes (monotone budgets, blend chances rising to 1 at 1320).
-The absolute Elo values are the engine authors' own calibration for 1320 to 3190 and an uncalibrated ordering below 1320. The ordering and spacing below 1320 were checked by games in m5q (below); a rating calibration against other sites was not done.
+Between two rows depth and lines are interpolated linearly, lapse and slip on a log scale (`ANCHORS` in `strength.ts`).
 
-### Measured behaviour below 1320 (m5q)
+### The human scale (chat 49): how the levels were fitted and checked
 
-Done after the owner reported that the levels below about 1300 did not feel like their labels. The first measurement of the
-four-anchor model (m5p and earlier) confirmed it: **100 and 250 played alike (mean loss 298 and 309 cp, 43% of moves losing a
-piece or more, the same as a uniformly random mover: 344 cp, 44%), and 500, 800 and 1100 played alike (121, 118 and 116 cp)**.
-The blend of anchors only moved the average a little; most of the error was one fixed temperature that let a move that the
-search had ranked as a lost piece through about half as often as the best one.
+The labels cannot be exact: there is no official mapping between engines and ratings, chess.com and Lichess differ from each other
+(Lichess runs a few hundred points higher at club level), and a person plays far more unevenly than a program. The scale is
+fitted with four independent checks. The tools are in `packages/engine/tests/manual/` (not part of `pnpm test`).
 
-Method (`packages/engine/tests/manual/`, not part of `pnpm test`): 278 positions from games the engine played against itself
-(limiter 1500, 5 000 nodes, a random sound opening), one move per level and position, loss measured against a 60 000 node
-search (Stockfish 19 lite, Node). The reference search itself adds noise: a run of the same level twice differs by about
-25 cp, so read the averages of two runs.
+1. **Neighbouring levels, by games** (`matches.manual.ts`, 24 to 36 games per pair from six openings and both colours, adjudicated by
+   a reference search; our side is given the game so far, as in the app). A level N points above another should score as the rating
+   formula predicts (300 points: 85 %). Measured on the final scale: 250 beat 100 about 72 % (label gap 150), 500 beat 250 about 89 %,
+   800 beat 500 81 %, 1100 beat 800 76 %, 1400 beat 1100 75 %, 1800 beat 1400 89 %, 2300 beat 1800 24 of 24. The spacing is within the
+   noise of the label gaps (at 36 games one standard error is about 0.07, or 55 rating points).
+2. **Lichess's own computer levels** (`lichess.manual.ts`). Lichess plays "Stockfish level 1 to 8" with a skill level, a depth cap and
+   a move time per level (skill 3, 7, 11, 16, 20 at depth 5, 5, 8, 13, 22 for levels 4 to 8 in fishnet; levels 1 to 3 use negative skill
+   levels and the same depth 5). These are the only computer opponents whose strength was set by games against people; community
+   and tested estimates put level 3 near a chess.com 1100, level 4 near 1500, level 5 near 1700, level 6 near 2100 and level 7 near 2800
+   (a blog test against the chess.com bots, 2023; Lichess's own forum gives Lichess ratings about 300 higher). The levels were rebuilt
+   with the real engine (levels 1 to 3 with Stockfish's own weak-play rule over four lines at depth 5; Stockfish picks at depth 1 plus
+   the skill level, so a plain skill 0 would play one-ply moves). Scores of our level against the rebuilt one: 1100 against level 3
+   16 of 24 (0.67), 1400 against level 4 11 of 24 (0.46), 1800 against level 5 11.5 of 24 (0.48), 2300 against level 6 16.5 of 24
+   (0.69); 800 scored 0.5 against level 3 and 500 about 0.33 (earlier anchors, close to the final ones). That puts 1100 a little above
+   level 3, 1400 and 1800 within 20 points of levels 4 and 5, and 2300 about 150 above level 6, all within the spread of those estimates.
+   Two earlier versions of the scale beat the Lichess levels 11 of 12 at 1400 and 1800: they were about 400 points too strong, which is
+   how the depths of the middle levels were lowered. The natural-move prior made every level a little stronger at the same noise (it
+   develops and takes what a random pick would not), so the depths were lowered once more after it was added.
 
-| Level            | Mean loss (cp) | Moves losing 250 cp or more | Moves losing 600 cp or more |
-| ---------------- | -------------- | --------------------------- | --------------------------- |
-| random mover     | 344            | 44 %                        | 21 %                        |
-| 100              | about 297      | 42 %                        | 17 %                        |
-| 250              | about 279      | 35 %                        | 15 %                        |
-| 500              | about 208      | 28 %                        | 9 %                         |
-| 800              | about 160      | 20 %                        | 5 %                         |
-| 1100             | about 108      | 11 %                        | 2 %                         |
-| 1319             | about 90       | 8 %                         | 2 %                         |
-| 1320 (Stockfish) | about 90       | 8 %                         | 2 %                         |
-| 1500             | 78             | 8 %                         | 1 %                         |
-| 1800             | 58             | 4 %                         | 1 %                         |
+3. **The size and frequency of mistakes** (`profile.manual.ts`): every legal move of 276 positions from games between engines is
+   scored once by a depth 11 search (`/tmp/reftable.json`), the level's own search lines are kept, and the level's choice is drawn 400
+   times per position, so the shares have no sampling noise (the position sample still gives about 1 point at 5 %).
 
-Games (36 each, six openings, both colours, adjudicated by a reference search; `matches.manual.ts`): 250 beat 100 29.5 to
-6.5, 500 beat 250 31 to 5, 800 beat 500 30 to 6, 1100 beat 800 26 to 10, 1319 beat 1100 25 to 11, 1319 beat 500 36 to 0, and
-**1320 against 1319 scored 19 of 36 (no jump at the seam)**; 1500 beat 1320 26.5 to 9.5. A first version with the
-strongest anchor at depth 5 lost to the engine's own 1320 by 10 to 2 in the other direction, even though its average loss
-was equal: the anchors were therefore weakened until the seam was even in games, not only in loss.
+   | Rating | Mean loss (cp) | Moves losing 50 cp or more | 100 cp or more | 250 cp or more | 600 cp or more |
+   | ------ | -------------- | -------------------------- | -------------- | -------------- | -------------- |
+   | 100    | 184            | 65 %                       | 50 %           | 26 %           | 6.7 %          |
+   | 250    | 159            | 62 %                       | 46 %           | 22 %           | 4.6 %          |
+   | 500    | 121            | 55 %                       | 38 %           | 15 %           | 2.2 %          |
+   | 800    | 106            | 51 %                       | 34 %           | 12.5 %         | 1.8 %          |
+   | 1100   | 84             | 45 %                       | 27 %           | 8.8 %          | 1.0 %          |
+   | 1400   | 64             | 38 %                       | 22 %           | 5.3 %          | 0.3 %          |
+   | 1800   | 50             | 29 %                       | 14.5 %         | 4.7 %          | 0.2 %          |
+   | 2300   | 36             | 21 %                       | 9.6 %          | 2.9 %          | 0.1 %          |
 
-Thinking time is not an issue: a mean of 1 to 6 ms and at most 32 ms per move at every level below 1320 (the limiter at 1320
-takes about 24 ms). The scale is still an ordering with measured spacing, not a calibration against chess.com or Lichess
-ratings; a person of a given rating makes different mistakes than a depth-limited engine with lapses does.
+   Before this chat the 500 level lost 250 cp or more on 27 % of its moves and 600 cp or more on 8 % (mean 208 cp), and 800 and 1100
+   on 18 % and 15 %: now 15 %, 12.5 % and 9 %, and a queen-sized loss at 500 is rare (2.2 %). The mean loss follows the usual
+   average-centipawn-loss figures of players of the rating (about 120 at 500 down to about 50 at 1800). The share of 250 cp losses
+   is higher at the bottom than the figures some studies publish (3 to 8 % under 800), because those studies count a blunder
+   differently; with a one-move capture missed as often as club players at these ratings miss it, the level could not be made weaker
+   in games without it.
 
-**Game review check** (`packages/analysis/tests/manual/review-check.manual.ts`, 24 bot games of levels 250 to 1319, quick
-preset, 1 383 moves): of the 199 moves that lose 250 cp or more, 195 were rated mistake or blunder (140 of 140 in open
-positions, with the mover between 10% and 90%; 55 of 59 in decided positions, where the win percentage hardly moves, so a
-piece given away is rated by what it changes). A static "this move hangs a piece" test is wrong more often than the engine:
-of 417 moves it flagged, the engine finds 107 that lose a piece or more. No fix was needed in the review.
+4. **The floor of plain search** (`DEPTHS=1,2,3,...` in `profile.manual.ts`): a depth-limited search without any lapse already loses 250 cp
+   or more on 9 % of moves at depth 1, 7 % at 2, 5 % at 3 to 4, 3.6 % at 5 and 1.4 % at 6 or more. This is why the lowest levels
+   search 1 ply and why the share of big losses is flat from 1100 to 1800 (as in the published figures for players of 1000 to 2000).
 
-### Measured behaviour below 500 (chat 13, superseded by the section above)
+Not measured: games against people; the top levels against Lichess level 7 and 2800 against 3000 and 3200 are too slow on one core
+(2800 beat 2300 12 of 12 with the earlier anchors, as a 500-point gap predicts about 95 %; the search at 2800 is depth 12, at 3000 depth 17 and at 3200 about
+depth 24 to 28, so the order holds by construction). Level 100 and 250 are below any
+Lichess computer level that can be rebuilt; they are placed by the ladder (point 1).
 
-Eight middlegame and endgame positions, sixteen draws per level, loss measured against a 40-line search of 40 000 nodes (Stockfish 19 lite, Node). Small sample: use it for the ordering, not the numbers.
-
-| Level | Mean loss | Moves losing 300 cp or more |
-| ----- | --------- | --------------------------- |
-| 100   | 299 cp    | 30 %                        |
-| 250   | 220 cp    | 21 %                        |
-| 375   | 187 cp    | 19 %                        |
-| 500   | 62 cp     | 6 %                         |
-| 800   | 91 cp     | 5 %                         |
-| 1100  | 46 cp     | 1 %                         |
-
-The step between 375 and 500 is the switch from the depth-limited draw to the node-limited one. The levels are engine-Elo labels, not chess.com ratings; chess.com's own bots start at 250.
+**Game review.** The review (`packages/analysis`) rates moves by win-probability loss and was checked in m5q on 24 bot games; the
+levels changed since, the review did not.

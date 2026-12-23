@@ -1,4 +1,4 @@
-import { circle, rrect } from '../path';
+import { circle, rrect, matchTop, scaleArt } from '../path';
 import type { PieceArt, PieceSet } from '../types';
 
 /**
@@ -62,10 +62,10 @@ const king: PieceArt = {
 
 const knight: PieceArt = {
   body: [
-    'M31 80C31 66 37 57 47 48C43 48 39.5 50 36 53.5C31.5 56 25 55.5 23 50.5C22 46 25 43 29 39C34 34 37 27 40 20L45 14L48 20C60 22 72 34 73 55C74 66 72 74 70 80Z',
+    'M31 80C31 66 37 57 47 48C43 48 39.5 50 36 53.5C31.5 56 25 55.5 23 50.5C22 46 25 43 29 39C34 34 37 27 40 20L45 14L48 20C59 22 69 33 70 54C71 65 69 74 67 80Z',
     foot(46),
   ],
-  lines: ['M55 25C63 32 67 44 67 60'],
+  lines: ['M55 25C62 32 65.5 44 65.5 60'],
   marks: [circle(37.5, 38, 1.9), circle(25, 50.5, 1.3)],
 };
 
@@ -79,5 +79,14 @@ export const modern: PieceSet = {
   license: 'CC0-1.0',
   outline: 2.2,
   lineWidth: 1.6,
-  pieces: { king, queen, rook, bishop, knight, pawn },
+  // The bishop is slimmer and the pawn clearly smaller than the other pieces, so that the two are not taken for each other at a glance.
+  pieces: {
+    // The king is lowered a little so that its top is as high as the queen's and clear of the edge of the square.
+    king: matchTop(king, queen),
+    queen,
+    rook,
+    bishop: scaleArt(bishop, 0.94, 1),
+    knight,
+    pawn: scaleArt(pawn, 0.93, 0.92),
+  },
 };

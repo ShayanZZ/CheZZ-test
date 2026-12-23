@@ -18,6 +18,7 @@ import {
   type ColorKey,
 } from '../../storage/colors';
 import { settings, updateSettings } from '../../storage/settings';
+import { ColorField } from '../../ui/ColorField';
 import { Collapse } from '../../ui/Morph';
 import { Icon } from '../../ui/Icon';
 import { copyText, download } from '../play/board-image';
@@ -182,17 +183,16 @@ export function ColorsEditor() {
           ) : null}
           <div class="color-group">
             {group.keys.map((key) => (
-              <label class="color-field" key={key} title={tKey(`settings.color.${key}.tip`)}>
-                <span>{tKey(`settings.color.${key}`)}</span>
-                <input
-                  type="color"
-                  value={colors[key]}
-                  onInput={(event) => {
-                    updateSettings({ colors: { ...colors, [key]: event.currentTarget.value } });
-                  }}
-                />
-                <span class="hex">{colors[key]}</span>
-              </label>
+              <ColorField
+                key={key}
+                label={tKey(`settings.color.${key}`)}
+                tip={tKey(`settings.color.${key}.tip`)}
+                value={colors[key]}
+                defaultValue={DEFAULT_COLORS[key]}
+                onChange={(hex) => {
+                  updateSettings({ colors: { ...colors, [key]: hex } });
+                }}
+              />
             ))}
           </div>
         </section>

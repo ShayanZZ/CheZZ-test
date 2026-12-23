@@ -211,6 +211,10 @@
 .piece.captured .piece-art {
   transform: scale(0.3);
 }
+/* A wrong drop goes home a little quicker than a move. */
+.piece.returning {
+  transition-duration: 180ms;
+}
 /*
  * A piece that is taken: it is hit as the capturing piece lands (a short push into the direction of the capture), is
  * knocked away from it, spins and fades. A ring and a soft flash spread from its square. `--kx` / `--ky` are the

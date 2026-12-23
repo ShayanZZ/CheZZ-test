@@ -5,7 +5,7 @@ builds to a single HTML file. Everything runs on your device: there are no accou
 
 ## Features
 
-- Play the computer at an adjustable strength (approximate engine Elo) or a friend on the same device, with optional clocks.
+- Play the computer at an adjustable strength (levels that play like players rated 100 to 3200 on chess.com and Lichess) or a friend on the same device, with optional clocks.
 - Analyse any position with Stockfish 19: several lines at once, an evaluation bar, variations and a move tree.
 - Review a whole game: every move is rated, with the accuracy and average centipawn loss of each side.
 - Keep a searchable library of your games. Unfinished games are saved and can be resumed.

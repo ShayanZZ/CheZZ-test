@@ -7,6 +7,7 @@ import {
   settings,
   updateSettings,
 } from '../../storage/settings';
+import { ColorField } from '../../ui/ColorField';
 import { Collapse } from '../../ui/Morph';
 import { PiecePreview } from '../../ui/PiecePreview';
 import { Switch } from '../../ui/Switch';
@@ -42,7 +43,6 @@ export function BoardSettings() {
             >
               <PiecePreview set={set} />
               <span>{set.name}</span>
-              {set.symmetric ? <small>{t('settings.symmetric')}</small> : null}
             </button>
           ))}
         </div>
@@ -78,20 +78,19 @@ export function BoardSettings() {
         <Collapse open={current.boardTheme === 'custom'}>
           <div class="custom-colors">
             {(['light', 'dark'] as const).map((side) => (
-              <label class="color-field" key={side} title={t('settings.custom.tip')}>
-                <span>{t(`settings.custom.${side}`)}</span>
-                <input
-                  type="color"
-                  value={current.customBoard[side]}
-                  onInput={(event) => {
-                    updateSettings({
-                      boardTheme: 'custom',
-                      customBoard: { ...current.customBoard, [side]: event.currentTarget.value },
-                    });
-                  }}
-                />
-                <span class="hex">{current.customBoard[side]}</span>
-              </label>
+              <ColorField
+                key={side}
+                label={t(`settings.custom.${side}`)}
+                tip={t('settings.custom.tip')}
+                value={current.customBoard[side]}
+                defaultValue={DEFAULT_CUSTOM_BOARD[side]}
+                onChange={(hex) => {
+                  updateSettings({
+                    boardTheme: 'custom',
+                    customBoard: { ...current.customBoard, [side]: hex },
+                  });
+                }}
+              />
             ))}
             <button
               type="button"

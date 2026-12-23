@@ -1,4 +1,4 @@
-import { circle, rrect } from '../path';
+import { circle, rrect, matchTop, scaleArt } from '../path';
 import type { PieceArt, PieceSet } from '../types';
 
 /**
@@ -41,13 +41,10 @@ const rook: PieceArt = {
 /** Bishop: a ball on a broad pointed mitre cut by a slit, a wide collar and a waisted stem that flares to the plinth. Wider than the pawn everywhere. */
 const bishop: PieceArt = {
   body: [
-    circle(50, 12.8, 5),
-    'M50 17.5C62.5 25.5 68.5 33.5 68.5 41C68.5 48.5 61.5 52.5 50 52.5C38.5 52.5 31.5 48.5 31.5 41C31.5 33.5 37.5 25.5 50 17.5Z',
-    rrect(29.5, 51, 41, 7, 3.4),
-    'M42.5 58C42.5 64.5 45 68 40 72.5C37.5 75 34 76.5 29 77.5H71C66 76.5 62.5 75 60 72.5C55 68 57.5 64.5 57.5 58Z',
+    circle(50, 12.8, 5.2),
+    'M47 16C37 26 28 38 31 51C33 58 40 61 42 65C43 68 41 71 37 74C35 75.5 33 76 31 77H69C67 76 65 75.5 63 74C59 71 57 68 58 65C60 61 67 58 69 51C71 42 66 33 60 25.5C56 32 53.5 39 54 50H46.5C46.5 39 48.5 27 52.5 16.5Z',
     ...plinth(60),
   ],
-  lines: ['M58 32L42 46.5'],
 };
 
 /**
@@ -113,5 +110,14 @@ export const classic: PieceSet = {
   license: 'CC0-1.0',
   outline: 2.2,
   lineWidth: 1.6,
-  pieces: { king, queen, rook, bishop, knight, pawn },
+  // The bishop is slimmer and the pawn clearly smaller than the other pieces, so that the two are not taken for each other at a glance.
+  pieces: {
+    // The king is lowered a little so that its top is as high as the queen's and clear of the edge of the square.
+    king: matchTop(king, queen),
+    queen,
+    rook,
+    bishop,
+    knight,
+    pawn: scaleArt(pawn, 0.92, 0.91),
+  },
 };

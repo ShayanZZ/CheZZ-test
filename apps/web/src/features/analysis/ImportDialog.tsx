@@ -319,7 +319,7 @@ export function ImportDialog({ onClose, onOpen, onPlay }: ImportDialogProps) {
                       { value: 'black', label: t('play.black') },
                     ]}
                     onChange={(side) => {
-                      void resultOf(picture.detection, side === 'black').then(setPicture);
+                      setPicture(resultOf(picture.detection, side === 'black'));
                     }}
                   />
                   <code class="img-fen">{picture.fen}</code>

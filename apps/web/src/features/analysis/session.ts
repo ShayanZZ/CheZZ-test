@@ -469,7 +469,15 @@ export class AnalysisSession {
     const { lines, power } = this.settings.value;
     const depth = effectiveDepth(this.settings.value.depth, power);
     const fen = this.game.cursor.fen;
-    const key = `${fenKey(fen)}|${lines}|${depth}`;
+    // The engine needs the moves that led here, or it cannot see a draw by repetition.
+    const moves: string[] = [];
+    let node = this.game.cursor;
+    while (node.parent) {
+      moves.unshift(node.uci);
+      node = node.parent;
+    }
+    const history = { startFen: node.fen, moves };
+    const key = `${fenKey(fen)}|${lines}|${depth}|${moves.join(' ')}`;
     const remembered = depth > 0 ? this.finished.get(key) : undefined;
     if (remembered) {
       this.analysis.value = { ...remembered, fen };
@@ -491,6 +499,7 @@ export class AnalysisSession {
 
     const run = analyzePosition(engine, {
       fen,
+      history,
       multiPv: lines,
       limits: depth > 0 ? { depth } : { infinite: true },
       signal: controller.signal,

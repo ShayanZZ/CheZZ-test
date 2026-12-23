@@ -55,7 +55,7 @@ const PLACEMENTS = [
 ];
 
 describe('the app’s own piece sets', () => {
-  for (const setId of ['classic', 'symmetric', 'modern', 'geometric']) {
+  for (const setId of ['classic', 'symmetric', 'modern', 'geometric', 'outline', 'emblem']) {
     for (const placement of PLACEMENTS) {
       it(`reads ${setId}: ${placement}`, () => {
         const detection = detectPosition(render(setId, placement));

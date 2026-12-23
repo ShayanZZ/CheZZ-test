@@ -1,3 +1,5 @@
+import type { PieceArt } from './types';
+
 /** Small SVG path helpers used to author piece sets. Only absolute commands M, L, H, V, C, Q, Z are supported. */
 
 const n = (value: number): string => String(Math.round(value * 100) / 100);
@@ -66,3 +68,74 @@ export function mapPath(
 /** Uniform scale about the origin followed by a shift. */
 export const placed = (d: string, scale: number, dx: number, dy: number): string =>
   mapPath(d, (x, y) => [x * scale + dx, y * scale + dy]);
+
+/**
+ * Scales a whole piece about the middle of its base (x = 50, y = `groundY`): `sx` across, `sy` up. Circles drawn with
+ * `circle` stay circles. Used to tell two pieces of one set apart by size, for example a smaller pawn.
+ */
+export function scaleArt(art: PieceArt, sx: number, sy: number, groundY = 90): PieceArt {
+  const map = (x: number, y: number): readonly [number, number] => [
+    50 + (x - 50) * sx,
+    groundY - (groundY - y) * sy,
+  ];
+  const shape = (d: string): string => {
+    const arc = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 1 0 (-?[\d.]+) (-?[\d.]+)A/.exec(d);
+    if (arc) {
+      const [x, y] = map((Number(arc[1]) + Number(arc[4])) / 2, Number(arc[2]));
+      return circle(x, y, Number(arc[3]) * ((sx + sy) / 2));
+    }
+    return mapPath(d, map);
+  };
+  return {
+    body: art.body.map(shape),
+    ...(art.lines ? { lines: art.lines.map(shape) } : {}),
+    ...(art.marks ? { marks: art.marks.map(shape) } : {}),
+  };
+}
+
+/** The highest point (smallest y) of a piece's body. Circles drawn with `circle` count by their top. */
+export function artTop(art: PieceArt): number {
+  let top = Infinity;
+  for (const d of art.body) {
+    const arc = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) /.exec(d);
+    if (arc) {
+      top = Math.min(top, Number(arc[2]) - Number(arc[3]));
+      continue;
+    }
+    mapPath(d, (x, y) => {
+      top = Math.min(top, y);
+      return [x, y];
+    });
+  }
+  return top;
+}
+
+/**
+ * Scales a piece uniformly about the middle of its base so that its top is at the same height as the top of `reference`
+ * (the king lowered to the queen's height, for example). A piece that is already lower is left as it is.
+ */
+export function matchTop(art: PieceArt, reference: PieceArt, groundY = 90): PieceArt {
+  const own = artTop(art);
+  const target = artTop(reference);
+  if (own >= target) return art;
+  const k = (groundY - target) / (groundY - own);
+  return scaleArt(art, k, k, groundY);
+}
+
+/**
+ * A crescent-shaped cut for a body path (a second subpath makes a hole, see `pieceMarkup`): it runs from the top tip (tx, ty) to
+ * the bottom tip (bx, by), bulges to the right of that line (as seen walking from the top tip to the bottom tip) and is about `width`
+ * wide at its thickest. The outline eats 2 units on each side, so use 8 or more for a gap that can be seen.
+ */
+export function crescent(tx: number, ty: number, bx: number, by: number, width: number): string {
+  const cx = bx - tx;
+  const cy = by - ty;
+  const len = Math.hypot(cx, cy);
+  const nx = cy / len;
+  const ny = -cx / len;
+  const outer = width * 1.2;
+  const inner = width * 0.2;
+  const pt = (t: number, off: number): string =>
+    `${(tx + cx * t + nx * off).toFixed(2)} ${(ty + cy * t + ny * off).toFixed(2)}`;
+  return `M${tx} ${ty}C${pt(0.25, outer)} ${pt(0.75, outer)} ${bx} ${by}C${pt(0.75, inner)} ${pt(0.25, inner)} ${tx} ${ty}Z`;
+}

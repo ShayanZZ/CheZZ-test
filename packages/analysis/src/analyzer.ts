@@ -4,6 +4,8 @@ import { toWhite } from './eval';
 import type { AnalysisLine, PositionAnalysis } from './types';
 
 export interface AnalyzeOptions {
+  /** The game up to `fen`, so that repetitions count. */
+  history?: { startFen: string; moves: string[] };
   fen: string;
   /** Number of lines to compute (1 to 5 in the app). Default 1. */
   multiPv?: number;
@@ -56,7 +58,7 @@ function snapshot(
  */
 export async function analyzePosition(
   engine: Engine,
-  { fen, multiPv = 1, limits, showWdl = false, onUpdate, signal }: AnalyzeOptions,
+  { fen, history, multiPv = 1, limits, showWdl = false, onUpdate, signal }: AnalyzeOptions,
 ): Promise<PositionAnalysis> {
   const turn = turnOfFen(fen);
   engine.stop();
@@ -64,7 +66,7 @@ export async function analyzePosition(
   const byRank = new Map<number, AnalysisLine>();
   let best: string | null = null;
   const search = engine.search({
-    position: { fen },
+    position: history?.moves.length ? { fen: history.startFen, moves: history.moves } : { fen },
     limits,
     ...(signal ? { signal } : {}),
     onInfo: (info) => {

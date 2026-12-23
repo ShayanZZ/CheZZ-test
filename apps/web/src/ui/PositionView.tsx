@@ -8,8 +8,8 @@ import { settings } from '../storage/settings';
 export const squareColors = (): { light: string; dark: string } => {
   const style = getComputedStyle(document.documentElement);
   return {
-    light: style.getPropertyValue('--sq-light').trim() || '#eeeed2',
-    dark: style.getPropertyValue('--sq-dark').trim() || '#769656',
+    light: style.getPropertyValue('--sq-light').trim() || '#b7c4a8',
+    dark: style.getPropertyValue('--sq-dark').trim() || '#6f8f68',
   };
 };
 

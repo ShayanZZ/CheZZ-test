@@ -19,17 +19,17 @@ const STORAGE_KEY = 'chezz.settings';
 
 /** Board colour presets, then `custom`: the two square colours the person picked (`Settings.customBoard`). */
 export const BOARD_THEMES = [
+  'sage',
   'green',
-  'walnut',
   'slate',
   'ink',
   'brown',
   'ocean',
-  'purple',
+  'mauve',
   'ice',
-  'rose',
-  'midnight',
-  'sand',
+  'clay',
+  'teal',
+  'stone',
   'custom',
 ] as const;
 export type BoardTheme = (typeof BOARD_THEMES)[number];
@@ -39,12 +39,29 @@ export interface CustomBoard {
   light: string;
   dark: string;
 }
-export const DEFAULT_CUSTOM_BOARD: CustomBoard = { light: '#eeeed2', dark: '#769656' };
+/** The custom board starts black and white. (Before m5u it started with the old Green colours: `readCustomBoard` moves those too.) */
+export const DEFAULT_CUSTOM_BOARD: CustomBoard = { light: '#ffffff', dark: '#000000' };
+const OLD_CUSTOM_BOARD: CustomBoard = { light: '#eeeed2', dark: '#769656' };
+/** Presets that were replaced by modern muted ones, and what a saved board becomes. */
+const RENAMED_THEMES: Record<string, BoardTheme> = {
+  walnut: 'brown',
+  purple: 'mauve',
+  rose: 'clay',
+  midnight: 'teal',
+  sand: 'stone',
+};
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const readCustomBoard = (raw: unknown): CustomBoard => {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_CUSTOM_BOARD;
   const { light, dark } = raw as Record<string, unknown>;
+  if (
+    typeof light === 'string' &&
+    typeof dark === 'string' &&
+    light.toLowerCase() === OLD_CUSTOM_BOARD.light &&
+    dark.toLowerCase() === OLD_CUSTOM_BOARD.dark
+  )
+    return DEFAULT_CUSTOM_BOARD;
   return {
     light:
       typeof light === 'string' && HEX_COLOR.test(light)
@@ -206,7 +223,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   pieceSet: DEFAULT_PIECE_SET_ID,
-  boardTheme: 'green',
+  boardTheme: 'sage',
   customBoard: DEFAULT_CUSTOM_BOARD,
   colors: DEFAULT_COLORS,
   coordinates: true,
@@ -289,7 +306,12 @@ export function migrate(raw: unknown): Settings {
     typeof raw.pieceSet === 'string' && PIECE_SETS.some((set) => set.id === raw.pieceSet)
       ? raw.pieceSet
       : DEFAULT_SETTINGS.pieceSet;
-  const theme = BOARD_THEMES.find((name) => name === raw.boardTheme) ?? DEFAULT_SETTINGS.boardTheme;
+  // Replaced presets: a saved one becomes its successor (Walnut was removed and the Green preset took its place in the list).
+  const saved =
+    typeof raw.boardTheme === 'string'
+      ? (RENAMED_THEMES[raw.boardTheme] ?? raw.boardTheme)
+      : raw.boardTheme;
+  const theme = BOARD_THEMES.find((name) => name === saved) ?? DEFAULT_SETTINGS.boardTheme;
   return {
     pieceSet,
     boardTheme: theme,

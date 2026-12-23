@@ -1,7 +1,14 @@
 import { Game, type PositionIssue } from '@chezz/core';
 import type { Detection } from '@chezz/vision';
 import { t } from '../../i18n';
-import { fromDetection, stateFromFen, type EditorStart, type Placement } from '../editor/model';
+import {
+  allCastling,
+  fenOf,
+  fromDetection,
+  stateFromFen,
+  type EditorStart,
+  type Placement,
+} from '../editor/model';
 
 /** The longest side, in pixels, a picture is shrunk to before it is read (larger pictures only cost time). */
 const MAX_SIDE = 1400;
@@ -19,16 +26,35 @@ export interface ImageResult {
 
 export type PictureError = 'noBoard' | 'unreadable';
 
-/** A picture's position as a FEN: White to move, no castling or en passant (the editor can add them). */
-export async function resultOf(detection: Detection, flipped: boolean): Promise<ImageResult> {
-  const { fenPlacement } = await import('@chezz/vision');
-  const fen = `${fenPlacement(detection, flipped)} w - - 0 1`;
-  const parsed = Game.fromFen(fen);
+/**
+ * A picture's position as a FEN. Castling is offered where king and rook are at home; The last move's highlight says who moves (else
+ * White), and a king in check settles it. En passant cannot be seen. The editor changes all of these.
+ */
+export function resultOf(detection: Detection, flipped: boolean): ImageResult {
+  const { pieces } = fromDetection(detection, flipped);
+  const readAs = (turn: 'white' | 'black') => {
+    const fen = fenOf({
+      pieces,
+      turn,
+      castling: allCastling(pieces),
+      enPassant: undefined,
+      halfmove: 0,
+      fullmove: 1,
+    });
+    return { fen, parsed: Game.fromFen(fen) };
+  };
+  const likely = detection.turn === 'b' ? 'black' : 'white';
+  let read = readAs(likely);
+  if (!read.parsed.ok) {
+    const other = readAs(likely === 'white' ? 'black' : 'white');
+    if (other.parsed.ok) read = other;
+  }
+  const { fen, parsed } = read;
   return {
     detection,
     flipped,
     fen,
-    pieces: fromDetection(detection, flipped).pieces,
+    pieces,
     game: parsed.ok ? parsed.value : undefined,
     issue: parsed.ok ? undefined : parsed.error,
   };
@@ -53,7 +79,27 @@ export const countPieces = (result: ImageResult): { found: number; unsure: numbe
   unsure: result.detection.cells.filter((c) => c.piece && c.confidence < 0.5).length,
 });
 
-/** Reads the position from a screenshot or photo of a board. Reading takes a second or so and keeps the page busy. */
+async function detect(pixels: ImageData): Promise<Detection | null> {
+  // Inline, so that the single-file build has it; loaded only when a picture is imported.
+  const { default: VisionWorker } = await import('./vision.worker?worker&inline');
+  const worker = new VisionWorker();
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = (event: MessageEvent<Detection | null>) => {
+        resolve(event.data);
+      };
+      worker.onerror = () => {
+        reject(new Error('vision worker failed'));
+      };
+      const { data, width, height } = pixels;
+      worker.postMessage({ data, width, height }, [data.buffer]);
+    });
+  } finally {
+    worker.terminate();
+  }
+}
+
+/** Reads the position from a screenshot or photo of a board. Reading runs in a worker. */
 export async function readPicture(blob: Blob): Promise<ImageResult | PictureError> {
   try {
     const bitmap = await createImageBitmap(blob);
@@ -68,11 +114,8 @@ export async function readPicture(blob: Blob): Promise<ImageResult | PictureErro
     context.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
     const pixels = context.getImageData(0, 0, width, height);
-    // Let the spinner paint before the reading starts.
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    const { detectPosition } = await import('@chezz/vision');
-    const detection = detectPosition(pixels);
-    return detection ? await resultOf(detection, detection.flipped) : 'noBoard';
+    const detection = await detect(pixels);
+    return detection ? resultOf(detection, detection.flipped) : 'noBoard';
   } catch {
     return 'unreadable';
   }

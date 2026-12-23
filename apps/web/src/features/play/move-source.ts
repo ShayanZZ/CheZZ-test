@@ -5,7 +5,7 @@ export interface ThinkContext {
   /** Start position and the moves played since, in UCI. */
   fen: string;
   moves: readonly string[];
-  /** Approximate engine Elo. */
+  /** Approximate rating, comparable with chess.com and Lichess. */
   level: number;
   /** Upper bound on thinking time, derived from the clocks. */
   budgetMs: number;

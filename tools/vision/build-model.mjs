@@ -125,7 +125,7 @@ for (const set of LILA) {
 }
 const own = process.argv[2];
 if (own) {
-  for (const set of ['classic', 'symmetric', 'modern', 'geometric']) {
+  for (const set of ['classic', 'symmetric', 'modern', 'geometric', 'outline', 'emblem']) {
     for (const color of ['w', 'b'])
       for (const [letter, role] of Object.entries(ROLES)) {
         const file = join(own, set, `${color}${letter}.svg`);

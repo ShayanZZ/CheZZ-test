@@ -51,6 +51,8 @@ export interface BoardViewState {
   showDestinations: boolean;
   coordinates: boolean;
   animate: boolean;
+  /** The animations setting. `animate` is also off for the first draw, which must not silence the first drop. */
+  motion?: boolean;
   /** Accessible description of the position, for screen readers. */
   label: string;
 }
@@ -901,9 +903,11 @@ export class BoardView {
     drag.entry.el.classList.remove('dragging');
     drag.entry.el.style.removeProperty('--tilt');
     if (snapBack) {
-      drag.entry.el.classList.add('moving');
+      // A piece that was dropped before still carries `instant`, which would make it jump back.
+      drag.entry.el.classList.remove('instant');
+      drag.entry.el.classList.add('moving', 'returning');
       this.later(() => {
-        drag.entry.el.classList.remove('moving');
+        drag.entry.el.classList.remove('moving', 'returning');
       }, ANIMATION_MS + 40);
     }
     this.place(drag.entry.el, drag.from);

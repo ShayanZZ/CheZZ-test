@@ -40,7 +40,7 @@ e2e/          Playwright browser tests.
 - `Engine` / `UciEngine`: `ready`, `setOptions`, `newGame`, `search({ position, limits, onInfo, signal })` returning `{ result, stop }`, `dispose`.
   One search at a time per engine; a newer request supersedes the older one. Details and error semantics in `docs/ENGINE.md`.
 - `UciTransport` / `WorkerTransport`: the only place that knows how the engine runs (Web Worker; tests use a Node child process or a fake).
-- `planStrength`, `pickMove`, `chooseMove`: target "approximate engine Elo" to options, node limits and move sampling.
+- `planStrength`, `pickMove`, `chooseMove`: a target rating (comparable with chess.com and Lichess) to a search depth, candidate lines and human errors; the top level is the unlimited engine.
 - `EnginePool`: `run`, `map` (ordered, abortable, with progress), `recommendedPoolSize`.
 - `selectBuild`, `detectCapabilities`, `createEngine`, `PackLoader` (+ `CachePackStore`, `MemoryPackStore`): build choice and the chunked strong-engine download.
 

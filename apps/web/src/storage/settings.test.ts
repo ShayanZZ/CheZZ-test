@@ -52,7 +52,7 @@ describe('settings', () => {
       setup: { level: 99999, mode: 'local', time: { initialMs: 180000, incrementMs: 2000 } },
     });
     expect(fixed.pieceSet).toBe(DEFAULT_SETTINGS.pieceSet);
-    expect(fixed.boardTheme).toBe('green');
+    expect(fixed.boardTheme).toBe('sage');
     expect(fixed.volume).toBe(1);
     expect(fixed.coordinates).toBe(true);
     expect(fixed.setup.level).toBe(3200);
@@ -101,8 +101,12 @@ describe('settings', () => {
     expect(kept.customBoard).toEqual({ light: '#ffeedd', dark: '#112233' });
     const damaged = migrate({ customBoard: { light: 'red', dark: 42 } }).customBoard;
     expect(damaged).toEqual(DEFAULT_SETTINGS.customBoard);
-    expect(migrate({ boardTheme: 'midnight' }).boardTheme).toBe('midnight');
+    expect(migrate({ boardTheme: 'midnight' }).boardTheme).toBe('teal');
     expect(migrate({ boardTheme: 'neon' }).boardTheme).toBe(DEFAULT_SETTINGS.boardTheme);
+    // Walnut was removed: a saved Walnut board becomes Brown; Green stays what it was.
+    expect(migrate({ boardTheme: 'walnut' }).boardTheme).toBe('brown');
+    expect(migrate({ boardTheme: 'green' }).boardTheme).toBe('green');
+    expect(DEFAULT_SETTINGS.boardTheme).toBe('sage');
   });
 
   it('keeps a chosen analysis power and a dismissed heat notice', () => {

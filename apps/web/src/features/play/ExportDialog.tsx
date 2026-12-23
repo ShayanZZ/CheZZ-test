@@ -39,8 +39,8 @@ const ease = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) 
 const squareColors = (): { light: string; dark: string } => {
   const style = getComputedStyle(document.documentElement);
   return {
-    light: style.getPropertyValue('--sq-light').trim() || '#eeeed2',
-    dark: style.getPropertyValue('--sq-dark').trim() || '#769656',
+    light: style.getPropertyValue('--sq-light').trim() || '#b7c4a8',
+    dark: style.getPropertyValue('--sq-dark').trim() || '#6f8f68',
   };
 };
 

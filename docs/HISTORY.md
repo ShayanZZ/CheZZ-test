@@ -445,6 +445,7 @@ Tip: the old `CheZZ.html` costs about 75k tokens whenever it is attached **or** 
 | 30   | M2d-2: Strong engine card spacing; engine row (neural network + threads) in the analysis Engine card with Get/Use links; live engine switch on install; Strong engine pill in games; build label M2d-2; engine-in-use e2e                                                       |
 | 45   | Maximum search budget raised, Engine tab copy, capture effect and final hold in the replay clip, stale e2e scripts updated; second round: interface animation and About                                                                                                         | ~80% (estimate): start a new chat                                                                           |
 | 46   | About removed (licence notices ship as files), M5-1: keyboard play and screen-reader announcements on the board, axe-core audit and fixes (h1, appearance pop-over), `keyboard-board.py`, `a11y-audit.py`, README status                                                        |
+| 49   | m5u: engine levels rebuilt on one depth-and-error model checked against Lichess's computer levels (no `UCI_Elo` limiter), strength shown as an approximate rating comparable with chess.com and Lichess, Emblem piece set redrawn, vision model rebuilt                         |
 
 ## 8. Sandbox notes (learned in chat 2, extended in chats 6 to 8)
 
