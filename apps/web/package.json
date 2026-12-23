@@ -28,7 +28,7 @@
     "@chezz/config": "workspace:*",
     "@preact/preset-vite": "2.10.6",
     "stockfish": "19.0.1",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-singlefile": "2.3.4"
   }
