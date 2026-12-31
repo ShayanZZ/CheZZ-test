@@ -10,8 +10,8 @@
   knight slides in from the top right until the silhouettes are a fixed gap apart (`LAYOUT.gap`, as a share of the large
   knight's height; `LAYOUT.angle` is the direction it slides in from). The pair is then scaled and centred in the icon
   (`LAYOUT.pad`). To make the knights closer or further apart, change `gap` (currently 0.13, ≈37 px at 512) and run `pnpm icons`.
-  Layout constants and colours are at the top of `tools/icons/generate.mjs`.
-- Colours: brass `#d4a94e` on dark green `#122019`, as in the original CheZZ icon.
+  Layout constants and colors are at the top of `tools/icons/generate.mjs`.
+- Colors: brass `#d4a94e` on dark green `#122019`, as in the original CheZZ icon.
 - This is an exception for the logo only. The in-game piece sets must stay original (see `docs/PIECE_SETS.md`).
 
 ## Changing the logo

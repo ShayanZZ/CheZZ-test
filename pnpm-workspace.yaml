@@ -15,3 +15,16 @@ minimumReleaseAgeExclude:
   - typescript-eslint@8.74.0
   - '@eslint/config-array@0.23.7'
   - eslint@10.16.0
+allowBuilds:
+  # Pulled in by onnxruntime-web; its install script only prints a version notice.
+  protobufjs: false
+
+# Security fixes in lint and build tooling (none of these ship in the app). Drop an entry once the
+# package that depends on it asks for a fixed version itself; `pnpm audit` must stay clean.
+overrides:
+  'cross-spawn@<7.1.1': 7.1.2
+  'node-html-parser@<9': 9.0.22
+  'css-what@<8.1.0': 8.1.0
+  'domutils@<4.1.0': 4.1.2
+  'glob@>=9 <15.0.5': 15.0.8
+  'minimatch@>=7 <11.0.18': 11.0.18

@@ -1,3 +1,5 @@
+import { matchingPalette, ownPieces, readPieces, type OwnPieces } from './colors';
+import { convertLevel, minLevel } from '@chezz/engine';
 import { signal } from '@preact/signals';
 import { DEFAULT_THRESHOLDS, type ClassifyThresholds, type ReviewPreset } from '@chezz/analysis';
 import { DEFAULT_PIECE_SET_ID, PIECE_SETS } from '@chezz/pieces';
@@ -11,35 +13,43 @@ import {
 } from '../audio/sounds';
 import { PACKS_SUPPORTED } from '../engine/engine-files';
 import { DEFAULT_COLORS, readColors, type Colors } from './colors';
-import { DEFAULT_SETUP, MAX_LEVEL, MIN_LEVEL, type GameSetup } from '../features/play/setup';
+import { DEFAULT_SETUP, MAX_LEVEL, type GameSetup } from '../features/play/setup';
 
 /** Bump when the stored shape changes and add a step to `migrate`. */
 export const SETTINGS_VERSION = 8;
 const STORAGE_KEY = 'chezz.settings';
 
-/** Board colour presets, then `custom`: the two square colours the person picked (`Settings.customBoard`). */
+/** Board color presets, then `custom`: the two square colors the person picked (`Settings.customBoard`). */
 export const BOARD_THEMES = [
   'sage',
   'green',
-  'slate',
-  'ink',
-  'brown',
-  'ocean',
-  'mauve',
-  'ice',
-  'clay',
+  'eucalyptus',
+  'olive',
   'teal',
+  'ocean',
+  'slate',
+  'navy',
+  'crescent',
+  'graphite',
+  'ink',
   'stone',
+  'mocha',
+  'brown',
+  'clay',
+  'burgundy',
+  'plum',
+  'mauve',
+  'dusk',
   'custom',
 ] as const;
 export type BoardTheme = (typeof BOARD_THEMES)[number];
 
-/** The colours of the `custom` board, as `#rrggbb`. */
+/** The colors of the `custom` board, as `#rrggbb`. */
 export interface CustomBoard {
   light: string;
   dark: string;
 }
-/** The custom board starts black and white. (Before m5u it started with the old Green colours: `readCustomBoard` moves those too.) */
+/** The custom board starts black and white. (Before m5u it started with the old Green colors: `readCustomBoard` moves those too.) */
 export const DEFAULT_CUSTOM_BOARD: CustomBoard = { light: '#ffffff', dark: '#000000' };
 const OLD_CUSTOM_BOARD: CustomBoard = { light: '#eeeed2', dark: '#769656' };
 /** Presets that were replaced by modern muted ones, and what a saved board becomes. */
@@ -49,6 +59,7 @@ const RENAMED_THEMES: Record<string, BoardTheme> = {
   rose: 'clay',
   midnight: 'teal',
   sand: 'stone',
+  ice: 'slate',
 };
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -161,7 +172,10 @@ function readRatings(raw: unknown): RatingThresholds {
     ratings[key] = value;
     previous = value;
   }
-  return ratings;
+  // The former default blunder cut-off (15) was never chosen by the person: move it to Chess.com's 20.
+  return ratings.mistakeBelow === 15
+    ? { ...ratings, mistakeBelow: DEFAULT_RATINGS.mistakeBelow }
+    : ratings;
 }
 
 export interface AnalysisSettings {
@@ -200,9 +214,15 @@ export const DEFAULT_SOUND_EVENTS: SoundEvents = Object.fromEntries(
 export interface Settings {
   pieceSet: string;
   boardTheme: BoardTheme;
-  /** The colours used when `boardTheme` is `custom`. */
+  /** The colors used when `boardTheme` is `custom`. */
   customBoard: CustomBoard;
-  /** Piece, square-mark and arrow colours (the board squares have their own setting above). */
+  /** Every custom board the person keeps; `customBoard` is the one in use. */
+  customBoards: readonly CustomBoard[];
+  /** Whether the person's own piece colors are selected, the ones in use, and every saved one. */
+  customPieceOn: boolean;
+  customPiece: OwnPieces;
+  customPieces: readonly OwnPieces[];
+  /** Piece, square-mark and arrow colors (the board squares have their own setting above). */
   colors: Colors;
   coordinates: boolean;
   /** Dots on the squares a selected piece can move to. */
@@ -225,6 +245,10 @@ export const DEFAULT_SETTINGS: Settings = {
   pieceSet: DEFAULT_PIECE_SET_ID,
   boardTheme: 'sage',
   customBoard: DEFAULT_CUSTOM_BOARD,
+  customBoards: [DEFAULT_CUSTOM_BOARD],
+  customPieceOn: false,
+  customPiece: ownPieces(DEFAULT_COLORS),
+  customPieces: [ownPieces(DEFAULT_COLORS)],
   colors: DEFAULT_COLORS,
   coordinates: true,
   legalMoves: true,
@@ -257,10 +281,19 @@ export function readSetup(raw: unknown): GameSetup {
         clamp(raw.time.incrementMs, 0, 300_000, 0) / 1000,
       )
     : undefined;
+  // Levels stored before tournament Elo were online-site ratings: the same strength is kept.
+  const stored = raw.scale === 'elo' || raw.scale === 'lichess' ? raw.scale : 'chesscom';
+  const kept = Math.round(clamp(raw.level, minLevel(stored), MAX_LEVEL, DEFAULT_SETUP.level));
   return {
     mode,
     color,
-    level: legacyTop(Math.round(clamp(raw.level, MIN_LEVEL, MAX_LEVEL, DEFAULT_SETUP.level))),
+    scale: 'elo',
+    level:
+      stored === 'elo' || raw.level === undefined
+        ? raw.level === undefined
+          ? DEFAULT_SETUP.level
+          : kept
+        : convertLevel(legacyTop(kept), stored, 'elo'),
     time,
     faceToFace: bool(raw.faceToFace, false),
   };
@@ -312,10 +345,26 @@ export function migrate(raw: unknown): Settings {
       ? (RENAMED_THEMES[raw.boardTheme] ?? raw.boardTheme)
       : raw.boardTheme;
   const theme = BOARD_THEMES.find((name) => name === saved) ?? DEFAULT_SETTINGS.boardTheme;
+  const colors = readColors(raw.colors);
+  const customPieceOn = bool(raw.customPieceOn, !matchingPalette(colors));
+  const customPiece = readPieces(
+    raw.customPiece,
+    ownPieces(customPieceOn ? colors : DEFAULT_COLORS),
+  );
   return {
     pieceSet,
+    customPieceOn,
+    customPiece,
+    customPieces:
+      Array.isArray(raw.customPieces) && raw.customPieces.length > 0
+        ? raw.customPieces.map((saved: unknown) => readPieces(saved, customPiece))
+        : [customPiece],
     boardTheme: theme,
     customBoard: readCustomBoard(raw.customBoard),
+    customBoards:
+      Array.isArray(raw.customBoards) && raw.customBoards.length > 0
+        ? raw.customBoards.map(readCustomBoard)
+        : [readCustomBoard(raw.customBoard)],
     colors: readColors(raw.colors),
     coordinates: bool(raw.coordinates, DEFAULT_SETTINGS.coordinates),
     legalMoves: bool(raw.legalMoves, DEFAULT_SETTINGS.legalMoves),

@@ -22,7 +22,7 @@ describe('board geometry', () => {
     expect(squareAt(99, -1, 'white')).toBe(63);
   });
 
-  it('knows square colours and names', () => {
+  it('knows square colors and names', () => {
     expect(isDark(0)).toBe(true); // a1
     expect(isDark(7)).toBe(false); // h1
     expect(nameOf(28)).toBe('e4');

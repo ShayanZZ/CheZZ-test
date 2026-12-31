@@ -1,5 +1,6 @@
 import { sideToMove } from './turn';
 import { KINDS, kindDistances } from './classify';
+import { matchSet } from './templates';
 import { CELL, readCell, sampleCell, type CellReading } from './cells';
 import { findGrid } from './grid';
 import { shapeDescriptor, shapeDistance } from './shape';
@@ -20,7 +21,7 @@ const median = (values: number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
-/** How checkerboard-like the squares' own colours are: two colours alternating, each steady across the board (0 to 1). */
+/** How checkerboard-like the squares' own colors are: two colors alternating, each steady across the board (0 to 1). */
 function boardQuality(readings: readonly CellReading[]): number {
   const groups: number[][][] = [
     [[], [], []],
@@ -68,15 +69,20 @@ interface Piece {
 
 /**
  * Reads a position from a picture of a board. Finds the board, tells empty squares from occupied ones, splits the pieces into
- * two colours, and names each piece by its silhouette. Pieces that look alike are grouped and named together, so one doubtful
+ * two colors, and names each piece by its silhouette. Pieces that look alike are grouped and named together, so one doubtful
  * silhouette cannot disagree with its twins. Returns `undefined` when no board is found.
  */
 export function detectPosition(image: RasterImage): Detection | undefined {
   const grid = findGrid(image);
   if (!grid) return undefined;
   const readings: CellReading[] = [];
+  const squares: Float32Array[] = [];
   for (let row = 0; row < 8; row++)
-    for (let col = 0; col < 8; col++) readings.push(readCell(sampleCell(image, grid, row, col)));
+    for (let col = 0; col < 8; col++) {
+      const square = sampleCell(image, grid, row, col);
+      squares.push(square);
+      readings.push(readCell(square));
+    }
   const quality = boardQuality(readings);
   if (quality < 0.2) return undefined;
 
@@ -98,7 +104,7 @@ export function detectPosition(image: RasterImage): Detection | undefined {
     });
   }
 
-  // Group alike pieces (same colour, nearly the same silhouette).
+  // Group alike pieces (same color, nearly the same silhouette).
   const representatives: Piece[] = [];
   for (const piece of pieces) {
     const found = representatives.findIndex(
@@ -161,6 +167,14 @@ export function detectPosition(image: RasterImage): Detection | undefined {
         cluster: cluster.id,
       };
   }
+
+  // A board drawn with one of CheZZ's own sets is read by comparing the pieces themselves.
+  const own = matchSet(occupied.map(({ index }) => squares[index] ?? new Float32Array()));
+  own?.forEach(({ color, kind, label }, i) => {
+    const index = occupied[i]?.index;
+    if (index !== undefined)
+      cells[index] = { piece: { color, kind }, confidence: 1, cluster: 100 + label };
+  });
 
   // Orientation: the side whose pieces stand nearer the top of the picture is Black's, unless the evidence is thin.
   const rows = (color: PieceColor): number[] =>

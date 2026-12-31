@@ -243,11 +243,11 @@ describe('AnalysisSession with a review', () => {
     const [e4, e5, nf3] = game.tree.mainline();
     session.goTo(e4!);
     expect(session.badge.value).toEqual({ square: 28, glyph: '??', kind: 'blunder' });
-    // Good and excellent moves carry no mark.
+    // Every rated move carries its mark.
     session.goTo(e5!);
-    expect(session.badge.value).toBeUndefined();
+    expect(session.badge.value?.kind).toBeDefined();
     session.goTo(nf3!);
-    expect(session.badge.value).toBeUndefined();
+    expect(session.badge.value?.kind).toBeDefined();
     session.goTo(game.tree.root);
     expect(session.badge.value).toBeUndefined();
   });

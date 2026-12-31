@@ -9,7 +9,7 @@ import { Menu } from '../ui/Menu';
 import { PiecePreview } from '../ui/PiecePreview';
 
 /**
- * Brand on the left; on the right the controls of the app itself: appearance (board colours and piece set), sound and
+ * Brand on the left; on the right the controls of the app itself: appearance (board colors and piece set), sound and
  * settings. What can be done with games (library, import, export, editor, analysis) is in the panel. Shared by every screen.
  */
 export function Topbar({ onSettings }: { onSettings: () => void }) {

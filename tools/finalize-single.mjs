@@ -21,7 +21,8 @@ renameSync(join(dir, 'index.html'), target);
 const html = readFileSync(target, 'utf8');
 const external = [...html.matchAll(/\s(?:src|href)="([^"]+)"/g)]
   .map((m) => m[1])
-  .filter((url) => !/^(data:|#)/.test(url));
+  // `${…}` is a template in the bundled code (the 3D set’s embedded images), not a file.
+  .filter((url) => !/^(data:|#|\$\{)/.test(url));
 if (external.length > 0) {
   console.error(`CheZZ.html references external files: ${external.join(', ')}`);
   process.exit(1);

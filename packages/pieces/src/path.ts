@@ -78,7 +78,7 @@ export function scaleArt(art: PieceArt, sx: number, sy: number, groundY = 90): P
     50 + (x - 50) * sx,
     groundY - (groundY - y) * sy,
   ];
-  const shape = (d: string): string => {
+  const one = (d: string): string => {
     const arc = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 1 0 (-?[\d.]+) (-?[\d.]+)A/.exec(d);
     if (arc) {
       const [x, y] = map((Number(arc[1]) + Number(arc[4])) / 2, Number(arc[2]));
@@ -86,11 +86,14 @@ export function scaleArt(art: PieceArt, sx: number, sy: number, groundY = 90): P
     }
     return mapPath(d, map);
   };
-  return {
-    body: art.body.map(shape),
-    ...(art.lines ? { lines: art.lines.map(shape) } : {}),
-    ...(art.marks ? { marks: art.marks.map(shape) } : {}),
-  };
+  const shape = (d: string): string => d.split(/(?=M)/).map(one).join('');
+  const out: Record<string, unknown> = { ...art };
+  for (const [key, value] of Object.entries(art))
+    if (Array.isArray(value) && key !== 'facets')
+      out[key] = (value as (string | string[])[]).map((v) =>
+        typeof v === 'string' ? shape(v) : v.map(shape),
+      );
+  return out as unknown as PieceArt;
 }
 
 /** The highest point (smallest y) of a piece's body. Circles drawn with `circle` count by their top. */

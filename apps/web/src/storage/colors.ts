@@ -1,8 +1,8 @@
 import type { PieceColors } from '@chezz/pieces';
 
 /**
- * The colours a person can change apart from the board squares: the four piece colours, the two square marks and the two
- * analysis arrows. Every value is `#rrggbb`. The defaults are the colours the app shipped with.
+ * The colors a person can change apart from the board squares: the four piece colors, the two square marks and the two
+ * analysis arrows. Every value is `#rrggbb`. The defaults are the colors the app shipped with.
  */
 export const COLOR_KEYS = [
   'whiteFill',
@@ -28,14 +28,14 @@ export const DEFAULT_COLORS: Colors = {
   arrowAlt: '#ffaa1e',
 };
 
-/** The colours in the order Settings lists them, in three groups. */
+/** The colors in the order Settings lists them, in three groups. */
 export const COLOR_GROUPS = [
   { id: 'pieces', keys: ['whiteFill', 'whiteStroke', 'blackFill', 'blackStroke'] },
   { id: 'marks', keys: ['lastMove', 'check'] },
   { id: 'arrows', keys: ['arrowBest', 'arrowAlt'] },
 ] as const satisfies readonly { id: string; keys: readonly ColorKey[] }[];
 
-/** The CSS custom property each colour is written to on `<html>` (see `theme/tokens.css` and `board.css`). */
+/** The CSS custom property each color is written to on `<html>` (see `theme/tokens.css` and `board.css`). */
 export const COLOR_VARS: Readonly<Record<ColorKey, string>> = {
   whiteFill: '--piece-white-fill',
   whiteStroke: '--piece-white-stroke',
@@ -51,7 +51,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const isHexColor = (value: unknown): value is string =>
   typeof value === 'string' && HEX_COLOR.test(value);
 
-/** Turns whatever is stored into valid colours: a missing or damaged value takes its default. */
+/** Turns whatever is stored into valid colors: a missing or damaged value takes its default. */
 export function readColors(raw: unknown): Colors {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_COLORS;
   const record = raw as Record<string, unknown>;
@@ -63,7 +63,7 @@ export function readColors(raw: unknown): Colors {
   ) as Colors;
 }
 
-/** Writes the colours to the page, where the board, the pieces and the arrows read them. */
+/** Writes the colors to the page, where the board, the pieces and the arrows read them. */
 export function applyColors(root: HTMLElement, colors: Colors): void {
   for (const key of COLOR_KEYS) root.style.setProperty(COLOR_VARS[key], colors[key]);
 }
@@ -75,13 +75,13 @@ export function pieceColors(colors: Colors, side: 'white' | 'black'): PieceColor
     : { fill: colors.blackFill, stroke: colors.blackStroke };
 }
 
-/** The same colours as CSS variables, for drawings that live in the page (previews, the editor's tray). */
+/** The same colors as CSS variables, for drawings that live in the page (previews, the editor's tray). */
 export const CSS_PIECE_COLORS: Readonly<Record<'white' | 'black', PieceColors>> = {
   white: { fill: 'var(--piece-white-fill)', stroke: 'var(--piece-white-stroke)' },
   black: { fill: 'var(--piece-black-fill)', stroke: 'var(--piece-black-stroke)' },
 };
 
-/** A ready-made pair of piece colours. */
+/** A ready-made pair of piece colors. */
 export interface PiecePalette {
   readonly id: string;
   readonly colors: Pick<Colors, 'whiteFill' | 'whiteStroke' | 'blackFill' | 'blackStroke'>;
@@ -116,6 +116,24 @@ export const PIECE_PALETTES: readonly PiecePalette[] = [
     },
   },
   {
+    id: 'cream',
+    colors: {
+      whiteFill: '#f8dfaa',
+      whiteStroke: '#222a31',
+      blackFill: '#222a31',
+      blackStroke: '#f8dfaa',
+    },
+  },
+  {
+    id: 'forest',
+    colors: {
+      whiteFill: '#ecdcb8',
+      whiteStroke: '#1f3a2e',
+      blackFill: '#2d4a3a',
+      blackStroke: '#ecdcb8',
+    },
+  },
+  {
     id: 'contrast',
     colors: {
       whiteFill: '#ffffff',
@@ -144,7 +162,7 @@ export const PIECE_PALETTES: readonly PiecePalette[] = [
   },
 ];
 
-/** The palette whose four piece colours the given colours match, if any. */
+/** The palette whose four piece colors the given colors match, if any. */
 export function matchingPalette(colors: Colors): PiecePalette | undefined {
   return PIECE_PALETTES.find((palette) =>
     (Object.keys(palette.colors) as (keyof PiecePalette['colors'])[]).every(
@@ -153,8 +171,32 @@ export function matchingPalette(colors: Colors): PiecePalette | undefined {
   );
 }
 
-/** The colours with one palette's piece colours; the marks and arrows are kept. */
+/** The colors with one palette's piece colors; the marks and arrows are kept. */
 export const withPalette = (colors: Colors, palette: PiecePalette): Colors => ({
   ...colors,
   ...palette.colors,
 });
+
+export type OwnPieces = PiecePalette['colors'];
+export const ownPieces = (c: OwnPieces): OwnPieces => ({
+  whiteFill: c.whiteFill,
+  whiteStroke: c.whiteStroke,
+  blackFill: c.blackFill,
+  blackStroke: c.blackStroke,
+});
+export const samePieces = (a: OwnPieces, b: OwnPieces): boolean =>
+  JSON.stringify(ownPieces(a)) === JSON.stringify(ownPieces(b));
+export function readPieces(raw: unknown, fallback: OwnPieces): OwnPieces {
+  if (typeof raw !== 'object' || raw === null) return fallback;
+  const given = raw as Record<string, unknown>;
+  const pick = (key: keyof OwnPieces): string => {
+    const value = given[key];
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback[key];
+  };
+  return {
+    whiteFill: pick('whiteFill'),
+    whiteStroke: pick('whiteStroke'),
+    blackFill: pick('blackFill'),
+    blackStroke: pick('blackStroke'),
+  };
+}

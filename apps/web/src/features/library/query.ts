@@ -15,6 +15,18 @@ export interface LibraryQuery {
   sort: SortKey;
 }
 
+export const SOURCES: readonly SourceFilter[] = ['all', 'engine', 'local', 'imported'];
+export const RESULTS: readonly ResultFilter[] = ['all', '1-0', '0-1', '1/2-1/2', '*'];
+export const REVIEWS: readonly ReviewFilter[] = ['all', 'reviewed', 'unreviewed'];
+export const SORTS: readonly SortKey[] = [
+  'newest',
+  'oldest',
+  'longest',
+  'shortest',
+  'accuracy-high',
+  'accuracy-low',
+];
+
 export const DEFAULT_QUERY: LibraryQuery = {
   text: '',
   source: 'all',

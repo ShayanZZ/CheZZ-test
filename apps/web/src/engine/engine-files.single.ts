@@ -1,7 +1,7 @@
 import type { EngineBuild } from '@chezz/engine';
-// Both files are embedded in the page by the single-file build (`?raw` = text, `?base64` = base64 string).
+// Both files are embedded in the page by the single-file build (`?raw` = text, `?gzip` = base64 of the gzipped file).
 import script from '../../public/engine/stockfish-19-lite-single.js?raw';
-import wasm from '../../public/engine/stockfish-19-lite-single.wasm?base64';
+import wasm from '../../public/engine/stockfish-19-lite-single.wasm?gzip';
 
 /** Not a real address: the shim below answers requests for it. It only has to survive in the worker URL fragment. */
 const WASM_URL = 'chezz-wasm:stockfish-19-lite-single';
@@ -9,7 +9,7 @@ const WASM_URL = 'chezz-wasm:stockfish-19-lite-single';
 /**
  * A page opened from disk has an opaque origin, and a worker started from it cannot fetch a `blob:` URL made by the
  * page ("Failed to fetch"). So the engine file travels inside the worker's own script: this prelude decodes it and
- * answers the engine's request for its `.wasm` file from memory. Every other request goes to the real `fetch`.
+ * answers the engine's request for its `.wasm` file from memory, unpacking it on the way. Every other request goes to the real `fetch`.
  */
 const prelude = `(() => {
   const binary = atob(${JSON.stringify(wasm)});
@@ -18,7 +18,7 @@ const prelude = `(() => {
   const realFetch = self.fetch.bind(self);
   self.fetch = (input, init) =>
     String(input).startsWith('chezz-wasm:')
-      ? Promise.resolve(new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } }))
+      ? Promise.resolve(new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), {\n          headers: { 'Content-Type': 'application/wasm' },\n        }))
       : realFetch(input, init);
 })();
 `;

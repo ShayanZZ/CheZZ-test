@@ -1,19 +1,20 @@
 import { effect, signal } from '@preact/signals';
 import { otherColor, type Color, type Game } from '@chezz/core';
-import { getEngine, preloadEngine } from '../../engine/engine-service';
+import { getEngine, preloadOpponent } from '../../engine/engine-service';
+import { loadMaia } from '../../engine/maia-service';
 import { track } from '../../ui/track';
 import { clearSavedGame, resumable, saveGame, type SavedGame } from '../../storage/saved-game';
 import { settings, updateSettings } from '../../storage/settings';
 import { withTransition } from '../../ui/transition';
 import { adopt, keepSaved, keepSession } from '../library/auto-save';
-import { EngineMoveSource } from './move-source';
+import { LevelMoveSource } from './move-source';
 import { PlaySession } from './session';
 import { resolveColor, type GameSetup } from './setup';
 
 /** The game being played, or `undefined` while the home screen (board + new-game dialog) is showing. */
 export const session = signal<PlaySession | undefined>(undefined);
 
-const engineSource = new EngineMoveSource((level) => getEngine(level));
+const engineSource = new LevelMoveSource((level) => getEngine(level), loadMaia);
 
 /** An imported game or position waiting for the person to choose how to play it (opponent, side, clock). */
 export const pendingGame = signal<Game | undefined>(undefined);
@@ -35,7 +36,7 @@ export function startGame(setup: GameSetup, color?: Color, game?: Game): void {
     updateSettings({ pieceSet: 'symmetric' });
   // The engine for this game is ready (or loading) before the first move; after the strong engine was installed or
   // removed this is where the playing engine is replaced, while no search is running.
-  if (setup.mode === 'engine') preloadEngine(setup.level, { retryFull: true });
+  if (setup.mode === 'engine') preloadOpponent(setup);
   const next = new PlaySession(setup, {
     playerColor: color ?? resolveColor(setup.color),
     moveSource: engineSource,
@@ -61,7 +62,7 @@ export function reopenGame(game: Game, setup: GameSetup, color: Color): void {
   clearSavedGame();
   resumable.value = undefined;
   pendingGame.value = undefined;
-  if (setup.mode === 'engine') preloadEngine(setup.level, { retryFull: true });
+  if (setup.mode === 'engine') preloadOpponent(setup);
   const next = new PlaySession(setup, {
     playerColor: color,
     moveSource: engineSource,
@@ -89,7 +90,7 @@ export function resumeGame(saved: SavedGame): void {
   session.peek()?.dispose();
   engineSource.reset();
   resumable.value = undefined;
-  if (saved.setup.mode === 'engine') preloadEngine(saved.setup.level, { retryFull: true });
+  if (saved.setup.mode === 'engine') preloadOpponent(saved.setup);
   const next = new PlaySession(saved.setup, {
     playerColor: saved.playerColor,
     moveSource: engineSource,

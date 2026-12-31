@@ -1,6 +1,6 @@
 import type { Square } from '@chezz/core';
 
-/** The four colours of the marks and arrows a person draws on the board. */
+/** The four colors of the marks and arrows a person draws on the board. */
 export type ShapeColor = 'red' | 'green' | 'blue' | 'yellow';
 
 /**
@@ -21,7 +21,7 @@ export interface ShapeModifiers {
 }
 
 /**
- * The colour a right-click or right-drag gets from the keys held down, as on Lichess and chess.com: no key is red,
+ * The color a right-click or right-drag gets from the keys held down, as on Lichess and chess.com: no key is red,
  * Shift green, Ctrl (or Cmd on a Mac) blue and Alt yellow.
  */
 export function shapeColorFor(keys: ShapeModifiers): ShapeColor {
@@ -36,8 +36,8 @@ export const isMark = (shape: Shape): boolean => shape.from === shape.to;
 const sameLine = (a: Shape, b: Shape): boolean => a.from === b.from && a.to === b.to;
 
 /**
- * Adds a shape to the list, or takes it away again: drawing the same mark or arrow in the same colour twice removes
- * it, and drawing it in another colour changes its colour. Returns a new list.
+ * Adds a shape to the list, or takes it away again: drawing the same mark or arrow in the same color twice removes
+ * it, and drawing it in another color changes its color. Returns a new list.
  */
 export function toggleShape(shapes: readonly Shape[], shape: Shape): Shape[] {
   const existing = shapes.find((other) => sameLine(other, shape));

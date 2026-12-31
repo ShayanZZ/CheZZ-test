@@ -14,7 +14,7 @@ let loaded: Model | undefined;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Base64 to bytes, without relying on `atob` (the package has no DOM). */
-function decode(text: string): Uint8Array {
+export function decode(text: string): Uint8Array {
   const out = new Uint8Array(Math.floor((text.length * 3) / 4));
   let bits = 0;
   let value = 0;

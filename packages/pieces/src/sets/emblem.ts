@@ -1,4 +1,4 @@
-import { circle, rrect } from '../path';
+import { circle, mapPath, rrect } from '../path';
 import type { PieceArt, PieceSet } from '../types';
 
 /**
@@ -54,10 +54,13 @@ const queen: PieceArt = {
 /** Two big rounded lobes with a leaf between them, a band and a small cross. */
 const king: PieceArt = {
   body: [
-    rrect(46.8, 5.4, 6.4, 22, 1.6),
-    rrect(39.5, 11, 21, 6.4, 1.6),
-    'M46.8 22H53.2L56 40H44Z',
-    `M34 ${GROUND}C24 72 13 62 13 49C13 36 24 30 36 32C43 33 48 36 50 40C52 36 57 33 64 32C76 30 87 36 87 49C87 62 76 72 66 ${GROUND}ZM27 47C34 44 44 48 45 56V69H41C36 62 27 56 27 47ZM73 47C66 44 56 48 55 56V69H59C64 62 73 56 73 47Z`,
+    rrect(46.8, 5.4, 6.4, 24, 1.6),
+    rrect(39.5, 15.5, 21, 6.4, 1.6),
+    'M46.8 24H53.2L55 36H45Z',
+    mapPath(
+      `M34 ${GROUND}C24 72 13 62 13 49C13 36 24 30 36 32C43 33 48 36 50 40C52 36 57 33 64 32C76 30 87 36 87 49C87 62 76 72 66 ${GROUND}ZM27 47C34 44 44 48 45 56V69H41C36 62 27 56 27 47ZM73 47C66 44 56 48 55 56V69H59C64 62 73 56 73 47Z`,
+      (x, y) => [x, GROUND - (GROUND - y) * 1.09],
+    ),
     base(66),
   ],
 };

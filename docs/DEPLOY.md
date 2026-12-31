@@ -5,9 +5,9 @@ All targets serve `apps/web/dist` (`pnpm build`) with the headers in `apps/web/p
 | Target             | Setup                                                                                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Vercel             | Import the repo; set **Application Preset** to **Other** (not Services); `vercel.json` sets install, build, output and headers. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used. |
-| Cloudflare Workers | Import the repo. Build command `pnpm build`, deploy command `npx wrangler@4.170.0 deploy`; `wrangler.jsonc` does the rest. Do not create a Pages project: Pages skips this configuration.        |
+| Cloudflare Workers | Import the repo. Build command `pnpm build`, deploy command `npx wrangler@4.176.0 deploy`; `wrangler.jsonc` does the rest. Do not create a Pages project: Pages skips this configuration.        |
 | VPS (Docker)       | `docker compose -f deploy/docker-compose.yml up -d --build`; add `--profile https` and set `CHEZZ_DOMAIN` for TLS.                                                                               |
-| Single file        | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (3.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release.                        |
+| Single file        | `pnpm build:single` writes `apps/web/dist-single/CheZZ.html` (21.5 MiB, lite Stockfish inside, single thread, no strong engine download). CI attaches it to every release.                       |
 
 ## Requirements
 
@@ -21,8 +21,8 @@ All targets serve `apps/web/dist` (`pnpm build`) with the headers in `apps/web/p
 
 | Build                             | Files | Size      | Largest file |
 | --------------------------------- | ----- | --------- | ------------ |
-| `pnpm build`                      | 45    | 196.1 MiB | 16 MiB       |
-| `CHEZZ_ENGINE_PACKS=0 pnpm build` | 30    | 6.9 MiB   | 1.8 MiB      |
+| `pnpm build`                      | 57    | 224.3 MiB | 16 MiB       |
+| `CHEZZ_ENGINE_PACKS=0 pnpm build` | 42    | 34.9 MiB  | 14.2 MiB     |
 
 `pnpm size-guard` fails the build when a file is over 25 MiB (the Cloudflare Pages limit per file).
 
@@ -41,9 +41,9 @@ never cached.
 Checked against the vendors' documentation on 2026-12-15.
 
 - **Cloudflare Pages:** 25 MiB per file and 20,000 files per site on the free plan; at most 100 rules in `_headers`. This
-  build has 45 files, a 16 MiB largest file and 7 header rules, so it fits. No total size limit is documented.
+  build has 57 files, a 16 MiB largest file and 7 header rules, so it fits. No total size limit is documented.
 - **Vercel:** the documented limit for static files uploaded with the CLI is 100 MB on Hobby and 1 GB on Pro. A Git
-  deployment builds on Vercel, so the 196 MiB of output is not uploaded from your machine, but Vercel does not state
+  deployment builds on Vercel, so the 224 MiB of output is not uploaded from your machine, but Vercel does not state
   whether that limit also applies to build output. If a Hobby deployment is refused, deploy with
   `CHEZZ_ENGINE_PACKS=0` or move to Pro.
 

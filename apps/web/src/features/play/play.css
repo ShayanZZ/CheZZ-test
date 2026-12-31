@@ -196,9 +196,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.claim-row {
-  padding-top: 7px;
-}
 .btn-row.foot {
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -329,6 +326,10 @@
   height: 17px;
   margin-left: -6px;
   --piece-fill: var(--piece-white-fill);
+  --leaf-fill: #b5c68a;
+  --light-art: 1;
+  --dark-art: 0;
+  --bloom-fill: #d5586b;
   --piece-stroke: var(--piece-white-stroke);
 }
 .cap:first-child {
@@ -336,6 +337,10 @@
 }
 .cap.black {
   --piece-fill: var(--piece-black-fill);
+  --leaf-fill: #3d6537;
+  --light-art: 0;
+  --dark-art: 1;
+  --bloom-fill: #f0a646;
   --piece-stroke: var(--piece-black-stroke);
 }
 .cap svg {

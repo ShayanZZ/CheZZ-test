@@ -2,8 +2,8 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './helpers';
 
 const TABS = {
-  Board: ['Pieces', 'Board colours', 'Display'],
-  Colours: ['Piece colours', 'Square marks', 'Analysis arrows', 'Colour presets'],
+  Pieces: ['Pieces', 'Piece colors'],
+  Board: ['Board colors', 'Display', 'Square marks', 'Analysis arrows', 'Color presets'],
   Sound: ['Sound', 'Play sounds for', 'Vibration'],
   Engine: ['Engine level', 'Full engine', 'Live analysis', 'Game review'],
 };
@@ -28,7 +28,7 @@ for (const [screen, width, height] of [
     const tabs = dialog.getByRole('tab');
     const selected = dialog.locator('[role="tab"][aria-selected="true"]');
     await expect(tabs).toHaveCount(4);
-    await expect(selected).toHaveText('Board');
+    await expect(selected).toHaveText('Pieces');
 
     for (const [name, cards] of Object.entries(TABS)) {
       await dialog.getByRole('tab', { name }).click();
@@ -56,13 +56,13 @@ for (const [screen, width, height] of [
         .toEqual({ cut: 0, rows: 1, wide: false, page: false });
     }
 
-    await dialog.getByRole('tab', { name: 'Board' }).click();
+    await dialog.getByRole('tab', { name: 'Pieces' }).click();
     for (const [key, name] of [
-      ['ArrowRight', 'Colours'],
-      ['End', 'Engine'],
       ['ArrowRight', 'Board'],
+      ['End', 'Engine'],
+      ['ArrowRight', 'Pieces'],
       ['ArrowLeft', 'Engine'],
-      ['Home', 'Board'],
+      ['Home', 'Pieces'],
     ] as const) {
       await page.keyboard.press(key);
       await expect(selected).toHaveText(name);
@@ -74,7 +74,7 @@ for (const [screen, width, height] of [
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     dialog = await openSettings(page);
-    await expect(selected).toHaveText('Board');
+    await expect(selected).toHaveText('Pieces');
   });
 }
 
@@ -87,7 +87,9 @@ for (const [screen, width, height] of [
     await page.goto('/');
     await page.locator('dialog[open] .close-x').click();
     const dialog = await openSettings(page);
+    await dialog.getByRole('tab', { name: 'Pieces' }).click();
     const tiles = dialog.locator('.set-option');
+    await expect(tiles.first()).toBeVisible();
     expect(await tiles.count()).toBeGreaterThanOrEqual(6);
     await expect
       .poll(() =>

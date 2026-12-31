@@ -226,22 +226,6 @@ export function PlayScreen({ session, onSettings }: PlayScreenProps) {
                 <span>{t('action.options')}</span>
               </button>
             </div>
-            {/* Claiming a draw is only possible now and then: the row opens and closes with an animation. */}
-            <Collapse open={Boolean(session.claimable.value)}>
-              <div class="claim-row">
-                <button
-                  type="button"
-                  class="btn accent"
-                  title={t('action.claimDraw.tip')}
-                  onClick={() => {
-                    session.claimDraw();
-                  }}
-                >
-                  <Icon name="draw" />
-                  <span>{t('action.claimDraw')}</span>
-                </button>
-              </div>
-            </Collapse>
           </div>
           <MovesCard session={session} />
           <div class="btn-row foot">

@@ -1,3 +1,4 @@
+import { requestPersistentStorage } from '@chezz/engine';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, tKey } from '../../i18n';
 import { Dialog } from '../../ui/Dialog';
@@ -21,21 +22,14 @@ import {
   type ReviewFilter,
   type SortKey,
   type SourceFilter,
+  RESULTS,
+  REVIEWS,
+  SORTS,
+  SOURCES,
 } from './query';
+import { readView, writeView } from './view';
 
 const PAGE = 60;
-
-const SOURCES: readonly SourceFilter[] = ['all', 'engine', 'local', 'imported'];
-const RESULTS: readonly ResultFilter[] = ['all', '1-0', '0-1', '1/2-1/2', '*'];
-const REVIEWS: readonly ReviewFilter[] = ['all', 'reviewed', 'unreviewed'];
-const SORTS: readonly SortKey[] = [
-  'newest',
-  'oldest',
-  'longest',
-  'shortest',
-  'accuracy-high',
-  'accuracy-low',
-];
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
@@ -156,7 +150,11 @@ function ReviewNote({
   const { review } = entry;
   if (!review) return null;
   const { white, black } = review.summary;
-  const bad = (side: typeof white): number => side.counts.mistake + side.counts.blunder;
+  // Summaries saved before a rating existed have no count for it.
+  const bad = (side: typeof white): number => {
+    const counts: Partial<typeof side.counts> = side.counts;
+    return (counts.mistake ?? 0) + (counts.blunder ?? 0);
+  };
   return (
     <span
       class="lib-review"
@@ -251,7 +249,7 @@ function Row({
 
 /** The saved games: search, filter, sort, open one on the analysis board, export or delete a selection, import PGN files. */
 export function LibraryDialog({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState<LibraryQuery>(DEFAULT_QUERY);
+  const [query, setQuery] = useState<LibraryQuery>(readView);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [limit, setLimit] = useState(PAGE);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -282,6 +280,11 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
 
   const games = library.games.value;
   const ready = library.status.value === 'ready';
+  const hasGames = games.length > 0;
+  // The saved games exist only in this browser: ask it not to clear them when the device runs short of space.
+  useEffect(() => {
+    if (hasGames) void requestPersistentStorage().catch(() => false);
+  }, [hasGames]);
   const shown = useMemo(() => queryGames(games, query), [games, query]);
   const visible = shown.slice(0, limit);
   const chosen = useMemo(() => games.filter((game) => selected.has(game.id)), [games, selected]);
@@ -314,7 +317,9 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
     query.review !== 'all';
 
   const change = (patch: Partial<LibraryQuery>): void => {
-    setQuery({ ...query, ...patch });
+    const next = { ...query, ...patch };
+    setQuery(next);
+    writeView(next);
     setLimit(PAGE);
   };
   const toggle = (id: string, on: boolean): void => {
@@ -621,6 +626,7 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
                 class="btn"
                 onClick={() => {
                   setQuery(DEFAULT_QUERY);
+                  writeView(DEFAULT_QUERY);
                 }}
               >
                 {t('library.showAll')}

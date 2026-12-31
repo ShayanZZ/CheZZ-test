@@ -18,8 +18,15 @@ export function validatePieceSet(set: PieceSet): string[] {
       problems.push(`${role}: missing`);
       continue;
     }
-    if (art.body.length === 0) problems.push(`${role}: no body paths`);
-    for (const d of [...art.body, ...(art.lines ?? []), ...(art.marks ?? [])]) {
+    if (art.body.length === 0 && !art.drawing && !art.pictures)
+      problems.push(`${role}: no body paths`);
+    for (const d of [
+      ...art.body,
+      ...(art.lines ?? []),
+      ...(art.marks ?? []),
+      ...(art.shades ?? []),
+      ...(art.lights ?? []),
+    ]) {
       if (!PATH_DATA.test(d) || !d.startsWith('M'))
         problems.push(`${role}: invalid path data "${d.slice(0, 24)}"`);
     }

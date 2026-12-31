@@ -7,6 +7,7 @@
   "sideEffects": false,
   "description": "Position analysis (MultiPV), full-game review: win probability, move classification, accuracy, caching.",
   "exports": {
+    "./opening-lines": "./src/openings-lines.ts",
     ".": "./src/index.ts"
   },
   "scripts": {
@@ -18,6 +19,6 @@
   },
   "devDependencies": {
     "@chezz/config": "workspace:*",
-    "@types/node": "26.6.11"
+    "@types/node": "26.6.12"
   }
 }

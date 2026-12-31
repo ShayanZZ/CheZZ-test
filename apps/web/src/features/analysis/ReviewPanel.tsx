@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { MOVE_CLASSES, pvMoves, type MoveClass, type SideSummary } from '@chezz/analysis';
+import { MOVE_CLASSES, pvMoves, type MoveClass } from '@chezz/analysis';
 import type { Color } from '@chezz/core';
 import { t } from '../../i18n';
 import { settings, updateAnalysis } from '../../storage/settings';
@@ -11,7 +11,8 @@ import { EvalGraph } from './EvalGraph';
 import { LearnCard, LearnStart } from './LearnCard';
 import { formatAccuracy, formatAcpl, formatScore } from './format';
 import { effortOptions } from './options';
-import { CLASS_GLYPH, CLASS_LABEL, CLASS_TIP } from './review-classes';
+import { ClassMark } from './ClassMark';
+import { CLASS_LABEL, CLASS_TIP } from './review-classes';
 import type { AnalysisSession } from './session';
 
 export function ReviewPanel({ session }: { session: AnalysisSession }) {
@@ -201,9 +202,7 @@ function MoveVerdict({ session }: { session: AnalysisSession }) {
   return (
     <div class="verdict" data-testid="verdict" role="status" key={node.id}>
       <p class="verdict-title" title={t(CLASS_TIP[rating])}>
-        <span class={`cls cls-${rating}`} aria-hidden="true">
-          {CLASS_GLYPH[rating] || '•'}
-        </span>
+        <ClassMark rating={rating} />
         {t('review.verdict', { move: node.san, rating: t(CLASS_LABEL[rating]) })}
       </p>
       <p class="verdict-line">
@@ -247,10 +246,9 @@ function ReviewSummary({ session }: { session: AnalysisSession }) {
   const summary = session.review.review.value?.summary;
   if (!summary) return null;
   const sides: Color[] = ['white', 'black'];
-  const used = MOVE_CLASSES.filter((rating) =>
-    sides.some((side) => summary[side].counts[rating] > 0),
-  );
-  const cell = (side: Color, pick: (s: SideSummary) => string) => <td>{pick(summary[side])}</td>;
+  // A forced move is the only legal one, so the table counts it as best.
+  const count = (side: Color, rating: MoveClass) =>
+    summary[side].counts[rating] + (rating === 'best' ? summary[side].counts.forced : 0);
   return (
     <div class="review-summary-wrap" data-testid="review-summary">
       <div class="accuracy-pair" title={t('review.accuracy.tip')}>
@@ -262,42 +260,35 @@ function ReviewSummary({ session }: { session: AnalysisSession }) {
             </span>
             <Score value={summary[side].accuracy} />
             <span class="accuracy-label">{t('review.accuracy')}</span>
+            <span class="accuracy-loss" title={t('review.acpl.tip')}>
+              {t('review.acpl')} {formatAcpl(summary[side].acpl)}
+            </span>
           </div>
         ))}
       </div>
-      <details class="review-details" open>
-        <summary>{t('review.summary')}</summary>
-        <table class="review-summary">
-          <caption class="visually-hidden">{t('review.summary')}</caption>
-          <thead>
-            <tr>
-              <th scope="col" />
-              {sides.map((side) => (
-                <th scope="col" key={side}>
-                  {t(side === 'white' ? 'play.white' : 'play.black')}
-                </th>
-              ))}
+      <table class="review-summary">
+        <caption class="visually-hidden">{t('review.summary')}</caption>
+        <thead class="visually-hidden">
+          <tr>
+            <th scope="col" />
+            <th scope="col">{t('play.white')}</th>
+            <td />
+            <th scope="col">{t('play.black')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MOVE_CLASSES.filter((rating) => rating !== 'forced').map((rating) => (
+            <tr key={rating} class={`cls-${rating}`} title={t(CLASS_TIP[rating])}>
+              <th scope="row">{t(CLASS_LABEL[rating])}</th>
+              <td>{count('white', rating)}</td>
+              <td>
+                <ClassMark rating={rating} />
+              </td>
+              <td>{count('black', rating)}</td>
             </tr>
-          </thead>
-          <tbody>
-            <tr title={t('review.acpl.tip')}>
-              <th scope="row">{t('review.acpl')}</th>
-              {sides.map((side) => cell(side, (s) => formatAcpl(s.acpl)))}
-            </tr>
-            {used.map((rating: MoveClass) => (
-              <tr key={rating} title={t(CLASS_TIP[rating])}>
-                <th scope="row">
-                  <span class={`cls cls-${rating}`} aria-hidden="true">
-                    {CLASS_GLYPH[rating] || '•'}
-                  </span>
-                  {t(CLASS_LABEL[rating])}
-                </th>
-                {sides.map((side) => cell(side, (s) => String(s.counts[rating])))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

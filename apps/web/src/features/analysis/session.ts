@@ -26,7 +26,7 @@ import type { EngineInfo } from './engine-info';
 import { LearnController } from './learn';
 import { effectiveDepth } from './power';
 import { ReviewController, type FinishedReview } from './review';
-import { CLASS_GLYPH, isMarked } from './review-classes';
+import { CLASS_GLYPH, withRatingNag } from './review-classes';
 
 export type EngineStatus = 'loading' | 'ready' | 'error';
 export type MoveAttempt = 'played' | 'needs-promotion' | 'rejected';
@@ -153,7 +153,7 @@ export class AnalysisSession {
   readonly badge = computed<BoardBadge | undefined>(() => {
     const { node } = this.snapshot.value;
     const move = this.review.moveFor(node);
-    if (!move || !isMarked(move.classification)) return undefined;
+    if (!move || move.classification === 'forced') return undefined;
     return {
       square: squaresOfUci(node.uci)[1],
       glyph: CLASS_GLYPH[move.classification],
@@ -284,8 +284,8 @@ export class AnalysisSession {
    */
   pause(): void {
     if (this.paused.value) return;
+    // A review the person started runs to its end; only the open-ended analysis stops.
     this.paused.value = true;
-    this.review.cancel();
     void this.restart();
   }
 
@@ -370,8 +370,11 @@ export class AnalysisSession {
     this.flipped.value = !this.flipped.value;
   }
 
+  /** The game as PGN. A finished review adds its signs (?!, ?, ??) to the moves. */
   pgn(): string {
-    return toPgn(this.game);
+    return toPgn(this.game, this.game.outcome(), (node) =>
+      withRatingNag(node.nags, this.review.moveFor(node)?.classification),
+    );
   }
 
   fen(): string {

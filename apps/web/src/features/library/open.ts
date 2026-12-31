@@ -1,3 +1,4 @@
+import { convertLevel } from '@chezz/engine';
 import { fromPgn, outcomeOfResult } from '@chezz/core';
 import { analysis } from '../analysis/store';
 import { reopenGame } from '../play/store';
@@ -21,7 +22,11 @@ export function openFromLibrary(entry: LibraryGame): boolean {
   const setup: GameSetup = {
     mode: entry.source === 'engine' ? 'engine' : 'local',
     color,
-    level: entry.level ?? settings.peek().setup.level,
+    level:
+      entry.level === undefined
+        ? settings.peek().setup.level
+        : convertLevel(entry.level, entry.scale ?? 'chesscom', 'elo'),
+    scale: 'elo',
     time: undefined,
     faceToFace: false,
   };

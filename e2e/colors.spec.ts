@@ -13,12 +13,12 @@ async function expectVars(page: Page, values: Record<string, string>): Promise<v
   await expect.poll(() => cssVars(page, ...Object.keys(values))).toEqual(Object.values(values));
 }
 
-/** Opens the colour field, types the hex code into the picker and closes it again. */
-async function setColour(fields: Locator, index: number, hex: string): Promise<void> {
+/** Opens the color field, types the hex code into the picker and closes it again. */
+async function setColor(fields: Locator, index: number, hex: string): Promise<void> {
   const field = fields.nth(index);
   const toggle = field.locator('.color-field');
   await toggle.click();
-  // The closed picker is inert and opens with an animation: type until the field shows the colour.
+  // The closed picker is inert and opens with an animation: type until the field shows the color.
   await expect(field.locator('.collapse')).toHaveClass(/open/);
   await expect(async () => {
     await field.locator('.color-hex').fill(hex);
@@ -43,12 +43,12 @@ for (const [screen, width, height] of [
   ['desktop', 1280, 900],
   ['phone', 390, 844],
 ] as const) {
-  test(`board colours: presets, custom pair, reset and menu (${screen})`, async ({ page }) => {
+  test(`board colors: presets, custom pair, reset and menu (${screen})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await firstVisit(page);
-    await openSettings(page);
+    await openSettings(page, 'Board');
     const options = page.locator('dialog[open] .theme-option');
-    await expect(options).toHaveCount(12);
+    await expect(options).toHaveCount(20);
     await expect(options.last()).toHaveText('Custom');
     await expect(page.locator('dialog[open] .custom-colors')).toBeHidden();
 
@@ -56,16 +56,16 @@ for (const [screen, width, height] of [
     await expectVars(page, { '--sq-light': '#bccbcd', '--sq-dark': '#548083' });
     await page.getByRole('radio', { name: 'Custom' }).click();
     const pickers = page.locator('dialog[open] .custom-colors .color-field-wrap');
-    await setColour(pickers, 0, '#f4e3b2');
-    await setColour(pickers, 1, '#a0522d');
+    await setColor(pickers, 0, '#f4e3b2');
+    await setColor(pickers, 1, '#a0522d');
     await expectVars(page, { '--sq-light': '#f4e3b2', '--sq-dark': '#a0522d' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'custom');
 
     await page.reload();
     await expectVars(page, { '--sq-light': '#f4e3b2', '--sq-dark': '#a0522d' });
     await page.locator('dialog[open] .close-x').click();
-    await openSettings(page);
-    await page.getByRole('button', { name: 'Reset colours' }).click();
+    await openSettings(page, 'Board');
+    await page.getByRole('button', { name: 'Reset colors' }).click();
     await expectVars(page, { '--sq-light': '#ffffff', '--sq-dark': '#000000' });
 
     // The top-bar appearance list stays inside the window.
@@ -81,26 +81,28 @@ for (const [screen, width, height] of [
       .toBeLessThanOrEqual(height);
   });
 
-  test(`piece colours and colour presets (${screen})`, async ({ page }) => {
+  test(`piece colors and color presets (${screen})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await firstVisit(page);
-    await openSettings(page, 'Colours');
+    await openSettings(page, 'Pieces');
     const dialog = page.locator('dialog[open]');
-    const marked = dialog.locator('.palette-option.on');
-    const restore = dialog.getByRole('button', { name: 'Restore default colours' });
-    const pickers = dialog.locator('.colors-editor .color-field-wrap');
+    const marked = dialog.locator('.palette-option.on:not(.custom-option)');
+    const restore = dialog.getByRole('button', { name: 'Restore default colors' });
+    const pickers = dialog.locator('[aria-labelledby^="settings-colors-"] .color-field-wrap');
     const status = dialog.locator('.color-status');
-    await expect(dialog.locator('.palette-option')).toHaveText([
+    await expect(dialog.locator('.palette-option:not(.custom-option)')).toHaveText([
       'Classic',
       'Ivory & ebony',
       'Gold & navy',
+      'Cream & charcoal',
+      'Sand & forest',
       'High contrast',
       'Coral & teal',
       'Sage & wine',
     ]);
     await expect(marked).toHaveText('Classic');
     await expect(restore).toBeDisabled();
-    await expect(pickers).toHaveCount(8);
+    await expect(pickers).toHaveCount(4);
 
     await dialog.getByRole('radio', { name: 'Gold & navy' }).click();
     await expectVars(page, {
@@ -111,17 +113,16 @@ for (const [screen, width, height] of [
     });
     await expect(marked).toHaveText('Gold & navy');
 
-    // One colour changed by hand: no palette matches any more.
-    for (const [index, value] of [
-      [0, '#ffffff'],
-      [4, '#00ff88'],
-      [5, '#ff00aa'],
-      [6, '#123456'],
-      [7, '#654321'],
-    ] as const) {
-      await setColour(pickers, index, value);
-    }
+    // One color changed by hand: no palette matches any more.
+    await dialog.getByRole('radio', { name: 'Custom' }).click();
+    await setColor(pickers, 0, '#ffffff');
     await expect(marked).toHaveCount(0);
+    await expect(restore).toBeEnabled();
+    await dialog.getByRole('tab', { name: 'Board' }).click();
+    await expect(pickers).toHaveCount(4);
+    for (const [index, value] of ['#00ff88', '#ff00aa', '#123456', '#654321'].entries()) {
+      await setColor(pickers, index, value);
+    }
     await expectVars(page, {
       '--piece-white-fill': '#ffffff',
       '--c-last': '#00ff88',
@@ -163,11 +164,11 @@ for (const [screen, width, height] of [
       kind: string;
       colors: Record<string, string>;
     };
-    expect(copied.kind).toBe('chezz-colours');
+    expect(copied.kind).toBe('chezz-colors');
     expect(copied.colors).toMatchObject({ lastMove: '#00ff88', whiteFill: '#ffffff' });
 
     await restore.click();
-    await expectVars(page, { '--c-last': '#e9b24a', '--piece-white-fill': '#f5f0e4' });
+    await expectVars(page, { '--c-last': '#e9b24a', '--piece-white-fill': '#ffffff' });
     await dialog.getByRole('button', { name: 'Paste preset' }).click();
     await expect(status).toContainText(/applied/i);
     await expectVars(page, { '--c-last': '#00ff88', '--arrow-alt': '#654321' });
@@ -175,7 +176,7 @@ for (const [screen, width, height] of [
     // Anything else is refused, says why and changes nothing.
     await page.evaluate(() => navigator.clipboard.writeText('hello'));
     await dialog.getByRole('button', { name: 'Paste preset' }).click();
-    await expect(status).toContainText('not a CheZZ colour preset');
+    await expect(status).toContainText('not a CheZZ color preset');
     await expect(dialog.locator('.color-status.error')).toBeVisible();
     await expectVars(page, { '--c-last': '#00ff88' });
 
@@ -185,9 +186,9 @@ for (const [screen, width, height] of [
         mimeType: 'application/json',
         buffer: Buffer.from(JSON.stringify(preset)),
       });
-    // One wrong colour refuses the whole file and names it.
+    // One wrong color refuses the whole file and names it.
     await load('bad.json', {
-      kind: 'chezz-colours',
+      kind: 'chezz-colors',
       colors: { check: '#abcdef', lastMove: 'green' },
     });
     await expect(status).toContainText('Last move');
@@ -195,7 +196,7 @@ for (const [screen, width, height] of [
 
     // A short file changes only what it names.
     await load('good.json', {
-      kind: 'chezz-colours',
+      kind: 'chezz-colors',
       board: { theme: 'custom', light: '#f4e3b2', dark: '#a0522d' },
       colors: { check: '#abcdef' },
     });
@@ -212,11 +213,12 @@ for (const [screen, width, height] of [
   });
 }
 
-test('the colour picker opens on HEX and the format tabs are plainly visible', async ({ page }) => {
+test('the color picker opens on HEX and the format tabs are plainly visible', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await firstVisit(page);
-  await openSettings(page, 'Colours');
+  await openSettings(page, 'Pieces');
   const dialog = page.locator('dialog[open]');
+  await dialog.getByRole('radio', { name: 'Custom' }).click();
   const field = dialog.locator('.colors-editor .color-field-wrap').first();
   await expect(field.locator('.color-panel')).toBeHidden();
   await field.locator('.color-field').click();
@@ -246,4 +248,28 @@ test('the colour picker opens on HEX and the format tabs are plainly visible', a
   await field.locator('.color-field').click();
   await field.locator('.color-field').click();
   await expect(field.getByRole('radio', { name: 'HEX' })).toBeChecked();
+});
+
+test('custom piece colors can be saved and deleted', async ({ page }) => {
+  await firstVisit(page);
+  await openSettings(page, 'Pieces');
+  const dialog = page.locator('dialog[open]');
+  await dialog.getByRole('radio', { name: 'Custom' }).click();
+  const pickers = dialog.locator('[aria-labelledby^="settings-colors-"] .color-field-wrap');
+  const saved = dialog.getByRole('group', { name: 'Saved piece colors' }).getByRole('button');
+  const add = dialog.getByRole('button', { name: 'Add colors' });
+  await expect(add).toBeDisabled();
+  await setColor(pickers, 0, '#88ccaa');
+  await add.click();
+  await expect(saved).toHaveCount(2);
+  await expectVars(page, { '--piece-white-fill': '#f5f0e4' });
+  await saved.first().click();
+  await expectVars(page, { '--piece-white-fill': '#88ccaa' });
+  await page.reload();
+  await page.locator('dialog[open] .close-x').click();
+  await openSettings(page, 'Pieces');
+  await expect(saved).toHaveCount(2);
+  await dialog.getByRole('button', { name: 'Remove colors' }).click();
+  await expect(saved).toHaveCount(1);
+  await expectVars(page, { '--piece-white-fill': '#f5f0e4' });
 });

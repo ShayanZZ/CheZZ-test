@@ -28,7 +28,7 @@ export async function startTwoPlayers(page: Page, timeControl?: string): Promise
   await startGame(page);
 }
 
-/** The centre of a square such as "e4" on the board in view, relative to the board. */
+/** The center of a square such as "e4" on the board in view, relative to the board. */
 export async function squarePoint(
   page: Page,
   square: string,

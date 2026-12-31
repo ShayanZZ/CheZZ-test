@@ -27,7 +27,11 @@ export interface PgnImport {
 }
 
 /** PGN text of the game, with variations, comments and the seven tag roster. */
-export function toPgn(game: Game, outcome: GameOutcome | undefined = game.outcome()): string {
+export function toPgn(
+  game: Game,
+  outcome: GameOutcome | undefined = game.outcome(),
+  nagsOf: (node: TreeNode) => readonly number[] = (node) => node.nags,
+): string {
   const headers = new Map<string, string>([...defaultHeaders(), ...game.headers]);
   headers.set('Result', outcome ? outcome.result : (game.headers.get('Result') ?? '*'));
   setStartingPosition(headers, game.start);
@@ -43,7 +47,8 @@ export function toPgn(game: Game, outcome: GameOutcome | undefined = game.outcom
       const data: PgnNodeData = { san: child.san };
       if (child.comments.length) data.comments = [...child.comments];
       if (child.startingComments.length) data.startingComments = [...child.startingComments];
-      if (child.nags.length) data.nags = [...child.nags];
+      const nags = nagsOf(child);
+      if (nags.length) data.nags = [...nags];
       const node = new ChildNode<PgnNodeData>(data);
       target.children.push(node);
       stack.push([child, node]);

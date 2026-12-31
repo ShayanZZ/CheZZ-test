@@ -91,8 +91,9 @@ export function NewGameDialog({ onClose, game }: { onClose: () => void; game?: G
             />
             <LevelPicker
               value={setup.level}
-              onChange={(level) => {
-                patch({ level });
+              scale={setup.scale}
+              onChange={(level, scale) => {
+                patch({ level, scale });
               }}
             />
           </div>

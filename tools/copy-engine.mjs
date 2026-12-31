@@ -44,3 +44,27 @@ writeFileSync(
   join(out, 'README.txt'),
   `Stockfish ${version} (GPL-3.0-or-later), built for the web by nmrugg/stockfish.js.\nSource code and licence: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish\n`,
 );
+
+// The opponent model (Maia-3) and the ONNX Runtime WebAssembly that runs it, served and precached like the engine.
+const maia = join(web, 'public', 'maia');
+mkdirSync(maia, { recursive: true });
+const models = join(web, '..', '..', 'packages', 'engine', 'models');
+const runtime = join(
+  dirname(require.resolve('onnxruntime-web/wasm')),
+  'ort-wasm-simd-threaded.wasm',
+);
+for (const [from, name] of [
+  [join(models, 'maia3-5m.fp16.onnx'), 'maia3-5m.fp16.onnx'],
+  [runtime, 'onnxruntime.wasm'],
+  [join(models, 'LICENSE-AGPL-3.0.txt'), 'LICENSE.txt'],
+]) {
+  const to = join(maia, name);
+  if (!existsSync(to) || statSync(to).size !== statSync(from).size) {
+    copyFileSync(from, to);
+    console.log('model:', name);
+  }
+}
+writeFileSync(
+  join(maia, 'README.txt'),
+  'Maia-3 5M (AGPL-3.0) by the CSSLab, University of Toronto: https://github.com/CSSLab/maia3\nRun with ONNX Runtime Web (MIT): https://github.com/microsoft/onnxruntime\n',
+);

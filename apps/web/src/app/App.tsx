@@ -7,6 +7,7 @@ import { watchTopFit } from './top-fit';
 import { AnalysisScreen } from '../features/analysis/AnalysisScreen';
 import { analysis, heatPrompt } from '../features/analysis/store';
 import { HeatNotice } from '../features/analysis/HeatNotice';
+import { watchPictures } from '../features/board/pictures';
 import { installPieceSprite } from '../features/board/sprite';
 import { LibraryDialog } from '../features/library/LibraryDialog';
 import { library } from '../features/library/library';
@@ -31,14 +32,16 @@ export function App() {
   const current = session.value;
   const analysing = analysis.value;
 
-  // Piece artwork and board colours follow the settings.
+  // Piece artwork and board colors follow the settings.
   useSignalEffect(() => {
     const set = pieceSetById(settings.value.pieceSet);
+    // Read so that the symbols are drawn again when the picture pieces arrive.
+    watchPictures();
     installPieceSprite(set);
     // A set that looks the same from either side gets a shadow without a direction (see board.css).
     document.documentElement.dataset.pieces = set.symmetric ? 'symmetric' : 'standard';
     document.documentElement.dataset.theme = settings.value.boardTheme;
-    // The custom board's colours are always defined, so its swatch can show them while another board is in use.
+    // The custom board's colors are always defined, so its swatch can show them while another board is in use.
     const { light, dark } = settings.value.customBoard;
     document.documentElement.style.setProperty('--custom-light', light);
     document.documentElement.style.setProperty('--custom-dark', dark);

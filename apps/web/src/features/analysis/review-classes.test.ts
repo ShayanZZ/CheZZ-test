@@ -19,12 +19,19 @@ describe('move class presentation', () => {
   });
 
   it('marks only the moves worth a second look', () => {
-    expect(MOVE_CLASSES.filter(isMarked)).toEqual(['great', 'inaccuracy', 'mistake', 'blunder']);
+    expect(MOVE_CLASSES.filter(isMarked)).toEqual([
+      'brilliant',
+      'great',
+      'inaccuracy',
+      'mistake',
+      'miss',
+      'blunder',
+    ]);
     for (const rating of MOVE_CLASSES.filter(isMarked)) expect(CLASS_GLYPH[rating]).not.toBe('');
   });
 
-  it('counts mistakes and blunders, not inaccuracies, as mistakes', () => {
-    expect(MOVE_CLASSES.filter(isMistake)).toEqual(['mistake', 'blunder']);
+  it('counts mistakes, misses and blunders, not inaccuracies, as mistakes', () => {
+    expect(MOVE_CLASSES.filter(isMistake)).toEqual(['mistake', 'miss', 'blunder']);
   });
 });
 

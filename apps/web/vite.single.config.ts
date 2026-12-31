@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
-import { buildDefine } from './vite.shared.ts';
+import { buildDefine, dropRuntimeWasmCopy } from './vite.shared.ts';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const favicon = readFileSync(new URL('./public/favicon.svg', import.meta.url)).toString('base64');
@@ -24,25 +25,30 @@ function inlineFavicon(): Plugin {
   };
 }
 
-/** `import x from './file?base64'` embeds any file as a base64 string (Vite's `?inline` does not cover `.wasm`). */
+/**
+ * `import x from './file?base64'` embeds any file as a base64 string (Vite's `?inline` does not cover `.wasm`);
+ * `?gzip` compresses it first, for the large model files.
+ */
 function embedBase64(): Plugin {
-  const suffix = '?base64';
-  const prefix = '\0base64:';
+  const prefix = '\0embed:';
   return {
     name: 'chezz:embed-base64',
     enforce: 'pre',
     async resolveId(source, importer) {
-      if (!source.endsWith(suffix)) return null;
-      const resolved = await this.resolve(source.slice(0, -suffix.length), importer, {
-        skipSelf: true,
-      });
-      return resolved ? `${prefix}${resolved.id}` : null;
+      const [path = '', query] = source.split('?');
+      if (query !== 'base64' && query !== 'gzip') return null;
+      const resolved = await this.resolve(path, importer, { skipSelf: true });
+      return resolved ? `${prefix}${query}:${resolved.id}` : null;
     },
     load(id) {
       if (!id.startsWith(prefix)) return null;
-      const file = id.slice(prefix.length);
+      const rest = id.slice(prefix.length);
+      const mode = rest.slice(0, rest.indexOf(':'));
+      const file = rest.slice(mode.length + 1);
       this.addWatchFile(file);
-      return `export default ${JSON.stringify(readFileSync(file).toString('base64'))};`;
+      const content = readFileSync(file);
+      const data = mode === 'gzip' ? gzipSync(content, { level: 9 }) : content;
+      return `export default ${JSON.stringify(data.toString('base64'))};`;
     },
   };
 }
@@ -53,9 +59,14 @@ export default defineConfig({
   base: './',
   publicDir: false,
   define: buildDefine(),
-  plugins: [embedBase64(), preact(), viteSingleFile(), inlineFavicon()],
+  worker: { plugins: () => [dropRuntimeWasmCopy()] },
+  plugins: [dropRuntimeWasmCopy(), embedBase64(), preact(), viteSingleFile(), inlineFavicon()],
   resolve: {
     alias: [
+      {
+        find: /^\.\/maia-files$/,
+        replacement: fileURLToPath(new URL('./src/engine/maia-files.single.ts', import.meta.url)),
+      },
       {
         find: 'virtual:pwa-register',
         replacement: fileURLToPath(new URL('./src/pwa/register.stub.ts', import.meta.url)),

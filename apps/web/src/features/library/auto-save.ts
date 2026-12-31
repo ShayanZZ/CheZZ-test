@@ -36,6 +36,7 @@ export function keepSession(session: PlaySession): void {
       source: session.setup.mode,
       playerColor: session.playerColor,
       level: session.setup.level,
+      scale: session.setup.scale,
       time: session.setup.time,
       playedAt: Date.now(),
     }),

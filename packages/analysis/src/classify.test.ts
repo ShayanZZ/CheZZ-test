@@ -1,69 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_THRESHOLDS, MOVE_CLASSES, classifyMove } from './classify';
+import { classifyMove, type ClassifyInput } from './classify';
 
-const base = { played: 'e2e4', best: 'd2d4', forced: false } as const;
+const base: ClassifyInput = {
+  book: false,
+  forced: false,
+  isBest: false,
+  winBefore: 60,
+  winAfter: 60,
+};
+const rate = (over: Partial<ClassifyInput>) => classifyMove({ ...base, ...over });
 
 describe('classifyMove', () => {
-  it('rates moves by the win percentage they give away', () => {
-    expect(classifyMove({ ...base, winLoss: 0.5 })).toBe('excellent');
-    expect(classifyMove({ ...base, winLoss: 3 })).toBe('good');
-    expect(classifyMove({ ...base, winLoss: 7 })).toBe('inaccuracy');
-    expect(classifyMove({ ...base, winLoss: 15 })).toBe('mistake');
-    expect(classifyMove({ ...base, winLoss: 45 })).toBe('blunder');
-  });
-
-  it('uses the thresholds as lower bounds of the next class', () => {
-    const t = DEFAULT_THRESHOLDS;
-    expect(classifyMove({ ...base, winLoss: t.excellentBelow })).toBe('good');
-    expect(classifyMove({ ...base, winLoss: t.goodBelow })).toBe('inaccuracy');
-    expect(classifyMove({ ...base, winLoss: t.inaccuracyBelow })).toBe('mistake');
-    expect(classifyMove({ ...base, winLoss: t.mistakeBelow })).toBe('blunder');
-  });
-
-  it('calls the engine choice best, or great when every other move was much worse', () => {
-    expect(classifyMove({ ...base, played: 'd2d4', winLoss: 0, gapToSecond: 4 })).toBe('best');
-    expect(classifyMove({ ...base, played: 'd2d4', winLoss: 0 })).toBe('best');
-    expect(classifyMove({ ...base, played: 'd2d4', winLoss: 0, gapToSecond: 15 })).toBe('great');
-  });
-
-  it('gives no great move to a side that was already winning', () => {
-    const input = { ...base, played: 'd2d4', winLoss: 0, gapToSecond: 60 };
-    expect(classifyMove({ ...input, winBefore: 60 })).toBe('great');
-    expect(classifyMove({ ...input, winBefore: 95 })).toBe('best');
-    expect(classifyMove({ ...input, winBefore: 100 })).toBe('best');
-  });
-
-  it('calls a theory move that gives away little a book move', () => {
-    expect(classifyMove({ ...base, winLoss: 0.5, book: true })).toBe('book');
-    expect(classifyMove({ ...base, played: 'd2d4', winLoss: 0, gapToSecond: 30, book: true })).toBe(
-      'book',
-    );
-    expect(classifyMove({ ...base, winLoss: DEFAULT_THRESHOLDS.bookBelow, book: true })).toBe(
+  it('rates a move by the win percentage it gives away', () => {
+    expect([58, 55, 50, 40, 39].map((winAfter) => rate({ winAfter }))).toEqual([
+      'excellent',
+      'good',
       'inaccuracy',
-    );
-    expect(classifyMove({ ...base, winLoss: 25, book: true })).toBe('blunder');
+      'mistake',
+      'blunder',
+    ]);
   });
 
-  it('does not rate a forced move', () => {
-    expect(classifyMove({ ...base, forced: true, winLoss: 60 })).toBe('forced');
+  it('puts book, forced and the engine’s choice first', () => {
+    expect(rate({ book: true, winAfter: 57 })).toBe('book');
+    expect(rate({ book: true, winAfter: 0 })).toBe('blunder');
+    expect(rate({ forced: true, winAfter: 0 })).toBe('forced');
+    expect(rate({ isBest: true })).toBe('best');
   });
 
-  it('accepts custom thresholds', () => {
-    const strict = { ...DEFAULT_THRESHOLDS, mistakeBelow: 12 };
-    expect(classifyMove({ ...base, winLoss: 15 }, strict)).toBe('blunder');
-  });
-
-  it('lists every class once', () => {
-    expect(new Set(MOVE_CLASSES).size).toBe(MOVE_CLASSES.length);
+  it('calls a sound sacrifice brilliant and the only good move great', () => {
+    expect(rate({ isBest: true, alternative: 55, sacrifice: true })).toBe('brilliant');
+    expect(rate({ isBest: true, alternative: 30 })).toBe('great');
+    expect(rate({ isBest: true, alternative: 30, recapture: true })).toBe('best');
+    // Neither when the game is won anyway, or when the move leaves the mover worse.
+    expect(rate({ isBest: true, alternative: 98, sacrifice: true })).toBe('best');
+    expect(rate({ isBest: true, winBefore: 40, winAfter: 40, alternative: 10 })).toBe('best');
   });
 });
 
-describe('material given away in a decided position', () => {
-  const move = { played: 'd7b8', best: 'e8e7', winLoss: 3, forced: false };
+describe('miss', () => {
+  const base = { book: false, forced: false, isBest: false };
 
-  it('is rated by what was lost, although the win percentage hardly moved', () => {
-    expect(classifyMove({ ...move, materialLoss: 447 })).toBe('blunder');
-    expect(classifyMove({ ...move, materialLoss: 300 })).toBe('mistake');
-    expect(classifyMove({ ...move, materialLoss: 100 })).toBe('good');
+  it('is a chance from the opponent’s error that slips', () => {
+    expect(classifyMove({ ...base, winBefore: 80, winAfter: 55, offered: 28 })).toBe('miss');
+    expect(classifyMove({ ...base, winBefore: 80, winAfter: 20, offered: 28 })).toBe('blunder');
+  });
+
+  it('is a short forced mate let go while still ahead', () => {
+    expect(classifyMove({ ...base, winBefore: 100, winAfter: 96, missedMate: true })).toBe('miss');
   });
 });

@@ -1,6 +1,6 @@
 /*
  * Design tokens. Values are measured from the original CheZZ.html (see docs/DESIGN.md).
- * Everything else in the app reads these variables; nothing hard-codes a colour, radius, shadow or duration.
+ * Everything else in the app reads these variables; nothing hard-codes a color, radius, shadow or duration.
  */
 :root {
   color-scheme: dark;
@@ -39,7 +39,7 @@
   --fill-2: rgb(255 255 255 / 5%);
   --fill-3: rgb(255 255 255 / 8%);
 
-  /* Brand and signal colours */
+  /* Brand and signal colors */
   --brass: #d4a94e;
   --brass-2: #b98d33;
   --brass-3: #7d6126;
@@ -52,27 +52,33 @@
   --good: #8fbf77;
   --hint: #5ab0ff;
 
-  /* Move ratings from the game review. Every rating also has a symbol and a text label: colour is never the only cue. */
-  --class-great: #5ab0ff;
-  --class-best: #8fbf77;
-  --class-excellent: #b4d79e;
-  --class-good: #93a396;
-  --class-inaccuracy: #e6cc55;
-  --class-mistake: #ea9a45;
-  --class-blunder: #e0675c;
-  --class-book: #b39a74;
+  /* Move ratings from the game review. Every rating also has a symbol and a text label: color is never the only cue. */
+  --class-brilliant: #26c2a3;
+  --class-great: #749bbf;
+  --class-best: #81b64c;
+  --class-excellent: #81b64c;
+  --class-good: #95b776;
+  --class-inaccuracy: #f7c631;
+  --class-mistake: #ffa459;
+  --class-miss: #ff7769;
+  --class-blunder: #fa412d;
+  --class-book: #d5a47d;
   --class-forced: #93a396;
 
-  --on-class: #0b1310;
+  --on-class: #fff;
 
   /* The evaluation bar and graph: White's share is light, Black's is dark. */
   --eval-white: #ece7d8;
   --eval-black: #2a2d2b;
   --on-eval-white: #1b1f1d;
 
-  /* Colours a person can change in Settings, Colours. The app writes the saved values to <html> (`storage/colors.ts`);
+  /* Colors a person can change in Settings, Colors. The app writes the saved values to <html> (`storage/colors.ts`);
      these are the defaults used until it does. */
   --piece-white-fill: #f5f0e4;
+  --leaf-fill: #b5c68a;
+  --light-art: 1;
+  --dark-art: 0;
+  --bloom-fill: #d5586b;
   --piece-white-stroke: #1b1f1d;
   --piece-black-fill: #3b403d;
   --piece-black-stroke: #ece6d6;
@@ -83,7 +89,7 @@
 
   /* Marks and arrows the person draws on the board with the right mouse button (`features/board/shapes.ts`): red by
      default, green with Shift, blue with Ctrl or Cmd, yellow with Alt. Chosen to stay apart from the engine's blue and
-     orange arrows and readable on every board colour. */
+     orange arrows and readable on every board color. */
   --shape-red: #e5484d;
   --shape-green: #34c759;
   --shape-blue: #2f6fe0;
@@ -150,7 +156,7 @@
   }
 }
 
-/* Board themes: square colours, coordinate colours and highlights. */
+/* Board themes: square colors, coordinate colors and highlights. */
 :root,
 :root[data-theme='sage'] {
   --sq-light: #b7c4a8;
@@ -180,10 +186,6 @@
   --sq-light: #ccc0ce;
   --sq-dark: #8d6e91;
 }
-:root[data-theme='ice'] {
-  --sq-light: #eef3f6;
-  --sq-dark: #a9bccb;
-}
 :root[data-theme='clay'] {
   --sq-light: #d5c4be;
   --sq-dark: #aa7e6e;
@@ -195,6 +197,42 @@
 :root[data-theme='stone'] {
   --sq-light: #cbc7c3;
   --sq-dark: #8b8379;
+}
+:root[data-theme='eucalyptus'] {
+  --sq-light: #aeb5ad;
+  --sq-dark: #5c6c64;
+}
+:root[data-theme='navy'] {
+  --sq-light: #93979a;
+  --sq-dark: #20293c;
+}
+:root[data-theme='graphite'] {
+  --sq-light: #b5afa4;
+  --sq-dark: #4c5860;
+}
+:root[data-theme='burgundy'] {
+  --sq-light: #e7c4c2;
+  --sq-dark: #743744;
+}
+:root[data-theme='dusk'] {
+  --sq-light: #aaa8b8;
+  --sq-dark: #5d5b78;
+}
+:root[data-theme='plum'] {
+  --sq-light: #b3a5ae;
+  --sq-dark: #584354;
+}
+:root[data-theme='olive'] {
+  --sq-light: #b4ae8e;
+  --sq-dark: #6a684a;
+}
+:root[data-theme='mocha'] {
+  --sq-light: #bcab9b;
+  --sq-dark: #6b5648;
+}
+:root[data-theme='crescent'] {
+  --sq-light: #f9ddad;
+  --sq-dark: #222b32;
 }
 :root[data-theme='custom'] {
   --sq-light: var(--custom-light, #ffffff);

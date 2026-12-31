@@ -3,7 +3,7 @@
 FROM node:26-alpine AS build
 WORKDIR /repo
 # Corepack is no longer bundled with Node, so install the pinned pnpm directly.
-RUN npm install --global pnpm@12.26.0
+RUN npm install --global pnpm@12.30.1
 COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm fetch
 COPY . .

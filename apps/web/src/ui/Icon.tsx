@@ -1,4 +1,4 @@
-/** Stroke icons on a 20 × 20 grid, drawn in the current text colour. Decorative: the control carries the label. */
+/** Stroke icons on a 20 × 20 grid, drawn in the current text color. Decorative: the control carries the label. */
 const PATHS = {
   plus: ['M10 4.2v11.6M4.2 10h11.6'],
   undo: ['M8 3.5 4 7.5l4 4', 'M4 7.5h7.5a4.5 4.5 0 1 1 0 9H8'],
@@ -32,6 +32,14 @@ const PATHS = {
   bullet: ['M3 7.5h5M2 10h6M3 12.5h5', 'M13.5 10m-3.5 0a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0'],
   bolt: ['M11 2.8 5.5 11h4.2l-.9 6.2L14.5 9h-4.2z'],
   palette: ['M10 3c3 3.6 5 6.2 5 8.6a5 5 0 0 1-10 0C5 9.2 7 6.6 10 3z'],
+  book: [
+    'M10 6C8.2 4.6 5.6 4.4 3 5v10c2.6-.6 5.2-.4 7 1 1.8-1.4 4.4-1.6 7-1V5c-2.6-.6-5.2-.4-7 1z',
+    'M10 6v10',
+  ],
+  thumbUp: [
+    'M3.5 9h3v7.5h-3z',
+    'M6.5 9.5 10 3.5c1.2 0 2 1 1.7 2.2L11.2 8H15c1 0 1.7.9 1.5 1.9l-1.2 5.3c-.2.8-.9 1.3-1.7 1.3H6.5',
+  ],
   library: ['M4 4.5h3v11H4z', 'M8.5 4.5h3v11h-3z', 'M13.3 5.3l2.8-.8 2.6 10-2.8.8z'],
   search: ['M8.8 14.2a5.4 5.4 0 1 0 0-10.8 5.4 5.4 0 0 0 0 10.8z', 'M12.8 12.8l3.7 3.7'],
   timer: ['M10 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M10 8v3.6l2.2 1.3', 'M8 2.8h4'],

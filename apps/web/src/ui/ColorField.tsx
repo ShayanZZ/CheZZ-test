@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { hslToRgb, hsvToRgb, parseHex, rgbToHsl, rgbToHsv, toHex } from './colour-math';
-import type { Hsv, Rgb } from './colour-math';
+import { hslToRgb, hsvToRgb, parseHex, rgbToHsl, rgbToHsv, toHex } from './color-math';
+import type { Hsv, Rgb } from './color-math';
 import { Collapse } from './Morph';
 import { Segmented } from './Segmented';
 
@@ -11,9 +11,9 @@ const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
 /**
- * A colour field: a row with the colour and its hex code that opens an in-app picker. The picker has a square for saturation
+ * A color field: a row with the color and its hex code that opens an in-app picker. The picker has a square for saturation
  * and brightness, a hue slider and three clearly labelled tabs (HEX, RGB, HSL) for typing a value; it opens on HEX. It replaces
- * the browser's own colour dialog, whose switch between the formats is a tiny icon that is easy to miss.
+ * the browser's own color dialog, whose switch between the formats is a tiny icon that is easy to miss.
  */
 export function ColorField({
   label,

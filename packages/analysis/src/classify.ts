@@ -1,50 +1,40 @@
-/** How a played move compares with the engine's choice. */
+/**
+ * Move classification, ported from Chesskit's `moveClassification.ts`
+ * (https://github.com/GuillaumeSD/Chesskit, AGPL-3.0).
+ */
 export type MoveClass =
+  | 'brilliant'
   | 'great'
   | 'best'
   | 'excellent'
   | 'good'
   | 'inaccuracy'
   | 'mistake'
+  | 'miss'
   | 'blunder'
   | 'book'
   | 'forced';
 
-/** All classes, from best to worst (`book` and `forced` last: they say nothing about the engine's view of quality). */
 export const MOVE_CLASSES: readonly MoveClass[] = [
+  'brilliant',
   'great',
   'best',
   'excellent',
   'good',
+  'book',
   'inaccuracy',
   'mistake',
+  'miss',
   'blunder',
-  'book',
   'forced',
 ];
 
-/**
- * Thresholds in win-percentage points given away by the move (the mover's expected score before minus after).
- * An initial calibration, written so the owner can tune it after looking at real reviews.
- */
+/** Win-percentage points a move may give away before it drops to the next rating. */
 export interface ClassifyThresholds {
-  /** Below this a move that is not the engine's first choice is still excellent. */
   excellentBelow: number;
   goodBelow: number;
   inaccuracyBelow: number;
   mistakeBelow: number;
-  /** A move in the book is rated `book` while it loses less than this; a theory move that loses more is rated on its loss. */
-  bookBelow: number;
-  /**
-   * Pawns given away also count, in hundredths: in a decided position the win percentage hardly moves when a whole
-   * piece is lost.
-   */
-  mistakeCpLoss: number;
-  blunderCpLoss: number;
-  /** The engine's first choice is a great move when the second-best line is at least this much worse. */
-  onlyMoveGap: number;
-  /** No great move when the mover already had at least this win percentage: finding a win there is expected. */
-  alreadyWonAbove: number;
 }
 
 export const DEFAULT_THRESHOLDS: ClassifyThresholds = {
@@ -52,47 +42,62 @@ export const DEFAULT_THRESHOLDS: ClassifyThresholds = {
   goodBelow: 5,
   inaccuracyBelow: 10,
   mistakeBelow: 20,
-  bookBelow: 5,
-  mistakeCpLoss: 250,
-  blunderCpLoss: 400,
-  onlyMoveGap: 15,
-  alreadyWonAbove: 95,
 };
 
 export interface ClassifyInput {
-  /** The move played, in UCI. */
-  played: string;
-  /** The engine's first choice in the position before the move. */
-  best: string | null;
-  /** Win-percentage points the move gave away (0 or more). */
-  winLoss: number;
+  /** The position after the move is a named opening position. */
+  book: boolean;
   /** The side to move had exactly one legal move. */
   forced: boolean;
-  /** Win-percentage points between the engine's first and second line, when it produced two. */
-  gapToSecond?: number | undefined;
-  /** The mover's win percentage before the move, when known. */
-  winBefore?: number | undefined;
-  /** The position after the move is a named opening position. */
-  book?: boolean | undefined;
-  /** Unclamped centipawns the move gave away; absent when a mate score is involved. */
-  materialLoss?: number | undefined;
+  /** The move is the engine's first choice. */
+  isBest: boolean;
+  /** The mover's win percentage before and after the move. */
+  winBefore: number;
+  winAfter: number;
+  /** The mover's win percentage with the best other move. */
+  alternative?: number | undefined;
+  /** The engine's continuation leaves the mover behind in material. */
+  sacrifice?: boolean | undefined;
+  /** The move only takes back what was just taken. */
+  recapture?: boolean | undefined;
+  /** Win points the opponent's previous move gave away. */
+  offered?: number | undefined;
+  /** A short forced mate was available and this move lets it go. */
+  missedMate?: boolean | undefined;
 }
 
 export function classifyMove(
-  { played, best, winLoss, forced, gapToSecond, winBefore, book, materialLoss = 0 }: ClassifyInput,
+  input: ClassifyInput,
   t: ClassifyThresholds = DEFAULT_THRESHOLDS,
 ): MoveClass {
-  if (forced) return 'forced';
-  if (book && winLoss < t.bookBelow) return 'book';
-  if (best !== null && played === best) {
-    const decided = winBefore !== undefined && winBefore >= t.alreadyWonAbove;
-    return !decided && gapToSecond !== undefined && gapToSecond >= t.onlyMoveGap ? 'great' : 'best';
+  if (input.forced) return 'forced';
+  const { winBefore, winAfter, alternative } = input;
+  const loss = winBefore - winAfter;
+  // Named lines include traps and jokes: theory that loses ground is rated on its loss.
+  if (input.book && loss <= t.goodBelow) return 'book';
+  // Brilliant and great: a sound move in a position that is neither lost nor won anyway.
+  if (
+    alternative !== undefined &&
+    loss <= t.excellentBelow &&
+    winAfter >= 50 &&
+    alternative <= 97
+  ) {
+    if (input.sacrifice) return 'brilliant';
+    const turned = winBefore < 50 && winAfter > 50 && -loss > 10;
+    if (!input.recapture && (turned || winAfter - alternative > 10)) return 'great';
   }
-  if (materialLoss >= t.blunderCpLoss) return 'blunder';
-  if (materialLoss >= t.mistakeCpLoss && winLoss < t.mistakeBelow) return 'mistake';
-  if (winLoss < t.excellentBelow) return 'excellent';
-  if (winLoss < t.goodBelow) return 'good';
-  if (winLoss < t.inaccuracyBelow) return 'inaccuracy';
-  if (winLoss < t.mistakeBelow) return 'mistake';
-  return 'blunder';
+  if (input.isBest) return 'best';
+  // Miss: the chance goes, but the mover is no worse off than before the opponent's error.
+  const offered = input.offered ?? 0;
+  if (input.missedMate && winAfter >= 50) return 'miss';
+  if (
+    loss > t.inaccuracyBelow &&
+    offered > t.inaccuracyBelow &&
+    winAfter >= winBefore - offered - t.goodBelow
+  )
+    return 'miss';
+  if (loss > t.mistakeBelow) return 'blunder';
+  if (loss > t.inaccuracyBelow) return 'mistake';
+  if (loss > t.goodBelow) return 'inaccuracy';
+  return loss > t.excellentBelow ? 'good' : 'excellent';
 }

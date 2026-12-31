@@ -32,7 +32,7 @@ e2e/          Playwright browser tests.
 - `MoveTree`: nodes carry `uci`, `san`, `fen`, repetition `key`, comments and NAGs; `promote`, `promoteToMainline`, `remove`, `walk`.
 - `ChessClock`: DOM-free; pass `performance.now`. Polling (`remaining`) or one timeout (`msUntilFlag`).
 - Outcomes follow FIDE: automatic (checkmate, stalemate, dead position by material, fivefold repetition, 75-move) vs claimable
-  (threefold repetition, 50-move). The UI decides whether to auto-claim.
+  (threefold repetition, 50-move). Play ends a game on these by itself (as chess.com does); analysis does not.
 - Castling is always the king moving two squares at the API boundary (UI, UCI, engine); chessops' king-takes-rook form stays internal.
 
 ## `@chezz/engine` (public surface)
@@ -55,11 +55,11 @@ e2e/          Playwright browser tests.
 ## `@chezz/pieces` (public surface)
 
 - `PieceSet` (data only): `id`, `name`, `symmetric`, `outline`, `lineWidth`, and per role a `PieceArt` of `body` paths (filled, one union outline), `lines` and `marks`, all in a 100 x 100 box.
-- `PIECE_SETS`, `pieceSetById`, `pieceMarkup` (SVG inner markup, colours through `--piece-fill` / `--piece-stroke`), `pieceSvg` (standalone), `validatePieceSet`.
+- `PIECE_SETS`, `pieceSetById`, `pieceMarkup` (SVG inner markup, colors through `--piece-fill` / `--piece-stroke`), `pieceSvg` (standalone), `validatePieceSet`.
 
 ## `@chezz/vision` (public surface)
 
-- Reads a position from the pixels of a screenshot (`{ width, height, data }`, RGBA): finds the board grid, tells empty from occupied squares, splits the pieces into two colours and names them by shape. No DOM, no network. How it works and what it cannot do: `docs/IMPORT.md`.
+- Reads a position from the pixels of a screenshot (`{ width, height, data }`, RGBA): finds the board grid, tells empty from occupied squares, splits the pieces into two colors and names them by shape. No DOM, no network. How it works and what it cannot do: `docs/IMPORT.md`.
 
 ## `@chezz/protocol`
 
@@ -82,11 +82,11 @@ src/features/analysis/  analysis board: AnalysisSession (Game with variations, c
                         and panel, engine panel, eval bar and graph, move tree, import dialog (FEN, PGN, picture)
 src/features/library/   game library: storage (IndexedDB via idb, memory fallback), query, auto-save, background review queue
 src/features/editor/    board editor dialog
-src/features/settings/  settings dialog: board, colours, sound and engine tabs (including the strong engine card)
+src/features/settings/  settings dialog: pieces, board, sound and engine tabs (including the strong engine card)
 src/engine/             engine-service.ts (the playing engine, `createAnalysisEngine`), engine-files.ts (bundled builds;
                         the single-file build swaps in engine-files.single.ts), strong-engine.ts (optional download),
                         eval-cache.ts
-src/storage/            versioned settings, saved game, colour presets
+src/storage/            versioned settings, saved game, color presets
 src/audio/              Web Audio effects, vibration
 src/pwa/                service worker registration and update flow (a stub in the single-file build)
 src/theme/, src/ui/     design tokens and styles; shared components (Dialog, Menu, Tabs, Tooltip, toast, ...)

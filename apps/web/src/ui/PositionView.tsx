@@ -1,10 +1,11 @@
+import { watchPictures } from '../features/board/pictures';
 import type { Color, Position, Square } from '@chezz/core';
 import { useMemo } from 'preact/hooks';
 import type { Placement } from '../features/editor/model';
 import { boardSvg } from '../features/play/board-image';
 import { settings } from '../storage/settings';
 
-/** The square colours of the current board theme, as CSS values. */
+/** The square colors of the current board theme, as CSS values. */
 export const squareColors = (): { light: string; dark: string } => {
   const style = getComputedStyle(document.documentElement);
   return {
@@ -25,7 +26,7 @@ interface PositionViewProps {
 }
 
 /**
- * A small read-only board with the player's piece set and board colours. It scales to the width of its container
+ * A small read-only board with the player's piece set and board colors. It scales to the width of its container
  * and is used for previews (import, move hover) where a full interactive board would be too heavy.
  */
 /** The board drawing only reads the pieces, so a plain placement is enough to draw it. */
@@ -45,6 +46,7 @@ export function PositionView({
   coordinates = false,
   label,
 }: PositionViewProps) {
+  watchPictures();
   const pieceSet = settings.value.pieceSet;
   const html = useMemo(() => {
     const { light, dark } = squareColors();

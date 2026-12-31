@@ -1,7 +1,7 @@
 import { pvMoves } from '@chezz/analysis';
 import { useEffect } from 'preact/hooks';
 import { t } from '../../i18n';
-import { CLASS_GLYPH } from './review-classes';
+import { ClassMark } from './ClassMark';
 import type { AnalysisSession } from './session';
 
 /** Choose which side's mistakes to practise (shown under the verdict once the review has finished). */
@@ -12,9 +12,7 @@ export function LearnStart({ session }: { session: AnalysisSession }) {
   return (
     <div class="verdict learn-start" data-testid="learn-start" title={t('learn.start.tip')}>
       <p class="verdict-title">
-        <span class="cls cls-mistake" aria-hidden="true">
-          {CLASS_GLYPH.mistake}
-        </span>
+        <ClassMark rating="mistake" />
         {t('learn.title')}
       </p>
       <p class="verdict-hint">{t('learn.start.hint')}</p>
@@ -97,8 +95,6 @@ export function LearnCard({ session }: { session: AnalysisSession }) {
       best: bestSan ?? '',
     });
   else text = t('learn.result.unrated', { move: attempt?.san ?? '' });
-  const verdictClass =
-    attempt?.verdict === 'poor' ? 'mistake' : attempt?.verdict === 'best' ? 'best' : 'good';
   const rated = phase === 'result' && attempt?.verdict !== undefined && !attempt.revealed;
   const good =
     attempt?.verdict === 'best' || attempt?.verdict === 'good' || attempt?.revealed === true;
@@ -115,11 +111,11 @@ export function LearnCard({ session }: { session: AnalysisSession }) {
       <p class="verdict-line">{t('learn.progress', { n: learn.at.value + 1, total })}</p>
       <p class="verdict-title">
         {rated ? (
-          <span class={`cls cls-${verdictClass}`} aria-hidden="true">
-            {CLASS_GLYPH[
+          <ClassMark
+            rating={
               attempt.verdict === 'poor' ? 'mistake' : attempt.verdict === 'best' ? 'best' : 'good'
-            ] || '•'}
-          </span>
+            }
+          />
         ) : null}
         {text}
       </p>

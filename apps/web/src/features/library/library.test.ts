@@ -24,6 +24,7 @@ function played(
     source: 'engine',
     playerColor: 'white',
     level: 1400,
+    scale: 'chesscom',
     time: undefined,
     playedAt: T0,
     ...extra,
@@ -82,7 +83,14 @@ describe('entryFromPlayed', () => {
 describe('entryFromSaved', () => {
   it('replays a stored game', () => {
     const entry = entryFromSaved({
-      setup: { mode: 'engine', color: 'white', level: 800, time: undefined, faceToFace: false },
+      setup: {
+        mode: 'engine',
+        color: 'white',
+        level: 800,
+        scale: 'chesscom',
+        time: undefined,
+        faceToFace: false,
+      },
       playerColor: 'white',
       moves: ['d2d4', 'd7d5', 'c2c4'],
       clocks: [],

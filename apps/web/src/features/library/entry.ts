@@ -1,3 +1,4 @@
+import type { RatingScale } from '@chezz/engine';
 import {
   openingOfLine,
   positionHash,
@@ -64,6 +65,8 @@ export interface LibraryGame {
   readonly playerColor?: Color;
   /** Games against the engine: its approximate Elo. */
   readonly level?: number;
+  /** Which site's rating `level` is (games saved before the choice existed have none: Chess.com). */
+  readonly scale?: RatingScale;
   /** Clock as shown in the new-game dialog, for example `5 + 3`. */
   readonly control?: string;
   /** Half-moves in the main line. */
@@ -85,6 +88,7 @@ export interface PlayedDetails {
   source: 'engine' | 'local';
   playerColor: Color;
   level: number;
+  scale: RatingScale;
   time: TimeControl | undefined;
   playedAt: number;
 }
@@ -130,6 +134,7 @@ interface Details {
   playedAt: number;
   playerColor?: Color;
   level?: number;
+  scale?: RatingScale;
   control?: string;
 }
 
@@ -164,6 +169,7 @@ function build(game: Game, details: Details): LibraryGame {
     source: details.source,
     ...(details.playerColor ? { playerColor: details.playerColor } : {}),
     ...(details.level === undefined ? {} : { level: details.level }),
+    ...(details.scale ? { scale: details.scale } : {}),
     ...(details.control ? { control: details.control } : {}),
     plies: main.length,
     ...(opening ? { opening: opening.name } : {}),
@@ -198,7 +204,9 @@ export function entryFromPlayed(game: Game, played: PlayedDetails): LibraryGame 
   return build(game, {
     source: played.source,
     playedAt: played.playedAt,
-    ...(engine ? { playerColor: played.playerColor, level: played.level } : {}),
+    ...(engine
+      ? { playerColor: played.playerColor, level: played.level, scale: played.scale }
+      : {}),
     ...(control ? { control } : {}),
   });
 }
@@ -216,6 +224,7 @@ export function entryFromSaved(saved: SavedGame): LibraryGame {
     source: saved.setup.mode,
     playerColor: saved.playerColor,
     level: saved.setup.level,
+    scale: saved.setup.scale,
     time: saved.setup.time,
     playedAt: saved.savedAt > 0 ? saved.savedAt : Date.now(),
   });

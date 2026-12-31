@@ -1,12 +1,22 @@
-import { chooseMove, planStrength, type ClockLimits, type Engine } from '@chezz/engine';
+import {
+  TOP_LEVEL,
+  bestMove,
+  chooseHumanMove,
+  maiaPlan,
+  type ClockLimits,
+  type Engine,
+  type MoveModel,
+  type RatingScale,
+} from '@chezz/engine';
 
 /** What a computer opponent needs to decide a move. */
 export interface ThinkContext {
   /** Start position and the moves played since, in UCI. */
   fen: string;
   moves: readonly string[];
-  /** Approximate rating, comparable with chess.com and Lichess. */
+  /** Rating on the chosen site's scale. */
   level: number;
+  scale: RatingScale;
   /** Upper bound on thinking time, derived from the clocks. */
   budgetMs: number;
   clock?: ClockLimits;
@@ -21,19 +31,44 @@ export interface MoveSource {
   requestMove(context: ThinkContext): Promise<string | null>;
 }
 
-/** Plays with Stockfish at the requested strength. */
-export class EngineMoveSource implements MoveSource {
+/**
+ * The computer opponent. Below the top level it plays like a person of the chosen rating (the human-move model, with
+ * Stockfish checking the candidates at the strong levels); the top level is Stockfish without limits.
+ */
+export class LevelMoveSource implements MoveSource {
   private started = false;
 
-  constructor(private readonly engine: (level: number) => Promise<Engine>) {}
+  constructor(
+    private readonly engine: (level: number) => Promise<Engine>,
+    private readonly model: () => Promise<MoveModel>,
+  ) {}
 
-  async requestMove({ fen, moves, level, budgetMs, signal }: ThinkContext): Promise<string | null> {
+  async requestMove({
+    fen,
+    moves,
+    level,
+    scale,
+    budgetMs,
+    signal,
+  }: ThinkContext): Promise<string | null> {
+    const game = { fen, moves };
+    if (level >= TOP_LEVEL)
+      return bestMove(await this.startedEngine(level), game, { signal, maxTimeMs: budgetMs });
+    const plan = maiaPlan(level, scale);
+    const [model, engine] = await Promise.all([
+      this.model(),
+      plan.strictness > 0 ? this.startedEngine(level) : undefined,
+    ]);
+    return chooseHumanMove(model, game, plan, { signal, ...(engine ? { engine } : {}) });
+  }
+
+  private async startedEngine(level: number): Promise<Engine> {
     const engine = await this.engine(level);
     if (!this.started) {
       this.started = true;
       await engine.newGame();
     }
-    return chooseMove(engine, { fen, moves }, planStrength(level), { signal, maxTimeMs: budgetMs });
+    return engine;
   }
 
   /** Forget the previous game (called when a new game starts). */

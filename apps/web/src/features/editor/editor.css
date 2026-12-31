@@ -385,3 +385,36 @@
   border-left: 3px solid var(--brass);
   border-radius: var(--r-sm);
 }
+
+.ed-openings,
+.op-panel {
+  display: grid;
+  gap: 6px;
+}
+.op-panel {
+  padding-top: 6px;
+}
+.op-list {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.op-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--fill-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+}
+.op-row:hover {
+  background: var(--fill-2);
+  border-color: var(--line);
+}
+.op-eco {
+  font-family: var(--font-mono);
+  color: var(--brass);
+}

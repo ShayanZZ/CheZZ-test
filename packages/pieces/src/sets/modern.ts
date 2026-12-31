@@ -1,92 +1,149 @@
-import { circle, rrect, matchTop, scaleArt } from '../path';
-import type { PieceArt, PieceSet } from '../types';
+import type { PieceArt, PieceRole, PieceSet } from '../types';
 
-/**
- * Modern: flat, smooth silhouettes with a plain bar for a foot. Each head has its own outline: a ball (pawn), a notched
- * tower (rook), an egg with a slanted slit (bishop), five sharp points (queen), three low points under a cross (king)
- * and a horse's head in profile (knight). The queen and the king share one gown, so the cross is what tells them apart.
- */
-
-/** The foot every piece stands on: one rounded bar, `w` wide, with its top at `y`. */
-const foot = (w: number, y = 80): string => rrect(50 - w / 2, y, w, 9, 3.6);
-
-const pawn: PieceArt = {
-  body: [
-    circle(50, 33, 11.5),
-    rrect(38.5, 43.5, 23, 5.5, 2.7),
-    'M42.5 48.5H57.5C57.5 59 61 69 66 80H34C39 69 42.5 59 42.5 48.5Z',
-    foot(42),
-  ],
+/* Three geometric sets. Symmetric pieces are written as their right half, top to bottom: "width,y" from the centre. */
+type Pt = readonly [number, number];
+const pts = (s: string): Pt[] => s.split(' ').map((p) => p.split(',').map(Number) as unknown as Pt);
+const path = (p: readonly Pt[]) => `M${p.map(([x, y]) => `${x} ${y}`).join('L')}Z`;
+const mirror = (s: string) => {
+  const r = pts(s);
+  return path([
+    ...r.map(([w, y]): Pt => [50 + w, y]),
+    ...r.reverse().map(([w, y]): Pt => [50 - w, y]),
+  ]);
 };
 
-const rook: PieceArt = {
-  body: [
-    'M29 16H43V25H57V16H71V37H29Z',
-    rrect(26.5, 35.5, 47, 6.5, 2.4),
-    'M34.5 41H65.5L68 70H32Z',
-    'M31.5 69H68.5L73 80H27Z',
-    foot(52),
-  ],
-};
+/** Folded paper: the two halves catch the light differently, with a crease per edge. */
+const fold = (s: string): PieceArt => ({
+  body: [mirror(s)],
+  facets: pts(s)
+    .slice(1)
+    .flatMap(([w, y], i): (readonly [string, number])[] => {
+      const [pw, py] = pts(s)[i] ?? [w, y];
+      const tri = (side: number) =>
+        path([
+          [50, Math.max(y, py)],
+          [50 + side * pw, py],
+          [50 + side * w, y],
+        ]);
+      return [
+        [tri(-1), i % 2 ? 0.08 : 0.3],
+        [tri(1), i % 2 ? -0.34 : -0.18],
+      ];
+    }),
+});
 
-const bishop: PieceArt = {
-  body: [
-    circle(50, 13.5, 4.6),
-    'M50 17.5C63 28 68.5 38 68.5 46C68.5 54 61.5 58 50 58C38.5 58 31.5 54 31.5 46C31.5 38 37 28 50 17.5Z',
-    rrect(32.5, 56.5, 35, 6.5, 3.2),
-    'M43 62.5H57C57 70 61 75 67 80H33C39 75 43 70 43 62.5Z',
-    foot(50),
-  ],
-  lines: ['M43 47L55 34.5'],
-};
+/** Art Deco: a stepped silhouette, gold bands as "width,y" and two flutes. */
+const deco = (s: string, bands: string, top: number): PieceArt => ({
+  body: [mirror(s)],
+  tints: pts(bands).map(([w, y]) => mirror(`${w},${y} ${w},${y + 3.4}`)),
+  lines: [-5, 0, 5].map((x) => `M${50 + x} ${top}V70`),
+});
 
-/** The gown shared by queen and king. */
-const gown = [
-  rrect(28, 47.5, 44, 6.5, 3.2),
-  'M35.5 54H64.5C64.5 66 66 74 73 80H27C34 74 35.5 66 35.5 54Z',
-  foot(56),
-];
+/** Stencil: separate slabs with clean gaps between them. */
+const cut = (...parts: string[]): PieceArt => ({ body: parts.map(mirror) });
 
-const queen: PieceArt = {
-  body: ['M30 49L25.5 28L35 39L38.5 20L43.5 37L50 8L56.5 37L61.5 20L65 39L74.5 28L70 49Z', ...gown],
-};
+const FOOT = '25,78 29,91';
+const PLINTH = '21,80 21,84 27,84 27,91';
+const SLAB = '24,82 27,91';
 
-const king: PieceArt = {
-  body: [
-    rrect(46.5, 3, 7, 26, 2),
-    rrect(39.5, 8.5, 21, 6.5, 2),
-    'M31 49L30 32L40 41L50 29.5L60 41L70 32L69 49Z',
-    ...gown,
-  ],
-};
-
-const knight: PieceArt = {
-  body: [
-    'M31 80C31 66 37 57 47 48C43 48 39.5 50 36 53.5C31.5 56 25 55.5 23 50.5C22 46 25 43 29 39C34 34 37 27 40 20L45 14L48 20C59 22 69 33 70 54C71 65 69 74 67 80Z',
-    foot(46),
-  ],
-  lines: ['M55 25C62 32 65.5 44 65.5 60'],
-  marks: [circle(37.5, 38, 1.9), circle(25, 50.5, 1.3)],
-};
-
-export const modern: PieceSet = {
-  id: 'modern',
-  name: 'Modern',
-  description:
-    'Flat, smooth silhouettes on a plain bar: a ball pawn, a notched tower, an egg-shaped mitre with a slanted slit, a five-point crown, a crown with a cross and a horse in profile.',
+const set = (
+  id: string,
+  name: string,
+  description: string,
+  pieces: Record<PieceRole, PieceArt>,
+): PieceSet => ({
+  id,
+  name,
+  description,
   symmetric: false,
-  author: 'CheZZ contributors',
+  author: 'CheZZ',
   license: 'CC0-1.0',
-  outline: 2.2,
+  outline: 2,
   lineWidth: 1.6,
-  // The bishop is slimmer and the pawn clearly smaller than the other pieces, so that the two are not taken for each other at a glance.
-  pieces: {
-    // The king is lowered a little so that its top is as high as the queen's and clear of the edge of the square.
-    king: matchTop(king, queen),
-    queen,
-    rook,
-    bishop: scaleArt(bishop, 0.94, 1),
-    knight,
-    pawn: scaleArt(pawn, 0.93, 0.92),
+  pieces,
+  ...(id === 'deco' ? { tint: '#e0ae45' } : {}),
+});
+
+export const origami = set(
+  'origami',
+  'Origami',
+  'Folded paper forms with light and shaded faces.',
+  {
+    king: fold(`4,4 4,11 11,11 11,19 4,19 6,28 26,34 15,58 19,72 ${FOOT}`),
+    queen: fold(`0,6 8,30 27,15 17,52 12,62 20,73 ${FOOT}`),
+    rook: fold(`8,16 8,24 22,16 22,37 13,45 16,70 ${FOOT}`),
+    bishop: fold(`0,8 17,35 6,55 14,58 9,62 19,76 ${FOOT}`),
+    knight: {
+      body: ['M40 7L49 18L68 27L79 49L73 78L79 91H23L29 78L38 62L49 48L41 46L23 59L13 49L33 24Z'],
+      facets: [
+        ['M40 7L49 18L33 24Z', 0.3],
+        ['M33 24L49 18L46 37L13 49Z', 0.18],
+        ['M13 49L46 37L41 46L23 59Z', -0.2],
+        ['M49 18L68 27L46 37Z', -0.1],
+        ['M68 27L79 49L57 52Z', 0.12],
+        ['M68 27L57 52L49 48L46 37Z', -0.3],
+        ['M79 49L73 78L57 52Z', -0.22],
+        ['M57 52L73 78L29 78L38 62Z', 0.14],
+        ['M29 78H73L79 91H23Z', -0.3],
+      ],
+      marks: ['M37 30L43 31L38 35Z'],
+    },
+    pawn: { ...fold('0,19 13,30 7,44 14,48 7,52 17,76 22,79 26,91'), scale: 0.875 },
   },
-};
+);
+
+export const artDeco = set('deco', 'Deco', 'Art Deco steps, fluting and gold banding.', {
+  king: deco(
+    `4,4 4,11 11,11 11,18 4,18 4,25 14,25 14,31 24,31 24,42 18,42 18,48 12,48 17,74 ${PLINTH}`,
+    '24,35 17,76',
+    50,
+  ),
+  queen: deco(
+    `4,8 4,16 11,16 11,23 19,23 19,31 27,31 27,39 16,46 12,52 18,74 ${PLINTH}`,
+    '26,34 17,76',
+    52,
+  ),
+  rook: deco(
+    `7,15 7,23 12,23 12,15 24,15 24,36 18,36 18,44 15,44 18,74 ${PLINTH}`,
+    '24,30 18,76',
+    47,
+  ),
+  bishop: deco(
+    `4,9 4,15 11,21 11,27 18,33 18,48 11,55 11,59 17,59 14,66 19,74 ${PLINTH}`,
+    '17,56 18,76',
+    34,
+  ),
+  knight: {
+    body: [
+      'M36 10H52V16H64V24H73V35H80V74H71V84H77V91H23V84H29V66H37V58H45V48H39V54H27V60H15V46H23V36H31V23H36Z',
+    ],
+    tints: ['M33 76H67V79.4H33Z', 'M42 30L47 34L42 38L37 34Z'],
+    lines: ['M55 26V70', 'M63 33V70', 'M71 43V70'],
+  },
+  pawn: {
+    ...deco(`6,20 13,27 13,38 6,45 14,45 14,51 8,51 16,74 ${PLINTH}`, '14,46 16,76', 56),
+    scale: 0.89,
+  },
+});
+
+export const stencil = set(
+  'stencil',
+  'Stencil',
+  'Cut slabs and clean gaps, in the manner of a stencil.',
+  {
+    king: cut('4,3 4,11 11,11 11,18 4,18 4,25', '25,31 18,52', '12,58 19,75', SLAB),
+    queen: cut('0,5 6,12 0,19', '7,26 27,19 18,52', '12,58 19,75', SLAB),
+    rook: cut('7,15 7,24 13,24 13,15 24,15 24,32', '16,38 16,68', '23,73 23,77', SLAB),
+    bishop: cut('0,7 6,13 0,19', '6,24 18,40 12,55 6,57', '15,62 19,75', SLAB),
+    knight: {
+      body: [
+        'M37 7L47 17C58 18 68 23 73 32L49 39L44 44L24 58L14 48L33 24Z',
+        'M75 37C79 43 81 49 81 55L48 57L53 49L52 43Z',
+        'M80 61C79 66 76 71 72 75H31C33 69 37 65 42 61Z',
+        'M26 82H74L77 91H23Z',
+      ],
+      marks: ['M38 27L45 28L39 33Z'],
+    },
+    pawn: { ...cut('7,21 13,28 13,36 7,43', '14,49 14,53', '8,59 18,75', SLAB), scale: 0.9 },
+  },
+);

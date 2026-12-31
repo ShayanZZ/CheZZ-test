@@ -1,5 +1,5 @@
 import type { Color, Position, Square } from '@chezz/core';
-import { pieceMarkup, pieceSetById, type PieceColors } from '@chezz/pieces';
+import { loadPictures, pieceMarkup, pieceSetById, type PieceColors } from '@chezz/pieces';
 import {
   HIT_SHARE,
   MAX_TAKEN,
@@ -13,7 +13,7 @@ import { cellOf, fileLetter, isDark } from '../board/geometry';
 import { pieceColors } from '../../storage/colors';
 import { settings } from '../../storage/settings';
 
-/** Pictures and clips show the pieces in the colours the person chose, read when each picture is drawn. */
+/** Pictures and clips show the pieces in the colors the person chose, read when each picture is drawn. */
 const colorsOf = (color: Color): PieceColors => pieceColors(settings.value.colors, color);
 
 /** `#rrggbb` as `r,g,b` for an `rgba()` with the alpha of the moment. */
@@ -256,6 +256,7 @@ export async function createFrameRenderer({
   orientation?: Color;
   coordinates?: boolean;
 }): Promise<FrameRenderer> {
+  await loadPictures();
   const cell = size / 8;
   const set = pieceSetById(pieceSetId);
   const sprites = new Map<string, HTMLCanvasElement>();

@@ -57,9 +57,9 @@ export interface CellReading {
   readonly occupied: boolean;
   /** How clearly the square is occupied or empty, 0 to 1. */
   readonly certainty: number;
-  /** Brightness (0 to 255) of the piece's inner colour; meaningful when occupied. */
+  /** Brightness (0 to 255) of the piece's inner color; meaningful when occupied. */
   readonly fill: number;
-  /** The square's own colour, taken from its edge. */
+  /** The square's own color, taken from its edge. */
   readonly background: readonly [number, number, number];
 }
 
@@ -198,7 +198,7 @@ function dropLabels(mask: Uint8Array): Uint8Array {
 /** Reads one square: the piece's silhouette, whether the square is occupied, and the piece's inner brightness. */
 export function readCell(rgb: Float32Array): CellReading {
   const px = (i: number, c: number): number => rgb[i * 3 + c] ?? 0;
-  // The square's own colour: the median of a thin ring along its edge, where pieces rarely reach.
+  // The square's own color: the median of a thin ring along its edge, where pieces rarely reach.
   const ring: number[] = [];
   for (let y = 0; y < CELL; y++)
     for (let x = 0; x < CELL; x++)
@@ -213,7 +213,8 @@ export function readCell(rgb: Float32Array): CellReading {
   // The threshold rises with the square's own texture (waves, gradients) so that texture is not mistaken for a piece.
   const ringDistances = ring.map(distance).sort((a, b) => a - b);
   const p90 = ringDistances[Math.floor(ringDistances.length * 0.9)] ?? 0;
-  const threshold = Math.max(36, p90 * 1.6 + 25);
+  // Capped: a wide piece that reaches the edge must not pass for texture and hide itself.
+  const threshold = Math.max(36, Math.min(p90 * 1.6 + 25, 110));
 
   let mask: Uint8Array = new Uint8Array(CELL * CELL);
   for (let i = 0; i < mask.length; i++) mask[i] = distance(i) > threshold ? 1 : 0;
@@ -254,7 +255,7 @@ export function readCell(rgb: Float32Array): CellReading {
     };
   }
 
-  // The piece's inner colour: the median brightness of the silhouette with its rim worn away.
+  // The piece's inner color: the median brightness of the silhouette with its rim worn away.
   let core: Uint8Array = shape;
   for (let k = 0; k < 4; k++) core = morph(core, false);
   const inner: number[] = [];
@@ -268,4 +269,20 @@ export function readCell(rgb: Float32Array): CellReading {
     fill: median(inner),
     background: bg,
   };
+}
+
+/** Side of the color thumbnails that CheZZ's own pieces are compared by. */
+export const THUMB = 16;
+
+/** A square's RGB samples averaged down to THUMB x THUMB. */
+export function thumbnail(rgb: Float32Array): Float32Array {
+  const out = new Float32Array(THUMB * THUMB * 3);
+  const step = CELL / THUMB;
+  for (let y = 0; y < CELL; y++)
+    for (let x = 0; x < CELL; x++) {
+      const at = (Math.floor(y / step) * THUMB + Math.floor(x / step)) * 3;
+      for (let c = 0; c < 3; c++)
+        out[at + c] = (out[at + c] ?? 0) + (rgb[(y * CELL + x) * 3 + c] ?? 0) / (step * step);
+    }
+  return out;
 }

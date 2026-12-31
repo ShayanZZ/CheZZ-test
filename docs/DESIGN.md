@@ -2,13 +2,13 @@
 
 Written in M2c (chat 11) from the original `CheZZ.html`: its stylesheet (41 KB), its markup, and screenshots of it in
 Chromium at 390 × 844 and 1440 × 900. Values are measured, not remembered. The tokens in
-`apps/web/src/theme/tokens.css` are the single source of truth; nothing else in the app hard-codes a colour, radius,
+`apps/web/src/theme/tokens.css` are the single source of truth; nothing else in the app hard-codes a color, radius,
 shadow or duration.
 
 ## 1. What the original looks like
 
 One screen, no start page: the board is always visible, the "New Game" dialog opens over it on launch. A top bar
-(brand, board colours, piece set, sound), a column with the board in a raised frame between two player strips, and a
+(brand, board colors, piece set, sound), a column with the board in a raised frame between two player strips, and a
 side panel (status card, controls card, move list, a footer row). Dark green ground, brass accent, serif headings,
 generous rounding, soft shadows, and motion on almost every state change.
 
@@ -24,9 +24,9 @@ generous rounding, soft shadows, and motion on almost every state change.
 | `--brass`                   | `#d4a94e`, `--brass2` `#b98d33`, ink `#1b1406` | `--brass`, `--brass-2`, `--brass-ink`                           |
 | `--bad`, `--good`, `--hint` | `#d96459`, `#8fbf77`, `#5ab0ff`                | `--danger`, `--good`, `--hint`                                  |
 
-Board colours of the original: Green `#eeeed2 / #769656`, Dark Wood `#e3c193 / #9e6b45`, Tournament Blue
+Board colors of the original: Green `#eeeed2 / #769656`, Dark Wood `#e3c193 / #9e6b45`, Tournament Blue
 `#dee3e6 / #7c96aa`, Purple `#e9e3e9 / #9f90b3`, Marble `#f2ebe3 / #b9ae9d`, Neon Dark `#1f2428 / #0e1317`.
-Ours (M2c): Green, Walnut and Slate now use the first three; **Purple, Marble and Neon Dark and custom colours arrive in
+Ours (M2c): Green, Walnut and Slate now use the first three; **Purple, Marble and Neon Dark and custom colors arrive in
 M3.** Last-move highlight `rgba(233,178,74,.42)`, selected `rgba(255,255,255,.24)` + 3 px inner ring, legal-move dot
 31 % of a square at `rgba(16,28,16,.32)`, check = radial red glow.
 
@@ -83,15 +83,15 @@ motion) · `components.css` (buttons, fields, segmented, chips, cards, menus, di
 `TooltipHost` (one styled tooltip for every `title`; keeps the accessible name) · `PiecePreview` · `BrandMark`.
 Buttons are classes, not a component: `.btn`, `.btn.primary`, `.btn.accent`, `.btn.stacked`, `.icon-btn`, `.chip`, `.seg`.
 
-Rules: no colour, radius, shadow or duration outside the tokens; every control has a `title` (tooltip) and an accessible
-name; colour is never the only cue; touch targets ≥ 44 px on phones (checked for the controls on the play screen; the
+Rules: no color, radius, shadow or duration outside the tokens; every control has a `title` (tooltip) and an accessible
+name; color is never the only cue; touch targets ≥ 44 px on phones (checked for the controls on the play screen; the
 analysis screen is still to be checked); i18n for every string.
 
 ## 3. Status per screen (end of chat 12)
 
 | Screen / part                                                                           | State                                                    |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Top bar (brand, board colours, piece set, sound)                                        | done                                                     |
+| Top bar (brand, board colors, piece set, sound)                                         | done                                                     |
 | Home = board + New game dialog (replaces the start page)                                | done                                                     |
 | Play: plates, clocks, framed board, side panel, moves                                   | done                                                     |
 | Dialogs: new game, resign / draw / new-game confirm, result, settings, promotion picker | done (settings has sections and switches)                |

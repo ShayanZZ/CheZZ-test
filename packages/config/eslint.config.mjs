@@ -27,6 +27,7 @@ export default defineConfig([
     '**/coverage/**',
     // Third-party Stockfish files copied by tools/copy-engine.mjs.
     '**/public/engine/**',
+    '**/public/maia/**',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

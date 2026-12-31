@@ -2,7 +2,7 @@
  * The shape descriptor shared by the recogniser and by the tool that builds its model (`tools/vision/build-model.mjs`, which imports
  * this file directly: keep it free of imports and of syntax Node cannot strip).
  *
- * A descriptor describes a silhouette independent of its position, size and colour: the bounding box is scaled to fit a
+ * A descriptor describes a silhouette independent of its position, size and color: the bounding box is scaled to fit a
  * `SHAPE_SIZE` square (aspect ratio kept, centred) and each cell holds how much of it the silhouette covers, followed by one value
  * for the aspect ratio of the box.
  */

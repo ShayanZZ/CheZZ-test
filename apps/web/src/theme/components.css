@@ -660,7 +660,7 @@ select.input {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Appearance: board colours as a grid of swatches, piece sets as a grid of previews. */
+/* Appearance: board colors as a grid of swatches, piece sets as a grid of previews. */
 .menu-pop.appearance {
   gap: 14px;
   width: min(286px, calc(var(--app-w) - 20px));
@@ -680,7 +680,7 @@ select.input {
 }
 .ap-swatches {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 .ap-swatch,
@@ -752,8 +752,8 @@ select.input {
   height: 19px;
   flex: none;
   border-radius: 50%;
-  border: 2px solid rgb(236 231 216 / 45%);
   background: linear-gradient(135deg, var(--sq-light) 50%, var(--sq-dark) 50%);
+  box-shadow: 0 0 0 2px rgb(236 231 216 / 45%);
 }
 .swatch-dot.small {
   width: 17px;
@@ -787,10 +787,6 @@ select.input {
   --sq-light: #ccc0ce;
   --sq-dark: #8d6e91;
 }
-.theme-ice {
-  --sq-light: #eef3f6;
-  --sq-dark: #a9bccb;
-}
 .theme-clay {
   --sq-light: #d5c4be;
   --sq-dark: #aa7e6e;
@@ -802,6 +798,42 @@ select.input {
 .theme-stone {
   --sq-light: #cbc7c3;
   --sq-dark: #8b8379;
+}
+.theme-eucalyptus {
+  --sq-light: #aeb5ad;
+  --sq-dark: #5c6c64;
+}
+.theme-navy {
+  --sq-light: #93979a;
+  --sq-dark: #20293c;
+}
+.theme-graphite {
+  --sq-light: #b5afa4;
+  --sq-dark: #4c5860;
+}
+.theme-burgundy {
+  --sq-light: #e7c4c2;
+  --sq-dark: #743744;
+}
+.theme-dusk {
+  --sq-light: #aaa8b8;
+  --sq-dark: #5d5b78;
+}
+.theme-plum {
+  --sq-light: #b3a5ae;
+  --sq-dark: #584354;
+}
+.theme-olive {
+  --sq-light: #b4ae8e;
+  --sq-dark: #6a684a;
+}
+.theme-mocha {
+  --sq-light: #bcab9b;
+  --sq-dark: #6b5648;
+}
+.theme-crescent {
+  --sq-light: #f9ddad;
+  --sq-dark: #222b32;
 }
 .theme-custom {
   --sq-light: var(--custom-light, #ffffff);
@@ -1347,7 +1379,7 @@ select.input {
   }
 }
 
-/* Settings, Board: custom square colours */
+/* Settings, Board: custom square colors */
 .custom-colors {
   display: grid;
   gap: 10px;
@@ -1499,7 +1531,7 @@ select.input {
   justify-self: start;
 }
 
-/* Settings, Colours: piece palettes, the colour pickers and sharing a preset */
+/* Settings, Colors: piece palettes, the color pickers and sharing a preset */
 .colors-editor {
   gap: 12px;
 }
@@ -1709,7 +1741,7 @@ select.input {
     width var(--dur-smooth) var(--ease-smooth),
     height var(--dur-smooth) var(--ease-smooth);
 }
-/* Once the highlight is placed it replaces the chosen button's own fill and border (the text colour stays). */
+/* Once the highlight is placed it replaces the chosen button's own fill and border (the text color stays). */
 .marked .seg.on,
 .marked .chip.on,
 .marked .tab.on,
@@ -1851,4 +1883,59 @@ fieldset.field {
   display: flex;
   width: fit-content;
   margin-inline: auto;
+}
+
+.custom-saved {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.custom-chip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+}
+.custom-chip[aria-pressed='true'] {
+  border-color: var(--brass);
+}
+.custom-actions {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Piece sets: four to a row, with the sample pieces shrinking to fit. */
+.set-list:has(.set-preview) {
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.set-option:has(.set-preview) {
+  padding: 8px 2px;
+  font-size: 0.8125rem;
+}
+.set-option .set-preview {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.set-option .set-preview > span {
+  flex: 0 1 36px;
+  min-width: 0;
+}
+.set-option .set-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Room between the saved piece colors and their pickers. */
+.colors-editor .custom-colors {
+  margin-bottom: 8px;
 }

@@ -19,7 +19,10 @@ export function GameOptionsDialog({
 }) {
   const [mode, setMode] = useState<PlayMode>(session.setup.mode);
   const [color, setColor] = useState<'white' | 'black'>(session.playerColor);
-  const [level, setLevel] = useState(session.setup.level);
+  const [{ level, scale }, setStrength] = useState({
+    level: session.setup.level,
+    scale: session.setup.scale,
+  });
   const [time, setTime] = useState<TimeControl | undefined>(session.setup.time);
 
   const apply = (): void => {
@@ -43,7 +46,7 @@ export function GameOptionsDialog({
     resumeGame({
       ...saved,
       clocks: retimed ? fresh : saved.clocks,
-      setup: { ...saved.setup, mode, color, level, time },
+      setup: { ...saved.setup, mode, color, level, scale, time },
       playerColor: color,
       flipped: mode === 'engine' ? color === 'black' : saved.flipped,
     });
@@ -83,7 +86,13 @@ export function GameOptionsDialog({
               { value: 'black', label: t('setup.color.black') },
             ]}
           />
-          <LevelPicker value={level} onChange={setLevel} />
+          <LevelPicker
+            value={level}
+            scale={scale}
+            onChange={(nextLevel, nextScale) => {
+              setStrength({ level: nextLevel, scale: nextScale });
+            }}
+          />
         </div>
       </div>
       <TimeField value={time} onChange={setTime} />

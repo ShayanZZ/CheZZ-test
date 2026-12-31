@@ -1,3 +1,6 @@
+import { ownPieces, samePieces } from '../../storage/colors';
+import { CustomPieces } from './CustomPieces';
+import { watchPictures } from '../board/pictures';
 import { useSlidingMark } from '../../ui/motion';
 import { pieceSetById, pieceSvg } from '@chezz/pieces';
 import { useRef, useState } from 'preact/hooks';
@@ -8,7 +11,7 @@ import {
   presetToJson,
   type Look,
   type PresetError,
-} from '../../storage/colour-preset';
+} from '../../storage/color-preset';
 import {
   COLOR_GROUPS,
   DEFAULT_COLORS,
@@ -60,10 +63,11 @@ const boardField = (key: string): string =>
       : t('settings.section.board');
 
 /**
- * Settings, Colours: ready-made piece palettes, one colour picker for each of the piece, square-mark and arrow colours,
- * and colour presets: the whole look (board and colours) as a small text or file. One card for each group.
+ * Color cards shown inside a settings tab: piece palettes and pickers on Pieces; square marks, arrows and color
+ * presets (the whole look as text or a file) on Board.
  */
-export function ColorsEditor() {
+export function ColorsEditor({ part }: { part: 'pieces' | 'board' }) {
+  watchPictures();
   const paletteMark = useSlidingMark();
   const current = settings.value;
   const colors = current.colors;
@@ -74,9 +78,11 @@ export function ColorsEditor() {
   const lastStatus = useRef<Status | undefined>(undefined);
   if (status) lastStatus.current = status;
   const picker = useRef<HTMLInputElement>(null);
-  const changed = (Object.keys(DEFAULT_COLORS) as ColorKey[]).some(
-    (key) => colors[key] !== DEFAULT_COLORS[key],
-  );
+  const { customPieceOn, customPiece, customPieces } = settings.value;
+  const custom = customPieceOn || !matchingPalette(colors);
+  const groups = COLOR_GROUPS.filter((group) => (group.id === 'pieces') === (part === 'pieces'));
+  const keys: ColorKey[] = groups.flatMap((group) => [...group.keys]);
+  const changed = keys.some((key) => colors[key] !== DEFAULT_COLORS[key]);
 
   const apply = (text: string): void => {
     const result = parsePreset(text, lookOf());
@@ -124,8 +130,8 @@ export function ColorsEditor() {
   const groupTitle = (id: string): string =>
     id === 'pieces' ? t('settings.palette') : tKey(`settings.colors.group.${id}`);
   return (
-    <div class="settings-panel colors-editor">
-      {COLOR_GROUPS.map((group) => (
+    <>
+      {groups.map((group) => (
         <section
           class="settings-card"
           key={group.id}
@@ -142,15 +148,45 @@ export function ColorsEditor() {
               aria-label={t('settings.palette')}
             >
               <span class="slide-mark" aria-hidden="true" />
+              <button
+                type="button"
+                role="radio"
+                aria-checked={custom}
+                class={`palette-option custom-option${custom ? ' on' : ''}`}
+                style={{ order: 1 }}
+                onClick={() => {
+                  updateSettings({ customPieceOn: true, colors: { ...colors, ...customPiece } });
+                }}
+              >
+                <span class="palette-preview" aria-hidden="true">
+                  {(['white', 'black'] as const).map((side) => (
+                    <span
+                      key={side}
+                      dangerouslySetInnerHTML={{
+                        __html: pieceSvg(
+                          set,
+                          set.pieces.king,
+                          {
+                            fill: customPiece[`${side}Fill`],
+                            stroke: customPiece[`${side}Stroke`],
+                          },
+                          34,
+                        ),
+                      }}
+                    />
+                  ))}
+                </span>
+                <span>{t('settings.palette.custom')}</span>
+              </button>
               {PIECE_PALETTES.map((palette) => (
                 <button
                   type="button"
                   role="radio"
                   key={palette.id}
-                  aria-checked={active?.id === palette.id}
-                  class={`palette-option${active?.id === palette.id ? ' on' : ''}`}
+                  aria-checked={!custom && active?.id === palette.id}
+                  class={`palette-option${!custom && active?.id === palette.id ? ' on' : ''}`}
                   onClick={() => {
-                    updateSettings({ colors: withPalette(colors, palette) });
+                    updateSettings({ customPieceOn: false, colors: withPalette(colors, palette) });
                   }}
                 >
                   <span class="palette-preview" aria-hidden="true">
@@ -181,97 +217,128 @@ export function ColorsEditor() {
               ))}
             </div>
           ) : null}
-          <div class="color-group">
-            {group.keys.map((key) => (
-              <ColorField
-                key={key}
-                label={tKey(`settings.color.${key}`)}
-                tip={tKey(`settings.color.${key}.tip`)}
-                value={colors[key]}
-                defaultValue={DEFAULT_COLORS[key]}
-                onChange={(hex) => {
-                  updateSettings({ colors: { ...colors, [key]: hex } });
-                }}
-              />
-            ))}
-          </div>
+          <Collapse open={group.id !== 'pieces' || custom}>
+            {group.id === 'pieces' ? (
+              <div class="custom-colors">
+                <CustomPieces />
+              </div>
+            ) : null}
+            <div class="color-group">
+              {group.keys.map((key) => (
+                <ColorField
+                  key={key}
+                  label={tKey(`settings.color.${key}`)}
+                  tip={tKey(`settings.color.${key}.tip`)}
+                  value={colors[key]}
+                  defaultValue={DEFAULT_COLORS[key]}
+                  onChange={(hex) => {
+                    const next = { ...colors, [key]: hex };
+                    if (group.id !== 'pieces') {
+                      updateSettings({ colors: next });
+                      return;
+                    }
+                    const mine = ownPieces(next);
+                    updateSettings({
+                      colors: next,
+                      customPieceOn: true,
+                      customPiece: mine,
+                      customPieces: customPieces.map((p) =>
+                        samePieces(p, customPiece) ? mine : p,
+                      ),
+                    });
+                  }}
+                />
+              ))}
+            </div>
+          </Collapse>
         </section>
       ))}
 
-      <section class="settings-card" aria-labelledby="settings-colors-presets">
-        <h3 class="card-title" id="settings-colors-presets">
-          {t('settings.card.presets')}
-        </h3>
-        <div class="color-share">
-          <p class="settings-note">{t('settings.colors.share.note')}</p>
-          <div class="color-actions">
-            <button
-              type="button"
-              class="btn"
-              title={t('settings.colors.copy.tip')}
-              onClick={() => void copy()}
-            >
-              <Icon name="copy" />
-              {t('settings.colors.copy')}
-            </button>
-            <button
-              type="button"
-              class="btn"
-              title={t('settings.colors.paste.tip')}
-              onClick={() => void paste()}
-            >
-              {t('settings.colors.paste')}
-            </button>
-            <button type="button" class="btn" title={t('settings.colors.save.tip')} onClick={save}>
-              <Icon name="download" />
-              {t('settings.colors.save')}
-            </button>
-            <button
-              type="button"
-              class="btn"
-              title={t('settings.colors.load.tip')}
-              onClick={() => picker.current?.click()}
-            >
-              <Icon name="upload" />
-              {t('settings.colors.load')}
-            </button>
-            <input
-              ref={picker}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(event) => {
-                const input = event.currentTarget;
-                void load(input.files?.[0]).then(() => {
-                  input.value = '';
-                });
-              }}
-            />
+      <div class="color-actions color-restore">
+        <button
+          type="button"
+          class="btn"
+          disabled={!changed}
+          onClick={() => {
+            updateSettings({
+              colors: { ...colors, ...Object.fromEntries(keys.map((k) => [k, DEFAULT_COLORS[k]])) },
+              ...(part === 'pieces' ? { customPieceOn: false } : {}),
+            });
+            setStatus(undefined);
+          }}
+        >
+          {t('settings.colors.reset')}
+        </button>
+      </div>
+
+      {part === 'board' ? (
+        <section class="settings-card" aria-labelledby="settings-colors-presets">
+          <h3 class="card-title" id="settings-colors-presets">
+            {t('settings.card.presets')}
+          </h3>
+          <div class="color-share">
+            <p class="settings-note">{t('settings.colors.share.note')}</p>
+            <div class="color-actions">
+              <button
+                type="button"
+                class="btn"
+                title={t('settings.colors.copy.tip')}
+                onClick={() => void copy()}
+              >
+                <Icon name="copy" />
+                {t('settings.colors.copy')}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                title={t('settings.colors.paste.tip')}
+                onClick={() => void paste()}
+              >
+                {t('settings.colors.paste')}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                title={t('settings.colors.save.tip')}
+                onClick={save}
+              >
+                <Icon name="download" />
+                {t('settings.colors.save')}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                title={t('settings.colors.load.tip')}
+                onClick={() => picker.current?.click()}
+              >
+                <Icon name="upload" />
+                {t('settings.colors.load')}
+              </button>
+              <input
+                ref={picker}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  void load(input.files?.[0]).then(() => {
+                    input.value = '';
+                  });
+                }}
+              />
+            </div>
+            <Collapse open={status !== undefined}>
+              <p
+                class={`color-status${lastStatus.current?.error ? ' error' : ''}`}
+                role="status"
+                aria-live="polite"
+              >
+                {lastStatus.current?.text}
+              </p>
+            </Collapse>
           </div>
-          <Collapse open={status !== undefined}>
-            <p
-              class={`color-status${lastStatus.current?.error ? ' error' : ''}`}
-              role="status"
-              aria-live="polite"
-            >
-              {lastStatus.current?.text}
-            </p>
-          </Collapse>
-        </div>
-        <div class="color-actions color-restore">
-          <button
-            type="button"
-            class="btn"
-            disabled={!changed}
-            onClick={() => {
-              updateSettings({ colors: DEFAULT_COLORS });
-              setStatus(undefined);
-            }}
-          >
-            {t('settings.colors.reset')}
-          </button>
-        </div>
-      </section>
-    </div>
+        </section>
+      ) : null}
+    </>
   );
 }

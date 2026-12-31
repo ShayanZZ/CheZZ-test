@@ -5,7 +5,8 @@ import { t } from '../../i18n';
 import { scrollWithin } from '../../ui/scroll';
 import { squaresOfUci } from '../board/geometry';
 import { hideMovePreview, showMovePreview } from './MovePreview';
-import { CLASS_GLYPH, CLASS_LABEL, isMarked } from './review-classes';
+import { ClassMark } from './ClassMark';
+import { CLASS_LABEL, isMarked } from './review-classes';
 import type { AnalysisSession } from './session';
 
 /**
@@ -52,9 +53,7 @@ export function MoveTree({ session }: { session: AnalysisSession }) {
         }}
       >
         {node.san}
-        {rating && isMarked(rating) ? (
-          <span class={`cls cls-${rating}`}>{CLASS_GLYPH[rating]}</span>
-        ) : null}
+        {rating && isMarked(rating) ? <ClassMark rating={rating} /> : null}
       </button>
     );
   };

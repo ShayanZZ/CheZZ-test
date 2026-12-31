@@ -24,7 +24,7 @@ import type { GameSetup } from './setup';
 export type MoveAttempt = 'played' | 'needs-promotion' | 'rejected';
 
 export interface SessionOptions {
-  /** The colour the person plays against the engine (ignored in two-player games). */
+  /** The color the person plays against the engine (ignored in two-player games). */
   playerColor: Color;
   now?: () => number;
   moveSource?: MoveSource;
@@ -139,12 +139,6 @@ export class PlaySession {
     () => !(this.reopened && this.outcome.value !== undefined),
   );
 
-  /** A draw that may be claimed now (threefold repetition or fifty-move rule). */
-  readonly claimable = computed<GameOutcome | undefined>(() => {
-    this.track();
-    return this.outcome.value ? undefined : this.game.claimableDraw();
-  });
-
   private readonly now: () => number;
   private readonly source: MoveSource | undefined;
   private readonly minThink: number;
@@ -206,7 +200,7 @@ export class PlaySession {
     this.flipped.value = saved.flipped;
     this.touch();
     this.armFlagTimer();
-    const outcome = this.game.outcome();
+    const outcome = this.ruling();
     if (outcome) this.finish(outcome);
   }
 
@@ -265,11 +259,6 @@ export class PlaySession {
   /** Two players agree to a draw (not offered against the engine). */
   agreeDraw(): void {
     if (this.setup.mode === 'local') this.finish(drawByAgreement());
-  }
-
-  claimDraw(): void {
-    const draw = this.claimable.value;
-    if (draw) this.finish(draw);
   }
 
   /** Takes back the last move; against the engine, back to the person's turn. */
@@ -347,13 +336,18 @@ export class PlaySession {
       this.clock?.snapshot() ?? { white: 0, black: 0, active: undefined },
     );
     this.touch();
-    const outcome = this.game.outcome();
+    const outcome = this.ruling();
     if (outcome) this.finish(outcome);
     else {
       this.armFlagTimer();
       this.requestComputerMove();
     }
     return true;
+  }
+
+  /** The result on the board. Threefold repetition and the fifty-move rule end a game by themselves, as on chess.com. */
+  private ruling(): GameOutcome | undefined {
+    return this.game.outcome() ?? this.game.claimableDraw();
   }
 
   private finish(outcome: GameOutcome): void {
@@ -413,6 +407,7 @@ export class PlaySession {
           fen: this.game.tree.root.fen,
           moves: this.game.tree.line(this.game.cursor).map((node) => node.uci),
           level: this.setup.level,
+          scale: this.setup.scale,
           budgetMs,
           ...(clock ? { clock: clockLimitsOf(clock) } : {}),
           signal: controller.signal,

@@ -1,5 +1,120 @@
 # Changelog
 
+## m7e (2027-01-01)
+
+- Cactus lines match the bishop; its stray line is gone; the Crescent preview is bolder.
+- TypeScript 7.1.2, Playwright 1.66.1, pnpm 12.30.1 (also in the Dockerfile); deployment and UI docs brought up to date.
+
+## m7c (2026-12-30)
+
+- Custom piece colors (save and delete), a Sand & forest preset, Pieces tab first, new set and board order.
+- Smaller pawns in five sets, finer Cactus edges, darker Swim green, aligned Deco knight. American spelling.
+
+## m7b (2026-12-30)
+
+- Origami, Deco and Stencil piece sets; Crescent redrawn as line art. Plum, Olive, Mocha and Crescent boards.
+
+## m7a (2026-12-30)
+
+- Crescent piece set and a Cream & charcoal piece color preset.
+
+## m6z (2026-12-30)
+
+- Security: lint and build tooling moved to fixed releases; `pnpm audit` reports nothing. The app itself is unchanged.
+- Docs: the rating rules in ANALYSIS.md match the code.
+
+## m6y (2026-12-29)
+
+- Settings: Board and Pieces tabs replace Board and Colors.
+- Dusk board added. Review table and move-list marks resized and aligned.
+
+## m6x (2026-12-29)
+
+- Boards: Eucalyptus, Navy, Graphite and Burgundy added, Ice removed. Appearance lists four per row.
+- Review: new summary table and rating icons; the Miss rating; a mark on the board for every rated move.
+- Board editor: any named opening can be set up.
+- Settings shows the version without the build date.
+
+## CheZZ-m6w (2026-12-29)
+
+- Regal, Heraldic, Alien and the Cactus bishop are now vector drawings (SVG paths), traced from the owner's pictures and
+  approved by him. The Alien pawn now passes the drawing-area check.
+- New Hue, Brightness and Contrast sliders for the custom board.
+- `CheZZ.html` is smaller: its Stockfish engine is stored compressed.
+- New tagline: "Play, analyse and review chess, even offline." Vite 8.4.4.
+
+## CheZZ-m6v (2026-12-28)
+
+- Screenshot import reads every built-in set, Regal, Heraldic and Swim included: a board is first compared with color
+  thumbnails of each set (`packages/vision/src/templates.ts`); other boards are read by outline as before.
+- Screenshot import no longer misses a wide piece that reaches the edge of its square.
+
+## CheZZ-m6u (2026-12-28)
+
+- Updated Stockfish 19.0.2, Vite 8.4.3, pnpm 12.29.0, ESLint 10.17.0, Prettier 3.10.3, typescript-eslint 8.76.0, Playwright 1.66.0, @preact/signals 2.12.0, @types/node 26.6.12.
+- Screenshot import: the model also samples CheZZ's pieces as they appear on a board; Duck reads correctly again.
+  Regal, Heraldic and Swim are still misread (marked as expected failures).
+- Faster first load: the Regal, Heraldic, Alien and Cactus bishop pictures are fetched on demand. The main app file
+  went from 2.2 MB (1.28 MB compressed) to 1.07 MB (0.44 MB compressed).
+- Phone settings: piece set tiles are all the same height again.
+- `docs/ENGINE.md` describes the Maia-3 opponent.
+- No piece art changed. m6k–m6t are recorded in `progress.md`.
+
+## CheZZ-m6t to m6k (chats 53-59)
+
+- m6t: the owner's piece set order; the picker shows four per row.
+- m6s: picture sets recolored to the game colors; Swim shorts, Duck king and rook, larger Cactus rook and bishop.
+- m6r: Regal, Heraldic, Alien and the Cactus bishop use the owner's pictures.
+- m6q: added Regal, Heraldic and Alien; fixes to Emblem, Duck, Cactus, Formal and Swim.
+- m6p: redrawn pieces in Emblem, Duck, Cactus and Swim.
+- m6o: removed Modern, Geometric and Crystal; Casual became Swim; more Duck, Beach, Cactus and Ornate work.
+- m6n, m6m: Casual and Ornate pieces traced from the owner's images.
+- m6l: added Casual, redrew Ornate, adjusted 3D.
+- m6k: redrew Cactus and revised three other sets.
+
+## CheZZ-m6j
+
+- New piece sets: Duck, Beach, Cactus, Ghost and Formal. 3D redrawn with a top-down view.
+
+## CheZZ-m6g
+
+- New piece set: Eyes (Maurizio Monge, MIT). Pixel rook and pawn enlarged.
+
+## CheZZ-m6f
+
+- Three new piece sets: Ornate, Pixel and 3D.
+
+## m6e (2026-12-26)
+
+- The opponent model is no longer fed ratings below 600, the lowest it was trained on. Levels under about 340 use 600
+  with a temperature up to 1.2: same measured strength, closer to what weak players play.
+
+## m6d (2026-12-26)
+
+- A review keeps running while the browser tab is hidden.
+- Move ratings rebuilt on Chesskit’s classifier (AGPL-3.0). “Miss” and the lost-material override are gone; a named opening
+  move that gives away more than 5 points is rated on its loss; a mating move is never “great”.
+- One level scale, tournament Elo, replaces the two site scales; stored settings and saved games keep their strength.
+
+## m6c (2026-12-25)
+
+- Review: a new Move ratings choice (Settings, Engine): Chess.com or Lichess. Lichess follows lila’s `Advice.scala` (only
+  inaccuracy, mistake, blunder). Chess.com uses the published cut-offs (blunder from 20 points, with or without lost material).
+- Lost material no longer overrides the cut-offs in a decided position. Brilliant (a sound piece sacrifice) added.
+- Mark colors follow each site; symbols are white. The artwork is our own.
+
+## m5u-p (2026-12-23)
+
+- A move that gives away 15 or more win-percentage points is now a blunder (was 20; 15 is Lichess’s cut-off), so
+  hanging a piece in a better position is no longer only a mistake.
+- Review marks: an open book for book moves, a thumbs-up for excellent, a tick for good, an arrow for forced moves.
+
+## m5u-o (2026-12-23)
+
+- The library remembers its source, result and review filters and its order between visits (not the search words).
+- Opening a library that holds games asks the browser to keep them when the device runs short of space
+  (`navigator.storage.persist()`; Firefox shows a permission prompt).
+
 ## m5u (2026-12-19, revised 2026-12-20)
 
 - **Engine levels rebuilt to match people.** One model now runs the whole scale from 100 to just below 3200: a depth-limited search
@@ -23,14 +138,14 @@
   pieces at one height and the pawn smaller. (3) **Bishop and
   pawn told apart in the other sets:** the pawn is smaller and the bishop slimmer in Classic, Modern, Outline and Geometric (`scaleArt`),
   and their kings are lowered to the queen's height so they no longer touch the edge of the square (`matchTop`).
-  (4) **Board colours:** new default **Sage** (light #b7c4a8 and dark #6f8f68, the colours of the sample sheets the owner liked; he asked for exactly those after a lighter version); the old Green takes Walnut's place in the list; Walnut
+  (4) **Board colors:** new default **Sage** (light #b7c4a8 and dark #6f8f68, the colors of the sample sheets the owner liked; he asked for exactly those after a lighter version); the old Green takes Walnut's place in the list; Walnut
   removed (a saved Walnut board becomes Brown). The picture-import model was rebuilt for the new art.
 - **Fourth round (`CheZZ-m5u-d`):** the bishop's head in Classic and Emblem has a real cut through it (a second subpath makes a
   hole; the renderer now fills with the even-odd rule), and the Classic bishop is fatter. Emblem: lower base so the pieces are bigger, a
   rounder queen on a smaller base, a knight without the hump, king lines inside the shape, a pawn as tall as in the other sets.
   A cut for the Symmetric bishop was only sent as a preview. Board themes Purple, Midnight, Rose and Sand are replaced by the muted
-  Mauve, Teal, Clay and Stone; the custom board starts black and white (saved old values are moved). The colour fields open an
-  in-app picker that starts on HEX, with HEX, RGB and HSL tabs (`ui/ColorField.tsx`), instead of the browser's colour dialog.
+  Mauve, Teal, Clay and Stone; the custom board starts black and white (saved old values are moved). The color fields open an
+  in-app picker that starts on HEX, with HEX, RGB and HSL tabs (`ui/ColorField.tsx`), instead of the browser's color dialog.
 - Unit tests of the strength model rewritten (19); exports `ENGINE_ELO`, `TOP_LIMITER_NODES` and `limiterNodes` removed, `SCALE`,
   `TOP_NODES` and `ScalePoint` added.
 
@@ -161,8 +276,8 @@
 
 ## CheZZ-m5g
 
-- Browser tests: nine more Python checks replaced by specs (board marks, capture effect, board editor, board colours,
-  piece colours and presets, sound and vibration, dialogs, phone Back button and heat notice, shrinking).
+- Browser tests: nine more Python checks replaced by specs (board marks, capture effect, board editor, board colors,
+  piece colors and presets, sound and vibration, dialogs, phone Back button and heat notice, shrinking).
 - Passing tests no longer list red steps: retries are no longer written with `toPass` around an assertion.
 - **Fixed:** pressing Back the instant a list, a dialog or the analysis board appeared could leave the app, because its
   history entry was added one frame late. It is now added in the same frame (found by the new phone spec).
@@ -202,7 +317,7 @@
 ## M4-2b5 (chat 45, second round)
 
 - Engine strength: choosing a preset moves the slider thumb and the number to it.
-- The chosen option's highlight glides between buttons: every segmented control, strength and time presets, Settings and export tabs, board colours, piece sets, piece palettes and the quick picker.
+- The chosen option's highlight glides between buttons: every segmented control, strength and time presets, Settings and export tabs, board colors, piece sets, piece palettes and the quick picker.
 - Smaller movement: move list, saved games, engine lines and captured pieces arrive with a fade or pop; legal-move dots and the move rating badge grow in; review accuracy counts up; rating sliders travel back on reset; folding sections open smoothly.
 - New: Settings, About CheZZ (licence, no warranty, credits). Removed again in M5-1.
 - All of it stands still when the system asks for reduced motion.
@@ -232,7 +347,7 @@
 ### M4-2b, second slice (chat 42): capture animation, editor opens on the current board, reviewed games come back at once
 
 - **Owner's reports fixed:** (1) in the game library the \"Imported\" button of the source filter showed its last letter on a second line. The four buttons shared the row equally and dialog buttons break a word anywhere to stay inside their border, so a narrow window or a wider system font cut the word. The buttons now keep every word whole (`min-width: min-content`, no break inside a word): they still share the row equally while they fit, a button that needs more room grows, and the ones that no longer fit one row move to a second row as whole buttons. Checked at 390, 340 and 300 px with the normal font and with DejaVu Sans (wide) in `capture-editor.py`; before the fix \"Imported\" and \"Two players\" were split at 340 px and at 390 px with the wide font. (2) The board editor opens on the position that is on the board (the move being looked at on the game screen) instead of the starting position, and a **Load current** button follows **Starting position** (both have tips now); on the main screen, where there is no game, the editor still opens on the starting position and the button is not offered. The four buttons sit in two even rows.
-- **Capture animation** (owner's request). A captured piece is no longer just faded: it waits for the capturing piece to arrive (about 55% of the slide), is hit (a small push in the direction of the capture), is knocked away from the capturing piece, spins and fades, and a ring with a soft flash spreads from its square (`BoardView.takePiece`, `.piece.taken`, `.piece-burst`, `piece-taken` / `burst-ring` / `burst-glow` keyframes, ring colour from `--brass`). It works for a tap-tap capture, a dragged capture (the dropped piece lands at once, the victim is animated at once instead of vanishing), en passant (the victim is found by the missing piece count of its colour, the direction comes from the capturing pawn) and promotion with capture (the promoting pawn keeps its old fade, only the taken piece is knocked away). More than two pieces vanishing at once is a jump to another position, not a capture, and keeps the plain fade. It follows the Animations switch and the reduced-motion rule, and applies to the game board and the analysis board. **Not done:** the exported video does not show it (pieces there still just disappear at the end of the glide); the captured-pieces tray has no pop-in.
+- **Capture animation** (owner's request). A captured piece is no longer just faded: it waits for the capturing piece to arrive (about 55% of the slide), is hit (a small push in the direction of the capture), is knocked away from the capturing piece, spins and fades, and a ring with a soft flash spreads from its square (`BoardView.takePiece`, `.piece.taken`, `.piece-burst`, `piece-taken` / `burst-ring` / `burst-glow` keyframes, ring color from `--brass`). It works for a tap-tap capture, a dragged capture (the dropped piece lands at once, the victim is animated at once instead of vanishing), en passant (the victim is found by the missing piece count of its color, the direction comes from the capturing pawn) and promotion with capture (the promoting pawn keeps its old fade, only the taken piece is knocked away). More than two pieces vanishing at once is a jump to another position, not a capture, and keeps the plain fade. It follows the Animations switch and the reduced-motion rule, and applies to the game board and the analysis board. **Not done:** the exported video does not show it (pieces there still just disappear at the end of the glide); the captured-pieces tray has no pop-in.
 - **Persistent evaluation cache** (`engine/eval-cache.ts`: `PersistentEvalCache`, IndexedDB database `chezz-evals`, at most 12,000 evaluations, the oldest are removed every 200 writes, a 2,000 entry memory cache in front, falls back to memory when the database cannot be opened). The review queue and the analysis board share it, so a review that was stopped, or repeated, continues from what is known, also after the page was closed.
 - **A game reviewed before shows its review at once.** Opening a game on the analysis board that has a review in the library calls `ReviewController.start(effort, root, { cachedOnly: true })`; `reviewLine` gained `cacheOnly` and `CacheMiss`: when every position is in the cache the marks, the graph, the verdict and the summary appear at once (rated again with the current thresholds, nothing searched, no engine started, nothing kept a second time); when one is missing nothing changes and nothing shows. This reads the evaluations from the cache instead of storing the graph with the game, which keeps the library small; the cost is that after the cache has dropped the evaluations (12,000 limit, cleared browser data) the game must be reviewed again.
 - **Library filter** Reviewed or not / Reviewed / Not reviewed (`ReviewFilter`, a third list next to Result and Order; the lists wrap when the dialog is narrow).
@@ -241,8 +356,8 @@
 
 ### M4-2b, first slice (chat 41): marks and arrows on the board, library sorted by accuracy, a dot while reviews run
 
-- **Marks and arrows with the right mouse button**, as on Lichess and chess.com, on the game board and on the analysis board. Right-click a square to mark it; right-click it again to remove the mark. Hold the right button on a square and drag to another to draw an arrow (it is previewed while the button is held, and an arrow released outside the board ends on the edge square); drawing the same arrow again removes it, drawing it in another colour changes its colour. The colour comes from the keys held when the button goes down: none red, Shift green, Ctrl or Cmd blue, Alt yellow (`--shape-*` tokens in `theme/tokens.css`). **A left click or tap on the board clears everything**, and so does any change of position (a move, Take back, stepping through the analysis); flipping the board keeps them on their squares. The context menu stays off over the board. Drawing never selects, deselects or moves a piece. Logic is in `features/board/shapes.ts` (colours, toggling, `samePieces`), drawing in `BoardView` (`shapeLayer` above the engine's arrows; marks are squares under the pieces). `BoardView.clearShapes()` is public. Tests: `shapes.test.ts` (10), `tools/e2e/board-marks.py` (33 checks, desktop and phone width).
-- **Not done:** touch has no right button, so a phone cannot draw marks yet (long press and drag is the usual answer, say if wanted); the marks are not saved in the PGN, not drawn in the exported image or video and not on the board editor; the four colours are fixed (not in Settings, Colours).
+- **Marks and arrows with the right mouse button**, as on Lichess and chess.com, on the game board and on the analysis board. Right-click a square to mark it; right-click it again to remove the mark. Hold the right button on a square and drag to another to draw an arrow (it is previewed while the button is held, and an arrow released outside the board ends on the edge square); drawing the same arrow again removes it, drawing it in another color changes its color. The color comes from the keys held when the button goes down: none red, Shift green, Ctrl or Cmd blue, Alt yellow (`--shape-*` tokens in `theme/tokens.css`). **A left click or tap on the board clears everything**, and so does any change of position (a move, Take back, stepping through the analysis); flipping the board keeps them on their squares. The context menu stays off over the board. Drawing never selects, deselects or moves a piece. Logic is in `features/board/shapes.ts` (colors, toggling, `samePieces`), drawing in `BoardView` (`shapeLayer` above the engine's arrows; marks are squares under the pieces). `BoardView.clearShapes()` is public. Tests: `shapes.test.ts` (10), `tools/e2e/board-marks.py` (33 checks, desktop and phone width).
+- **Not done:** touch has no right button, so a phone cannot draw marks yet (long press and drag is the usual answer, say if wanted); the marks are not saved in the PGN, not drawn in the exported image or video and not on the board editor; the four colors are fixed (not in Settings, Colors).
 - **Library sorted by accuracy:** the Order list gained "Highest accuracy first" and "Lowest accuracy first". A game against the engine counts the person's own side, any other game the average of both sides (`accuracyOf` in `query.ts`); games without a review are last in both orders. Tests in `library.test.ts` (2) and `library-review.py`.
 - **A dot on the Library button while the review queue runs** (`LibraryAction`, `.btn.busy`, pulsing brass dot, new tip text), so it shows even after the dialog is closed. Checked in `library-review.py` (dot while the strip is shown, gone after Cancel).
 - **Still open in M4-2b:** the evaluation graph and rated moves are not stored with the game; no persistent evaluation cache (IndexedDB); no filter for reviewed or unreviewed games; the queue does not pause while the analysis board reviews. Build label `M4-2b`.
@@ -260,7 +375,7 @@
 
 - **Top bar overlap fixed.** With the Library button the top bar had four buttons, which do not fit beside the logo at 360 px and below; they wrapped onto a second row over the first player strip. The top bar is now Appearance, Sound and Settings and never wraps.
 - **Shrinking rule.** The layout is drawn for windows of at least 320 x 320 px; in a smaller window the whole page is scaled by the same factor on both axes (`app/scale.ts`, CSS `zoom` on the root element), without a lower limit. `--app-w` and `--app-h` (layout pixels of the window) replace `100vw` and `100dvh` in the CSS, and the code that puts pointer positions into styles (board drag, editor drag, tooltips, line preview, list scrolling, top-bar fit) converts them with `toLayout()`. Dialogs, lists and tooltips scale with the page. Test: `tools/e2e/shrink.py`.
-- **Main-screen controls regrouped.** Top bar: Appearance (one list with board colours as swatches and piece sets as previews, replacing the two menus), Sound, Settings. Panel bottom row: Library, Import, Export, Board editor, Analysis (the home screen without Export; the analysis screen has Library and Close analysis). Settings is no longer repeated in the bottom rows. `ui/Menu` has `iconOnly`, `anchorGroup` and `popClass`.
+- **Main-screen controls regrouped.** Top bar: Appearance (one list with board colors as swatches and piece sets as previews, replacing the two menus), Sound, Settings. Panel bottom row: Library, Import, Export, Board editor, Analysis (the home screen without Export; the analysis screen has Library and Close analysis). Settings is no longer repeated in the bottom rows. `ui/Menu` has `iconOnly`, `anchorGroup` and `popClass`.
 - **Library: a game opens where it ended.** A saved game opens on the play screen at its last position, as a finished game with its result in the moves card and no result dialog; the history can be stepped through, and Analysis, Export, Flip and the other actions are available. A result that no position shows (resignation, agreed draw, a PGN with only a Result tag) is restored (`outcomeOfResult` in `@chezz/core`; the new termination `unspecified` shows only the result). An unfinished game opens playable. A game that was only looked at is not saved again; one that was played on is saved as a new game. The library's button reads Open (it was Analyse).
 - **Other:** `outcome.test.ts`, `scale.test.ts`, four session tests, `library.py` and the other e2e scripts updated (`learn.py` now dismisses the touch-device heat notice); build label `M4-1b`.
 
@@ -282,32 +397,32 @@
 
 ### M3-4 (chat 36): Engine and Analysis merged in Settings, first extra piece set (Modern)
 
-- **Settings is four tabs: Board, Colours, Sound, Engine.** The Analysis and Engine tabs are one tab now (`features/settings/EngineSettings.tsx`; `AnalysisSettings.tsx` is gone). Its four cards follow the order a person meets them: **Engine level** (Light / Standard / Full, still one setting for games and analysis), **Full engine** (the download), **Live analysis** (lines, depth, arrows) and **Game review** (effort, move ratings). Tab strings: `settings.tab.analysis*` removed, the Engine tip now lists everything the tab holds. Tests: `settings-tabs.py` (four tabs, the Engine cards, keyboard wrap, 390 and 340 px), `dialog-actions.py`, `overlay-buttons.py` and `screens.py` follow the new tab list.
+- **Settings is four tabs: Board, Colors, Sound, Engine.** The Analysis and Engine tabs are one tab now (`features/settings/EngineSettings.tsx`; `AnalysisSettings.tsx` is gone). Its four cards follow the order a person meets them: **Engine level** (Light / Standard / Full, still one setting for games and analysis), **Full engine** (the download), **Live analysis** (lines, depth, arrows) and **Game review** (effort, move ratings). Tab strings: `settings.tab.analysis*` removed, the Engine tip now lists everything the tab holds. Tests: `settings-tabs.py` (four tabs, the Engine cards, keyboard wrap, 390 and 340 px), `dialog-actions.py`, `overlay-buttons.py` and `screens.py` follow the new tab list.
 - **New piece set: Modern** (flat, smooth silhouettes on one rounded bar; `packages/pieces/src/sets/modern.ts`, CC0). Shown in Settings, Board and in the top-bar piece menu with the other sets. The picture-import model was rebuilt with it (`tools/vision/build-model.mjs` lists `modern`; `own-sets.test.ts` reads Modern boards). Details and the review notes: `docs/PIECE_SETS.md`.
 - **Other:** build label `M3-4`.
-- **Not done in M3 (next):** the other piece sets (the owner looks at the sheet of each before it is built; ask which style next), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colours for the selected square and legal-move dots.
+- **Not done in M3 (next):** the other piece sets (the owner looks at the sheet of each before it is built; ask which style next), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colors for the selected square and legal-move dots.
 
 ### M3-3 (chat 35): Settings in five tabs, a solid dialog button bar
 
-Owner's report after testing the colours: Settings is getting crowded, and the **Cancel** button of New game looks see-through at its top.
+Owner's report after testing the colors: Settings is getting crowded, and the **Cancel** button of New game looks see-through at its top.
 
-- **Cause of the see-through button.** The sticky button bar at the bottom of every dialog (`.dialog-actions`) faded in from `transparent`, and the buttons themselves use a 5 % white fill, so the time-control cards scrolling under the bar showed through them. The bar is now solid (`--modal-base`, the colour the dialog ends in) and the fade is a strip above it (`::before`), so nothing sits behind a button. One change in the shared `Dialog`, so New game, Settings, Export, Import, Options, the result and the confirm dialogs all got it.
-- **Settings is five tabs** (`ui/Tabs.tsx`, new: ARIA tabs with an icon above each label, arrow keys, Home and End, one tab stop; `Swap` animates the change of height): **Board** (Pieces, Board colours, Display), **Colours** (Piece colours with the palettes, Square marks, Analysis arrows, Colour presets with Restore), **Sound**, **Analysis** (Live analysis: lines, depth, arrows; Game review: effort and the move-rating limits) and **Engine** (the Light / Standard / Full level, moved here from Analysis, still one setting for games and analysis; the Full engine download). Each group is a card (`.settings-card`). The colour pickers sit two to a row where there is room; the board colour gallery fills its width. Files: `features/settings/{BoardSettings,SoundSettings,AnalysisSettings,EngineSettings}.tsx`, `ColorsEditor.tsx` now renders cards, `SettingsDialog.tsx` holds the tabs. Settings always opens on Board (or on Engine when a section is asked for).
+- **Cause of the see-through button.** The sticky button bar at the bottom of every dialog (`.dialog-actions`) faded in from `transparent`, and the buttons themselves use a 5 % white fill, so the time-control cards scrolling under the bar showed through them. The bar is now solid (`--modal-base`, the color the dialog ends in) and the fade is a strip above it (`::before`), so nothing sits behind a button. One change in the shared `Dialog`, so New game, Settings, Export, Import, Options, the result and the confirm dialogs all got it.
+- **Settings is five tabs** (`ui/Tabs.tsx`, new: ARIA tabs with an icon above each label, arrow keys, Home and End, one tab stop; `Swap` animates the change of height): **Board** (Pieces, Board colors, Display), **Colors** (Piece colors with the palettes, Square marks, Analysis arrows, Color presets with Restore), **Sound**, **Analysis** (Live analysis: lines, depth, arrows; Game review: effort and the move-rating limits) and **Engine** (the Light / Standard / Full level, moved here from Analysis, still one setting for games and analysis; the Full engine download). Each group is a card (`.settings-card`). The color pickers sit two to a row where there is room; the board color gallery fills its width. Files: `features/settings/{BoardSettings,SoundSettings,AnalysisSettings,EngineSettings}.tsx`, `ColorsEditor.tsx` now renders cards, `SettingsDialog.tsx` holds the tabs. Settings always opens on Board (or on Engine when a section is asked for).
 - **Bug found on the way:** the Settings buttons on the start and play screens passed the click event to the dialog as the section to open. It was ignored before; the tabs would have opened blank. Both call sites call `onSettings()` and `App` keeps only a named section.
 - **Tests:** `tools/e2e/dialog-actions.py` (new; pixel test: the bar looks the same with the dialog's content hidden, in New game and three Settings tabs at three window sizes; `OLD_BAR=1` puts the old bar back and must fail, it changes thousands of pixels), `tools/e2e/settings-tabs.py` (new; five tabs on desktop, phone and a 340 px window, cards, keyboard, no cut labels, no sideways overflow, animated height), `tools/e2e/overlay-buttons.py` (new; every button on every screen and dialog that floats in a sticky, fixed or absolute layer has something solid behind it; the top bar and the frosted Viewing-move bar are left out on purpose). `colors.py`, `engine-in-use.py`, `engine-levels.py`, `engine-startup.py`, `strong-engine.py` and `screens.py` click the new tabs. `strong-engine.py` also had two stale steps from before M2d-4 (the game runs on the full network only at the Full level; the pack's worker is a `blob:` address): fixed.
 - **Other:** build label `M3-3`.
-- **Not done in M3 (next):** (b) the ~7 more piece sets (the owner looks at a sheet of each before it is built into the app), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colours for the selected square and legal-move dots.
+- **Not done in M3 (next):** (b) the ~7 more piece sets (the owner looks at a sheet of each before it is built into the app), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colors for the selected square and legal-move dots.
 
-### M3-2 (chat 34): piece, square-mark and arrow colours, piece palettes, colour presets
+### M3-2 (chat 34): piece, square-mark and arrow colors, piece palettes, color presets
 
-First slice (a) of the rest of M3 after the board colours: every colour the owner asked to change, in one Settings section.
+First slice (a) of the rest of M3 after the board colors: every color the owner asked to change, in one Settings section.
 
-- **Settings, Colours** (`features/settings/ColorsEditor.tsx`): six ready-made **piece palettes** (Classic = the colours the app shipped with, Ivory & ebony, Gold & navy, High contrast, Coral & teal, Sage & wine), each shown as a white and a black king of the piece set in use on the two square colours; eight **colour pickers** in three groups (Pieces: White pieces, White outline, Black pieces, Black outline; Square marks: Last move, King in check; Analysis arrows: Best move, Other moves), **Restore default colours** (disabled while nothing differs) and **Share your colours** (Copy preset, Paste preset, Save file, Load file). Changing a single colour clears the palette mark (a palette is marked only while all four piece colours match it).
-- **Colour presets** (`storage/colour-preset.ts`): a small JSON text or file `CheZZ-colours.json` with `kind: "chezz-colours"`, `version: 1`, the board (`theme`, plus the Custom board's `light` and `dark`) and the eight colours. Reading is strict about what is present and forgiving about what is missing: a field the preset leaves out keeps its current value (a short hand-written preset works), a present but invalid value (not `#rrggbb`, unknown board) refuses the whole preset and the message names the colour ("The colour for “Last move” is not a valid #rrggbb value, so nothing was changed."); text that is not a preset, a preset from a newer version and an unavailable clipboard each have their own sentence under the buttons (a status line that opens and closes with `Collapse`; nothing happens silently).
-- **Where the colours are used:** `storage/colors.ts` holds the eight values (`Settings.colors`, settings version 7, a missing value takes its default) and writes them to `<html>` (`--piece-white-fill`, `--piece-white-stroke`, `--piece-black-fill`, `--piece-black-stroke`, `--c-last`, `--c-check`, `--arrow-best`, `--arrow-alt`); `theme/tokens.css` keeps the old values as defaults. The board's pieces, the captured pieces beside the names, the piece-set cards and menus (`PiecePreview`) and the board editor's tray read the variables; the last-move squares (`--hl-last` = the colour at 42 %) and the check glow (`color-mix`) are derived from them; the exported **image and video** read the saved colours when each picture is drawn, so they match what the person sees.
-- **Tests:** `storage/colors.test.ts` (defaults, damaged values, palettes, preset round trip, a short preset, every refusal reason, a wrong colour named for each key); `tools/e2e/colors.py` (palette list, applying a palette, single pickers, Restore, Copy puts a valid preset on the clipboard, Paste after Restore, refused text, a refused file naming the colour, a short file switching the board, persistence after a reload, button text inside its border; desktop and phone); the same colours checked on a real game (gold and navy pieces, green last move, pink check, arrows in the chosen colour).
-- **Other:** the hex value in every colour row has a fixed width, so the pickers line up; build label `M3-2`.
-- **Not done in M3 (next):** (b) the ~7 more piece sets (the owner looks at a sheet of each before it is built into the app), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colours for the selected square and legal-move dots.
+- **Settings, Colors** (`features/settings/ColorsEditor.tsx`): six ready-made **piece palettes** (Classic = the colors the app shipped with, Ivory & ebony, Gold & navy, High contrast, Coral & teal, Sage & wine), each shown as a white and a black king of the piece set in use on the two square colors; eight **color pickers** in three groups (Pieces: White pieces, White outline, Black pieces, Black outline; Square marks: Last move, King in check; Analysis arrows: Best move, Other moves), **Restore default colors** (disabled while nothing differs) and **Share your colors** (Copy preset, Paste preset, Save file, Load file). Changing a single color clears the palette mark (a palette is marked only while all four piece colors match it).
+- **Color presets** (`storage/color-preset.ts`): a small JSON text or file `CheZZ-colors.json` with `kind: "chezz-colors"`, `version: 1`, the board (`theme`, plus the Custom board's `light` and `dark`) and the eight colors. Reading is strict about what is present and forgiving about what is missing: a field the preset leaves out keeps its current value (a short hand-written preset works), a present but invalid value (not `#rrggbb`, unknown board) refuses the whole preset and the message names the color ("The color for “Last move” is not a valid #rrggbb value, so nothing was changed."); text that is not a preset, a preset from a newer version and an unavailable clipboard each have their own sentence under the buttons (a status line that opens and closes with `Collapse`; nothing happens silently).
+- **Where the colors are used:** `storage/colors.ts` holds the eight values (`Settings.colors`, settings version 7, a missing value takes its default) and writes them to `<html>` (`--piece-white-fill`, `--piece-white-stroke`, `--piece-black-fill`, `--piece-black-stroke`, `--c-last`, `--c-check`, `--arrow-best`, `--arrow-alt`); `theme/tokens.css` keeps the old values as defaults. The board's pieces, the captured pieces beside the names, the piece-set cards and menus (`PiecePreview`) and the board editor's tray read the variables; the last-move squares (`--hl-last` = the color at 42 %) and the check glow (`color-mix`) are derived from them; the exported **image and video** read the saved colors when each picture is drawn, so they match what the person sees.
+- **Tests:** `storage/colors.test.ts` (defaults, damaged values, palettes, preset round trip, a short preset, every refusal reason, a wrong color named for each key); `tools/e2e/colors.py` (palette list, applying a palette, single pickers, Restore, Copy puts a valid preset on the clipboard, Paste after Restore, refused text, a refused file naming the color, a short file switching the board, persistence after a reload, button text inside its border; desktop and phone); the same colors checked on a real game (gold and navy pieces, green last move, pink check, arrows in the chosen color).
+- **Other:** the hex value in every color row has a fixed width, so the pickers line up; build label `M3-2`.
+- **Not done in M3 (next):** (b) the ~7 more piece sets (the owner looks at a sheet of each before it is built into the app), (c) sound extras (per-event switches, haptics, a Silent set), hue/brightness/contrast sliders for the board, highlight colors for the selected square and legal-move dots.
 
 ### M2d-4 (chat 33): the full engine behind the service worker, one engine level for games and analysis, toast from the bottom
 
@@ -320,9 +435,9 @@ Owner's report: the update message came in from the right; choosing Full in the 
 - **Update and status toasts rise straight from the bottom.** The entrance animation replaced the toast's `transform`, which dropped its `translateX(-50%)` centring, so it started half its width to the right and slid left. It is now centred without a transform (`inset-inline: 0; margin-inline: auto; width: fit-content`) and has its own `toast-in` keyframes (measured: the centre stays at the middle of the window, the top edge rises 28 px).
 - **Other:** build label `M2d-4`; `tools/e2e/engine-levels.py` (service worker + four threads: New game control, Full analysis, the strip while the engine starts, a simulated failure); `engine-info.test.ts`. The Settings and analysis tip for the level now says it also applies to games.
 
-### M3-1 (chat 31): board colours
+### M3-1 (chat 31): board colors
 
-- Eleven board colour presets (Green, Walnut, Slate, Ink and new Brown, Ocean, Purple, Ice, Rose, Midnight, Sand) and **Custom**: two colour pickers (light squares, dark squares) with a Reset, folded under the gallery until Custom is chosen (`Settings.customBoard`, validated `#rrggbb`, settings version 6). The top-bar colour menu lists them all and scrolls when the window is short. Exports, the editor and the previews follow the colours through `--sq-light` / `--sq-dark`.
+- Eleven board color presets (Green, Walnut, Slate, Ink and new Brown, Ocean, Purple, Ice, Rose, Midnight, Sand) and **Custom**: two color pickers (light squares, dark squares) with a Reset, folded under the gallery until Custom is chosen (`Settings.customBoard`, validated `#rrggbb`, settings version 6). The top-bar color menu lists them all and scrolls when the window is short. Exports, the editor and the previews follow the colors through `--sq-light` / `--sq-dark`.
 - `tools/e2e/board-colors.py` covers the gallery, the pickers, persistence after a reload, Reset and the menu height on a desktop and a phone viewport.
 
 ### M2d-3 (chat 31): engine levels renamed, download as a button, start-up
@@ -384,7 +499,7 @@ Owner's report: the update message came in from the right; choosing Full in the 
 - **Nothing runs in the background:** ten seconds after the page is hidden (at once on `pagehide`) the live search stops and a running review is cancelled (`AnalysisSession.pause()`); the live search resumes when the page is visible again. Closing the analysis board or leaving the page already disposed the engines; the likely cause of the hot phone was the page staying alive in the browser's background.
 - **Back button** (`app/nav.ts`): every open dialog, list (`Menu`) and the analysis board registers a layer with one history entry; Back closes the top layer instead of leaving the page, and a layer closed by the interface takes its entry away again (a push that arrives while a `history.back()` is under way waits for its `popstate`). On the page underneath (the game or the start screen) Back does what the browser does.
 - **Review card spacing:** the button row, the chart and the verdict sit inside the animated wrapper (a block box), so the card's gap did not reach them; `.review-panel .morph-inner` is now a grid with a 10 px gap.
-- **Board labels inside the squares:** rank numbers in the top left corner of the squares on the left edge, file letters in the top right corner of the squares on the bottom edge, 8 to 13 px (2.5 % of the board width), bold, each in the other square colour darkened or lightened. A measurement over every piece of both sets showed at least 16 % of the square's width and 22 % of its height free in the upper corners (the lower corners only 13 % because of the plinths), so nothing overlaps. The frame strip is 7 px (was 15 px), so the squares are about 5 % larger on a phone. The board editor keeps its own outside labels.
+- **Board labels inside the squares:** rank numbers in the top left corner of the squares on the left edge, file letters in the top right corner of the squares on the bottom edge, 8 to 13 px (2.5 % of the board width), bold, each in the other square color darkened or lightened. A measurement over every piece of both sets showed at least 16 % of the square's width and 22 % of its height free in the upper corners (the lower corners only 13 % because of the plinths), so nothing overlaps. The frame strip is 7 px (was 15 px), so the squares are about 5 % larger on a phone. The board editor keeps its own outside labels.
 - Tests: `power.test.ts` (depth cap, settings), `tools/e2e/back-and-heat.py`.
 
 ### M2c-12, chat 24: round 11 (owner's list on `CheZZ-m2c16.zip`)
@@ -449,7 +564,7 @@ From the owner's test of `CheZZ-m2c8.zip` (with the original `CheZZ.html` and fi
 - **Timers like the original.** A Custom row (minutes, increment, live preview), one wide No timer button, then Bullet (1 min, 1 + 1, 2 + 1), Blitz (3 + 2, 5 min, 5 + 5) and Rapid (10 min, 15 + 10, 30 min, 10 + 5, 20 min, 60 min) in three columns.
 - **Depth and lines.** The depth buttons were cut to "1…" and "2…" because two controls shared one row; they are stacked now. Arrows are drawn for every requested line (up to five) and get thinner and fainter with their rank.
 - **New game does not reset the game.** It opens the form over the running game; nothing changes until Start game is pressed, and Cancel returns to the game as it was.
-- **Picture import and board editor (M4a, first version).** Import has a Picture tab: choose, drop or paste a screenshot; the board is found by its grid lines, empty and occupied squares are told apart, pieces are split into two colours and named by silhouette (`packages/vision`, see `docs/IMPORT.md`). The result opens in the new Board editor (also a button on the start and game screens): place, move and erase pieces, side to move, castling, en passant, counters, FEN, flip, and "change all similar pieces" for sets the recogniser does not know. Tests read the owner's five boards: four exactly, the fantasy set with every piece, colour and group right and the pieces named by hand.
+- **Picture import and board editor (M4a, first version).** Import has a Picture tab: choose, drop or paste a screenshot; the board is found by its grid lines, empty and occupied squares are told apart, pieces are split into two colors and named by silhouette (`packages/vision`, see `docs/IMPORT.md`). The result opens in the new Board editor (also a button on the start and game screens): place, move and erase pieces, side to move, castling, en passant, counters, FEN, flip, and "change all similar pieces" for sets the recogniser does not know. Tests read the owner's five boards: four exactly, the fantasy set with every piece, color and group right and the pieces named by hand.
 
 ### M2c-7 Fixes after live testing, round 5 (chat 18, partial)
 
@@ -479,10 +594,10 @@ Everything below came from the owner's test of `CheZZ-m2c4.zip` (with the origin
 - Export dialog follows the original: tab strip, one panel per format, the Video panel with canvas, three transport buttons (back, play and pause, forward), "Move i / n · clip a-b" label, a trim bar with two draggable handles and a playhead (press the bar to move the playhead), a progress bar that opens while recording and the two download buttons. Stepping, jumping, playing and recording all glide the pieces (220 ms by hand, 380 ms in a clip), backwards as well as forwards.
 - Every change of size animates (new standing rule 11 in progress.md). `ui/Morph.tsx` provides `Morph` (a box whose height follows its content), `Swap` (old content fades out, new fades in, the box resizes) and `Collapse` (something that opens and closes in place). `Dialog` wraps its content in `Morph`, so every dialog resizes smoothly (tab changes, options that appear, wrapping text). Also used for the claim-draw row, the status cards, the review panel, the engine lines and the analysis notice. Measured: the export dialog goes 342 → 433 → 591 → 639 px over about 300 ms when switching from PGN to Video, where it used to jump.
 - Flipping the board and then opening the analysis board keeps the orientation (`analyseGame(game, flipped)`).
-- Arrow colours swapped: the engine's first choice is blue, the other lines orange.
+- Arrow colors swapped: the engine's first choice is blue, the other lines orange.
 - One Analysis button. The top one (Analyse) and the bottom one (Analysis) opened the same board, so the top one is gone and the bottom one takes its icon. The result dialog says "Analysis" too. It is no longer locked mid-game against the engine, as before.
 - The game's buttons fill their row: Take back, Flip board, [Draw in two-player games], Resign and Options, with Options at the right. The row sizes its columns to the buttons (no empty cell). Claim draw opens as its own full-width row with an animation when a claim is possible.
-- Continue-your-game dialog: the board behind it no longer fades in with the dialog (the board frame had a 0.5 s entrance fade that overlapped the dialog's own fade, so the board looked dim and grey for a moment). The board is drawn at its final colours from the first frame. Starting, resuming and leaving a game now use the same view transition as the analysis board, so the board glides instead of blinking.
+- Continue-your-game dialog: the board behind it no longer fades in with the dialog (the board frame had a 0.5 s entrance fade that overlapped the dialog's own fade, so the board looked dim and grey for a moment). The board is drawn at its final colors from the first frame. Starting, resuming and leaving a game now use the same view transition as the analysis board, so the board glides instead of blinking.
 - Mobile: making a move no longer scrolls the page down to the move list. `scrollIntoView` scrolls every ancestor; the move lists now scroll only themselves (`ui/scroll.ts`).
 - Versions: vite 8.4.0, vitest 5.1.2, eslint 10.16.0, @types/node 26.6.11 (the rest was current).
 - `tools/e2e` scripts updated for the new flow (a started game replaces the home board through a transition; the foot button is "Analysis"); all pass.
@@ -498,7 +613,7 @@ Everything below came from the owner's test of `CheZZ-m2c2.zip` against the orig
 - Unfinished game: every move is saved (`storage/saved-game.ts`); opening the app offers "Continue your game?" with the opponent, the number of moves and the clocks. A finished game, "New game" or starting another clears it. Games played on from an imported position keep their starting FEN.
 - Analysis board from a game (and the foot button on the play screen) opens the current game on its last move, not an empty board. Opening and closing it is one view transition (the board glides between the two layouts) instead of a hard swap plus an entrance animation that made it blink (`ui/transition.ts`).
 - Analysis move list: the main line is in two columns (number, White, Black) like the move list while playing; variations stay as indented inline blocks, and a Black move after a variation starts its own row marked "1…".
-- Export restored (`features/play/ExportDialog.tsx`): PGN (copy, .pgn), FEN of the position on the board (copy, .fen), Image (PNG of the board in the current colours and pieces, copy or download) and Video (replay clip with start and end sliders, WebM and MP4 where the browser can record it).
+- Export restored (`features/play/ExportDialog.tsx`): PGN (copy, .pgn), FEN of the position on the board (copy, .fen), Image (PNG of the board in the current colors and pieces, copy or download) and Video (replay clip with start and end sliders, WebM and MP4 where the browser can record it).
 - Import dialog: live "Detected: PGN · N half-moves / FEN position" line, load a file (.pgn, .fen, .txt), paste or drop anywhere in the window, and a second action, "Play from here", which opens the new-game dialog to play on from the imported game or position (`pendingGame`, `PlaySession` `game` option). The image tab and board editor are still to come (M4).
 - Dragging: the original's follow-the-hand motion is back: the piece trails the pointer with a little lag and leans with the direction and speed of the hand, then relaxes (`BoardView`, `--tilt`). The grow-and-shrink "pop" after a move is removed.
 - Captured pieces are shown on each side's strip with the material lead (`features/play/captures.ts`), and follow the position when stepping through the game.
@@ -510,15 +625,15 @@ Everything below came from the owner's test of `CheZZ-m2c2.zip` against the orig
 - Analysis screen rebuilt on the play screen's shell: top bar, player strips (names, Elo and event from the PGN headers, side to move lit), the framed board with the evaluation bar beside it (above it on phones), and a panel of cards: status, engine, game review, moves with the tree tools, board tools, settings and close.
 - Engine card: switch, depth readout with a thinking dot, folding options (lines, depth, arrows) and the lines with score badges and faded move text. Review card: effort selector, styled progress with cancel, evaluation graph, verdict, an accuracy pair for both sides and a folding move-quality table. Close review sits next to "Review again".
 - Import dialog: drop zone (drop a .pgn file onto the box), file picker, game-count chip, inline error. Settings dialog: sections (pieces, board, sound, analysis), switches, volume read-out, and the analysis settings (lines, depth, effort, arrows) next to the others.
-- New: `ui/Switch`, compact and label-less `Segmented`, `features/analysis/options.ts` (shared option lists), `updateAnalysis` in settings, eval colours as tokens, six icons (trash, up, line, copy, folder, pulse), 44 px touch targets on touch screens (`pointer: coarse`).
+- New: `ui/Switch`, compact and label-less `Segmented`, `features/analysis/options.ts` (shared option lists), `updateAnalysis` in settings, eval colors as tokens, six icons (trash, up, line, copy, folder, pulse), 44 px touch targets on touch screens (`pointer: coarse`).
 - `tools/e2e/screens.py` also captures the analysis states (options, replace and import dialogs, review running and done, the mistake, settings). `review.py` uses the new effort control. All six e2e scripts and the 270 unit tests pass.
 
 ### M2c-1 UI redesign: design system, home and play screens (chat 11)
 
 - `docs/DESIGN.md`: measured inventory of the original `CheZZ.html` (palette, type, radii, shadows, layout, every animation) and the design system built from it.
 - Design system: `theme/{tokens,global,components,layout}.css` (tokens incl. motion, hatch + glow background, scrollbars, focus ring, `prefers-reduced-motion`), `ui/` components `Icon`, `Menu`, `Segmented`, `Dialog` (animated close, sticky actions), `toast` (with action), `TooltipHost` (styled tooltips for every `title`), `PiecePreview`.
-- Screens: the app opens on the board with the **New game dialog** over it (replaces the separate start page; `SetupScreen` removed, `HomeScreen` + `NewGameDialog` added). Play screen rebuilt as in the original: top bar (board colours, piece set, sound), framed board, player strips with active glow, thinking dots and clocks, status card, controls, move list with navigation, footer (Import, Analysis board, Settings), "viewing move" bar over the board, result dialog with mark.
-- Board motion: 250 ms piece slide, landing pop, capture shrink + fade, highlights and legal-move dots as in the original. Board colours Green, Walnut and Slate now use the original's colours.
+- Screens: the app opens on the board with the **New game dialog** over it (replaces the separate start page; `SetupScreen` removed, `HomeScreen` + `NewGameDialog` added). Play screen rebuilt as in the original: top bar (board colors, piece set, sound), framed board, player strips with active glow, thinking dots and clocks, status card, controls, move list with navigation, footer (Import, Analysis board, Settings), "viewing move" bar over the board, result dialog with mark.
+- Board motion: 250 ms piece slide, landing pop, capture shrink + fade, highlights and legal-move dots as in the original. Board colors Green, Walnut and Slate now use the original's colors.
 - `tools/e2e/screens.py` (screenshots of 11 states on phone and desktop); the other smoke scripts updated to the new selectors. Behaviour unchanged: 270 tests pass.
 - Not yet redone: analysis board, review panel, import dialog (still the old look; next chat).
 
@@ -552,10 +667,10 @@ Everything below came from the owner's test of `CheZZ-m2c2.zip` against the orig
 ### M1b Play UI
 
 - `@chezz/pieces`: piece-set model (silhouette parts with one clean outline, lines, marks), renderer, validator, and the first two original CC0 sets: Classic and Symmetric (point-symmetric; its knight is a double-headed horse). Tests rasterise every Symmetric piece and check that it looks the same turned upside down.
-- Web app: start screen (engine or two players, colour, engine strength as approximate Elo with presets, time control presets and custom, face to face, auto-turn), play screen with drag and tap moves, animation, legal-move dots, last move and check highlights, coordinates, promotion picker, flip, take back, resign, claim draw, agreed draw (two players), move list with navigation (buttons, arrow keys), result dialog with rematch.
+- Web app: start screen (engine or two players, color, engine strength as approximate Elo with presets, time control presets and custom, face to face, auto-turn), play screen with drag and tap moves, animation, legal-move dots, last move and check highlights, coordinates, promotion picker, flip, take back, resign, claim draw, agreed draw (two players), move list with navigation (buttons, arrow keys), result dialog with rematch.
 - `PlaySession` (DOM-free, tested): game, clock (starts after White's first move, increment, flag timer), engine opponent behind a `MoveSource`, take back with clock restore, minimum thinking time, thinking budget from the clock, failure and retry.
 - Engine in the browser: bundled lite builds served from `public/engine` (copied by `tools/copy-engine.mjs`), multi-thread build when cross-origin isolated, automatic fall back to single-thread. Verified in Chromium, including offline play from the service worker cache.
-- Settings: versioned and migrated (`storage/settings.ts`): piece set, four board colour themes, coordinates, legal moves, animations, sound, volume, last start-screen choices.
+- Settings: versioned and migrated (`storage/settings.ts`): piece set, four board color themes, coordinates, legal moves, animations, sound, volume, last start-screen choices.
 - Sound: seven original CC0 effects (move, capture, castle, check, promote, game start, game end) synthesised by `tools/sounds/generate.py`, played through Web Audio after the first tap.
 - Brand mark: gap between the knights widened again (9% to 13%).
 
@@ -589,6 +704,6 @@ Everything below came from the owner's test of `CheZZ-m2c2.zip` against the orig
 
 - Sounds bundled and decoded locally (no network requests for audio).
 - Start screen shows the saved game behind the resume dialog.
-- Board coordinates drawn in the frame; analysis arrows redrawn as one shape in new colours; "Analysis" label.
+- Board coordinates drawn in the frame; analysis arrows redrawn as one shape in new colors; "Analysis" label.
 - Export: equal Copy/Download buttons; video glides pieces between moves.
 - Mid-game Options dialog (game type, side, strength).

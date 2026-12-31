@@ -403,3 +403,17 @@ describe('PlaySession (a game opened from the library)', () => {
     expect(s.reopened).toBe(false);
   });
 });
+
+describe('PlaySession: repetition', () => {
+  it('draws by itself when a position occurs for the third time', () => {
+    const s = new PlaySession(setup({ mode: 'local' }), { playerColor: 'white', ...fakeTime() });
+    const shuffle = ['g1f3', 'g8f6', 'f3g1', 'f6g8'];
+    for (const uci of [...shuffle, ...shuffle]) {
+      expect(s.outcome.value).toBeUndefined();
+      expect(s.move(sq(uci.slice(0, 2)), sq(uci.slice(2)))).toBe('played');
+    }
+    expect(s.outcome.value?.termination).toBe('threefold-repetition');
+    expect(s.takeBack()).toBe(true);
+    expect(s.outcome.value).toBeUndefined();
+  });
+});

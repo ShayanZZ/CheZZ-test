@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { buildDefine, isolationHeaders, manifest } from './vite.shared.ts';
+import { buildDefine, isolationHeaders, manifest, dropRuntimeWasmCopy } from './vite.shared.ts';
 
 /** The licence and the third-party notices travel with every deployment, as plain files beside the app. */
 function shipNotices(): Plugin {
@@ -24,7 +24,9 @@ function shipNotices(): Plugin {
 export default defineConfig({
   base: process.env.CHEZZ_BASE ?? '/',
   define: buildDefine(),
+  worker: { plugins: () => [dropRuntimeWasmCopy()] },
   plugins: [
+    dropRuntimeWasmCopy(),
     preact(),
     shipNotices(),
     VitePWA({
@@ -34,7 +36,9 @@ export default defineConfig({
       manifest,
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm,onnx}'],
+        // The opponent model (10.8 MB) and its runtime (14.8 MB) are precached, so games work offline.
+        maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
         // The optional full-strength engine pack lives in its own cache and is never precached.
         globIgnores: ['engine-pack/**'],
         navigateFallback: 'index.html',

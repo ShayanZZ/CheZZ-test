@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
+import type { Plugin } from 'vite';
 import type { ManifestOptions } from 'vite-plugin-pwa';
 
-/** Brand colours used by the manifest and the browser UI chrome. */
+/** Brand colors used by the manifest and the browser UI chrome. */
 export const THEME_COLOR = '#0c1512';
 export const BACKGROUND_COLOR = '#0b1310';
 
@@ -19,7 +20,7 @@ export const manifest: Partial<ManifestOptions> = {
   id: 'chezz',
   name: 'CheZZ',
   short_name: 'CheZZ',
-  description: 'Play, analyse and review chess games — online or offline.',
+  description: 'Play, analyse and review chess games, even offline.',
   start_url: './',
   scope: './',
   display: 'standalone',
@@ -47,3 +48,22 @@ export const buildDefine = (): Record<string, string> => ({
     date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
   }),
 });
+
+/**
+ * ONNX Runtime points at its WebAssembly with `new URL(…, import.meta.url)`, which makes the bundler emit (or, in the
+ * single-file build, inline) a second 15 MB copy. The app hands the runtime the bytes itself (`maia.worker.ts`), so
+ * the reference is never used.
+ */
+export function dropRuntimeWasmCopy(): Plugin {
+  return {
+    name: 'chezz:drop-runtime-wasm-copy',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/onnxruntime-web[\\/]dist[\\/]ort\.wasm\.bundle/.test(id)) return null;
+      return code.replace(
+        /new URL\("ort-wasm-simd-threaded\.wasm",\s*import\.meta\.url\)/g,
+        'new URL("about:blank")',
+      );
+    },
+  };
+}

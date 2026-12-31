@@ -126,3 +126,8 @@ S-shaped cut); not applied until the owner chooses.
 Review sheet: `PIECES_ONLY=emblem PIECES_CELL=170 PIECES_PREVIEW=/tmp/sheet.png pnpm exec vitest run --project @chezz/pieces` (`PIECES_CELL=46`
 for phone size). The picture-import model includes the set (rebuild after any art change, see `docs/HISTORY.md`). Shaded and pixel still need the
 two renderer options (gradients, square joins): ask the owner before building them.
+
+## Ornate, Pixel and 3D
+
+Ornate is engraved (beaded plinths, masonry, jewels). Pixel is drawn as text sprites on a 5-unit grid. 3D derives shadow and
+highlight bands from each solid's profile, using the optional `shades` and `lights` layers of `PieceArt`.

@@ -1,4 +1,5 @@
 import type { Color, Role, Square } from '@chezz/core';
+import { classIcon } from './class-icons';
 import { toLayout } from '../../app/scale';
 import { t } from '../../i18n';
 import { moveText, squareText } from './announce';
@@ -413,7 +414,7 @@ export class BoardView {
     const moved: Element[] = [];
     /** Where each piece that moved or appeared ended up, and the square it came from (none for a new piece). */
     const origins = new Map<Square, Square | undefined>();
-    /** Pieces missing from the new position, per colour: the ones that were taken (a promotion loses none). */
+    /** Pieces missing from the new position, per color: the ones that were taken (a promotion loses none). */
     const missing = { white: 0, black: 0 };
     for (const [, entry] of this.entries) missing[entry.piece.color] += 1;
     for (const [, piece] of next.pieces) missing[piece.color] -= 1;
@@ -536,7 +537,7 @@ export class BoardView {
     this.place(cell, this.badge.square);
     const mark = document.createElement('span');
     mark.className = `badge badge-${this.badge.kind}${fresh ? ' fresh' : ''}`;
-    mark.textContent = this.badge.glyph;
+    mark.innerHTML = classIcon(this.badge.kind);
     cell.append(mark);
     this.badgeLayer.append(cell);
   }

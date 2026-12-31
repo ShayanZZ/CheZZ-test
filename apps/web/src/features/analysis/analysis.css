@@ -200,6 +200,9 @@
   border-radius: var(--r-pill);
   box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
 }
+.badge-brilliant {
+  --cls-color: var(--class-brilliant);
+}
 .badge-great {
   --cls-color: var(--class-great);
 }
@@ -208,6 +211,9 @@
 }
 .badge-mistake {
   --cls-color: var(--class-mistake);
+}
+.badge-miss {
+  --cls-color: var(--class-miss);
 }
 .badge-blunder {
   --cls-color: var(--class-blunder);
@@ -237,6 +243,9 @@
   font-size: 0.65rem;
   vertical-align: 1px;
 }
+.cls-brilliant {
+  --cls-color: var(--class-brilliant);
+}
 .cls-great {
   --cls-color: var(--class-great);
 }
@@ -254,6 +263,9 @@
 }
 .cls-mistake {
   --cls-color: var(--class-mistake);
+}
+.cls-miss {
+  --cls-color: var(--class-miss);
 }
 .cls-blunder {
   --cls-color: var(--class-blunder);
@@ -530,6 +542,9 @@ progress::-moz-progress-bar {
 .dot-mistake {
   fill: var(--class-mistake);
 }
+.dot-miss {
+  fill: var(--class-miss);
+}
 .dot-blunder {
   fill: var(--class-blunder);
 }
@@ -634,31 +649,6 @@ progress::-moz-progress-bar {
 .review-summary-wrap {
   display: grid;
   gap: 6px;
-}
-.review-details > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-  list-style: none;
-  cursor: pointer;
-}
-.review-details > summary::-webkit-details-marker {
-  display: none;
-}
-.review-details > summary::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentcolor;
-  border-bottom: 1.5px solid currentcolor;
-  transform: rotate(-45deg);
-  transition: transform 0.2s var(--ease-smooth);
-}
-.review-details[open] > summary::before {
-  transform: rotate(45deg);
 }
 .review-summary {
   width: 100%;
@@ -1188,4 +1178,87 @@ progress::-moz-progress-bar {
 }
 .review-panel .card-head .field {
   max-width: 100%;
+}
+
+.cls .icon {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Rating marks and the review table ---------- */
+.cls,
+.move .cls {
+  width: 1.25rem;
+  min-width: 0;
+  height: 1.25rem;
+  padding: 0;
+  background: none;
+}
+.move {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.move .cls {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+.cls svg,
+.board-badge .badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.board-badge .badge {
+  width: 40%;
+  min-width: 0;
+  height: 40%;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+}
+.review-summary .cls {
+  margin: 0;
+  vertical-align: middle;
+}
+.review-summary th[scope='row'] {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.review-summary td {
+  width: 18%;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--cls-color);
+}
+.accuracy-loss {
+  font-size: 0.66rem;
+  color: var(--faint);
+}
+.badge-excellent {
+  --cls-color: var(--class-excellent);
+}
+.badge-good {
+  --cls-color: var(--class-good);
+}
+.badge-book {
+  --cls-color: var(--class-book);
+}
+.badge-best {
+  --cls-color: var(--class-best);
+}
+.badge-forced {
+  --cls-color: var(--class-forced);
+}
+.review-summary th,
+.review-summary td {
+  padding-block: 4px;
 }

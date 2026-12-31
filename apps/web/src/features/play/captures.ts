@@ -43,5 +43,5 @@ export function capturesUpTo(game: Game, upto: TreeNode): Captures {
   };
 }
 
-/** The colour of the pieces a side has taken. */
+/** The color of the pieces a side has taken. */
 export const takenColor = otherColor;

@@ -92,7 +92,7 @@ describe('settings', () => {
     });
   });
 
-  it('keeps the custom board colours and falls back to the defaults for damaged ones', () => {
+  it('keeps the custom board colors and falls back to the defaults for damaged ones', () => {
     const kept = migrate({
       boardTheme: 'custom',
       customBoard: { light: '#FFEEDD', dark: '#112233' },

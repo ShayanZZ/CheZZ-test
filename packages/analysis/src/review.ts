@@ -14,6 +14,7 @@ import {
   moveAccuracy,
   winPercentFor,
 } from './eval';
+import { isPieceSacrifice, isSimpleRecapture } from './material';
 import { isBookPosition } from './openings';
 import { summarize } from './summary';
 import type { SideSummary } from './summary';
@@ -146,6 +147,12 @@ function toPositionEval(analysis: PositionAnalysis): PositionEval {
 const legalMoveCount = (position: Position): number =>
   [...destinations(position).values()].reduce((sum, targets) => sum + targets.length, 0);
 
+/** Whether `side` has a forced mate of at most `within` moves (a delivered mate included). */
+const mateFor = (point: EvalPoint, side: Color, within: number): boolean =>
+  point.score.kind === 'mate' &&
+  Math.abs(point.score.value) <= within &&
+  winPercentFor(point, side) > 50;
+
 interface PlayedMove {
   uci: string;
   san?: string;
@@ -169,37 +176,35 @@ function rateMoves(
     if (!before || !after || !play?.uci || !parsed.ok) throw new Error('The review is incomplete.');
     const mover = before.turn;
     const best = before.bestMove;
-    const first = before.lines[0];
-    const second = before.lines[1];
-    const gapToSecond =
-      first && second
-        ? winPercentFor(evalPoint(first.score), mover) -
-          winPercentFor(evalPoint(second.score), mover)
-        : undefined;
     const isBest = best !== null && play.uci === best;
-    const winLoss = isBest
-      ? 0
-      : Math.max(0, winPercentFor(before.eval, mover) - winPercentFor(after.eval, mover));
+    const winBefore = winPercentFor(before.eval, mover);
+    const winAfter = winPercentFor(after.eval, mover);
+    const winLoss = isBest ? 0 : Math.max(0, winBefore - winAfter);
     const cpLoss = isBest
       ? 0
       : Math.max(0, centipawnsFor(before.eval, mover) - centipawnsFor(after.eval, mover));
-    // The clamped values above flatten large advantages, so material is measured on the engine's own numbers.
-    const from = before.eval.score;
-    const to = after.eval.score;
-    const materialLoss =
-      !isBest && from.kind === 'cp' && to.kind === 'cp' && Math.abs(from.value) < 1500
-        ? (from.value - to.value) * (mover === 'white' ? 1 : -1)
-        : undefined;
+    const alternative = before.lines.find((line) => line.pv[0] !== play.uci);
+    const earlier = i > 1 ? positionFromFen(evaluations[i - 2]?.fen ?? '') : undefined;
+    const previous = played[i - 2]?.uci;
     const classification = classifyMove(
       {
-        played: play.uci,
-        best,
-        winLoss,
-        forced: legalMoveCount(parsed.value) === 1,
-        gapToSecond,
-        winBefore: winPercentFor(before.eval, mover),
         book: isBookPosition(after.fen),
-        materialLoss,
+        offered: moves[i - 2]?.winLoss,
+        missedMate: mateFor(before.eval, mover, 5) && !mateFor(after.eval, mover, Infinity),
+        forced: legalMoveCount(parsed.value) === 1,
+        isBest,
+        winBefore,
+        winAfter,
+        // Delivering mate is simply the best move, never a great or brilliant one.
+        alternative:
+          alternative && after.terminal !== 'checkmate'
+            ? winPercentFor(evalPoint(alternative.score), mover)
+            : undefined,
+        sacrifice: isPieceSacrifice(parsed.value, [play.uci, ...(after.lines[0]?.pv ?? [])]),
+        recapture:
+          earlier?.ok === true &&
+          previous !== undefined &&
+          isSimpleRecapture(earlier.value, previous, play.uci),
       },
       thresholds,
     );

@@ -1,3 +1,4 @@
+import { watchPictures } from '../board/pictures';
 import { Game, type Color, type Role, type Square } from '@chezz/core';
 import { pieceSetById, pieceSvg, type PieceColors } from '@chezz/pieces';
 import { useMemo, useState } from 'preact/hooks';
@@ -5,6 +6,7 @@ import { t, tKey } from '../../i18n';
 import { CSS_PIECE_COLORS } from '../../storage/colors';
 import { settings } from '../../storage/settings';
 import { startDrag, wasDragged } from './drag';
+import { OpeningPicker } from './OpeningPicker';
 import { Dialog } from '../../ui/Dialog';
 import { Collapse } from '../../ui/Morph';
 import { Icon } from '../../ui/Icon';
@@ -85,6 +87,7 @@ function HelpTitle({
 }
 
 export function EditorDialog({ start, current, onClose, onAnalyse, onPlay }: EditorDialogProps) {
+  watchPictures();
   const [state, setState] = useState<EditorState>(start?.state ?? emptyState());
   const [tool, setTool] = useState<Tool>({ kind: 'move' });
   const [selected, setSelected] = useState<Square | undefined>();
@@ -557,6 +560,15 @@ export function EditorDialog({ start, current, onClose, onAnalyse, onPlay }: Edi
               <span>{t('action.flip')}</span>
             </button>
           </div>
+
+          <OpeningPicker
+            onPick={(next) => {
+              setState(next);
+              setDraft(undefined);
+              setSelected(undefined);
+              setClusters(undefined);
+            }}
+          />
 
           <label class="ed-fen">
             <span>FEN</span>

@@ -4,7 +4,7 @@
 > Before finishing, update §6 and §7 and hand over the project zip and `CheZZ.html`. Older detail is in `docs/HISTORY.md`: search it
 > when needed, never read it whole. Keep this file under 60 KB.
 
-Last updated: 2026-12-19 (build `CheZZ-m5t`).
+Last updated: 2026-12-28 (build `CheZZ-m6u`).
 
 ## 1. Standing rules (from the owner, Shayan — apply to every chat)
 
@@ -65,7 +65,7 @@ Last updated: 2026-12-19 (build `CheZZ-m5t`).
 - **Multiplayer:** Not built now. Seams only: `MoveSource`, `protocol` package, `apps/server` scaffold.
 - **Icon & logo:** The **original CheZZ knight** (cburnett-derived; attribution in THIRD_PARTY_NOTICES) is kept for the icon only, after the owner rejected a new from-scratch knight ("the icon got worse"). Adjusted to look like a Z: head moved 1.2 units left, flat full-width base bar, seam closed. The mark is **two knights: large bottom-left, small top-right** (like his ZZ icons; references `icon128*.png`). Flat brass `#d4a94e` on `#122019`. Source `assets/brand/knight.svg`; `pnpm icons` regenerates everything. chess.com artwork must not be used (proprietary). Piece sets in the game still must be original. Same artwork is the single source for the favicon, PWA/maskable/Apple icons and the in-app logo (`BrandMark`). (history of the drawing: docs/HISTORY.md; source of truth is `assets/brand/knight.svg`.)
 
-**Main-screen controls (chat 39, the owner asked for the best arrangement and left the choice to us):** the top bar holds the controls of the app itself (Appearance, Sound, Settings; icon only); the panel's bottom row holds what is done with games and positions (Library, Import, Export, Board editor, Analysis; labelled). Appearance is one button with one list (board colours as swatches, piece sets as previews), replacing the two menus; Settings, Board still holds the same choices and the custom colours. The analysis screen's bottom row is Library and Close analysis. Do not add a fifth top-bar button: it does not fit at 320 px.
+**Main-screen controls (chat 39, the owner asked for the best arrangement and left the choice to us):** the top bar holds the controls of the app itself (Appearance, Sound, Settings; icon only); the panel's bottom row holds what is done with games and positions (Library, Import, Export, Board editor, Analysis; labelled). Appearance is one button with one list (board colors as swatches, piece sets as previews), replacing the two menus; Settings, Board still holds the same choices and the custom colors. The analysis screen's bottom row is Library and Close analysis. Do not add a fifth top-bar button: it does not fit at 320 px.
 
 Suggested-feature backlog (priority order after v1.0): shareable position/PGN links · board arrows & circles saved in PGN ·
 keyboard move entry + screen-reader support + color-blind-safe themes · premove / touch move-confirm · puzzles (verify dataset license) ·
@@ -94,7 +94,7 @@ CheZZ/
 │  ├─ analysis/       review pipeline, classification, accuracy, openings
 │  ├─ protocol/       typed client/server messages
 │  ├─ pieces/         piece-set manifests + SVGs + validator
-│  ├─ vision/         reads a position from a screenshot (grid, squares, colours, shapes; no DOM)
+│  ├─ vision/         reads a position from a screenshot (grid, squares, colors, shapes; no DOM)
 │  └─ config/         shared tsconfig / eslint presets
 ├─ deploy/            Dockerfile, docker-compose.yml, Caddyfile, nginx.conf, vercel.json, cloudflare/_headers
 ├─ tools/             build-single, split-engine, icon generation, size guard
@@ -143,13 +143,13 @@ responsive layout · keyboard shortcuts.
 - [x] M2c-11 Fixes after live testing, round 10
 - [x] M2c-12 Fixes after live testing, round 11
 - [x] M2c-13 Fixes after live testing, round 12
-- [ ] M2b-2b Review extras
+- [x] M2b-2b Review extras (the owner may still tune `DEFAULT_THRESHOLDS`)
 - [x] M2d Strong engine pack
 - [x] M2d-2 Which engine is running
 - [x] M2d-3 Engine levels and start-up
-- [x] M3-1 Board colours
+- [x] M3-1 Board colors
 - [x] M2d-4 Engine start behind the service worker, one engine level, toast
-- [x] M3-2 Piece, mark and arrow colours, palettes, colour presets
+- [x] M3-2 Piece, mark and arrow colors, palettes, color presets
 - [x] M3-3 Settings in tabs, solid dialog button bar
 - [x] M3-4 Engine and Analysis in one Settings tab, first extra piece set (Modern)
 - [x] M3-5 Modern fixes, Geometric piece set, sound extras
@@ -170,6 +170,124 @@ responsive layout · keyboard shortcuts.
 
 ## 7. Current state
 
+**`CheZZ-m7e` (chat 62, 2027-01-01):** release check done: `pnpm verify` with engine files, all 80 browser tests, Docker build
+steps rehearsed without Docker, `wrangler deploy --dry-run`. Cactus lines matched to the bishop (2.1), its pot hairline gone,
+bolder Crescent preview; Dockerfile pnpm pin fixed; docs updated. 3 build-tool advisories wait for the 14-day rule (01-08).
+**Next:** owner tests Safari, Firefox and a phone, deploys with the `docs/DEPLOY.md` checklist, green CI, tags v1.0.0.
+
+**`CheZZ-m7d` (chat 62):** m7c plus Add/Remove colors button labels, spacing, a test for saved piece colors. Open: the
+Crescent tile preview is faint; a hairline sticks out beside the Cactus bishop pot (older).
+
+**`CheZZ-m7c` (chat 62):** smaller pawns in Crescent, Origami, Deco, Stencil, Alien; finer Cactus edges; darker Swim green;
+Deco knight base aligned; new set and board order; Pieces tab first; Sand & forest preset and saved custom piece colors;
+American spelling everywhere (owner's rule: write "color"). **Next:** owner's test.
+
+**`CheZZ-m7b` (chat 62):** Crescent redrawn as open line art (own knight, not the logo's); Origami, Deco and Stencil sets
+(`sets/modern.ts`), 20 sets; boards Plum, Olive, Mocha and Crescent (the image's colors). **Next:** owner's test.
+
+**`CheZZ-m7a` (chat 62):** new **Crescent** piece set (`sets/crescent.ts`, own line drawings in the style of an image the owner sent;
+the knight is deliberately not a copy) and a **Cream & charcoal** piece color preset. **Next:** owner's test.
+
+**`CheZZ-m6z` (chat 62):** all 16 `pnpm audit` advisories fixed (lint and build tooling only) with `overrides` in
+`pnpm-workspace.yaml`; `docs/ANALYSIS.md` rating rules rewritten from the code. **Next:** owner's test (Safari, Firefox, phone),
+deployment checklist in `docs/DEPLOY.md`, green CI, tag v1.0.0. typescript 7.1.2 and Playwright 1.66.1 qualify on 12-31.
+
+**`CheZZ-m6y` (chat 62):** review table scaled to the panel's text, Book now after Good; move-list marks centred and glyphs inset;
+**Dusk** board added; Settings tabs are Board (board colors, display, highlights, arrows, color preset), Pieces (set and colors),
+Sound, Engine, with Restore per tab. **Next:** owner's test, then tag v1.0.0.
+
+**`CheZZ-m6x` (chat 62):** four boards added (Eucalyptus, Navy, Graphite, Burgundy), Ice removed (saved Ice becomes Slate); Appearance
+shows four per row; Settings shows the version only. Review table follows the owner's screenshot (ten rows, own icons); **Miss** is back
+as our own rule on top of Chesskit (`classify.ts`); every rated move has a board mark; forced moves count as Best in the table.
+Opening data checked against upstream (3,865 of 3,865); editor has an Openings picker (`openings-lines.ts`, never grep or print it).
+`pnpm verify` passes (580 tests); browser tests and a visual check not done. **Next:** owner's test, then tag v1.0.0.
+
+**`CheZZ-m6w` (chat 61):** owner approved the SVG traces; they replace the PNGs in `sets/owner-art.ts`. Added board sliders
+(`settings/BoardTune.tsx`), gzipped Stockfish in `CheZZ.html`, new tagline "even offline", CHANGELOG filled from m6k. Trimming
+ONNX Runtime was not done (needs a source build). **Next:** owner tests, checks deployments, tags v1.0.0.
+
+**`CheZZ-m6v` (chat 61):** screenshot import matches CheZZ's own sets by color thumbnails (`vision/src/templates.ts`, data from
+`tools/vision/build-model.mjs`: rebuild after any art change). Checked at 56, 72, 90, 110 px. Owner confirmed the picture rights.
+`CheZZ.html` (23 MB) is mostly Maia (12.7 MB) and ONNX Runtime (5 MB); shrinking it is offered, not asked for.
+
+**`CheZZ-m6u` (chats 60-61):** piece sets frozen (owner: good for now; duck previews closed). Version 1.0.0. Eligible updates applied.
+Regal, Heraldic, Swim screenshot reading is `it.fails`. Picture art is fetched on demand (`sets/pictures.ts`; anything drawing pieces
+calls `watchPictures()`); main chunk 1.07 MB / 0.44 MB gzip. Phone tile heights fixed. `docs/ENGINE.md` updated. **Next:** owner:
+confirm picture rights, final test, check deployments, tag v1.0.0. Tagline ("online or offline" may suggest online play) awaits his answer.
+
+**`CheZZ-m6t` (chat 59):** owner's set order; picker shows four per row. Duck king and queen options sent as preview (heart-shaped wings, Regal style), awaiting his pick; game pieces unchanged.
+
+**`CheZZ-m6s` (chat 58):** picture sets recolored to game colors; Swim rook back to shorts, pawn and knight shorts cut to their outlines; duck king original and window rook; larger cactus rook and bishop. Awaiting review.
+
+**`CheZZ-m6r` (chat 57):** Regal, Heraldic, Alien and the Cactus bishop now use the owner's picture files (`sets/owner-art.ts`); confirm artwork rights before any public release. Swim wear is the original rook shorts refitted (`swim-wear.ts`). Screenshot-import tests fail for some sets.
+
+**`CheZZ-m6q` (chat 56):** Regal, Heraldic, Alien added (own vectors after the owner's references); emblem, duck, cactus, Formal knight and Swim fixes. Awaiting owner review.
+
+**`CheZZ-m6p` (chat 55):** emblem king, duck king/queen/rook/knight, cactus bishop/king, Swim rook/pawn/knight redone. **Open:** three new sets from `Sets.zip` (see below). Piece sheets: one row per set, 6 white then 6 black.
+
+**`CheZZ-m6o` (chat 54):** Modern, Geometric, Crystal removed; Casual renamed Swim (green, resized); duck pawn, knight, bishop, rook; beach pawn; cactus bishop and king; Ornate raised gold, pawn line removed; Emblem king cross. **Still open:** (1) add three sets from the owner's `Sets.zip` (Alien: only king, queen, pawn given; draw the rest; "Set 1" name Regal, crescent-star on king and bishop replaced by +; "Set 2" name Heraldic), own vectors, not traced; (2) Swim: redesign knight and its shorts, pawn and knight in shorts like the rook's old ones, rook in a tank top; (3) owner picks duck king/queen from `CheZZ-duck-royals.svg`. (4) One vision test fails: screenshot import reads the duck bishop as a king and the duck king as a pawn.
+
+**`CheZZ-m6n` (chat 53, fourth round):** Casual king, queen, rook and bishop are now traced from the owner's images (`tools/pieces/trace-casual.py`, refs in `tools/pieces/ref/`); knight (vest) and pawn (polo) are drawn in the same style with garments clipped to the shape. New **Crystal** set: faceted pieces computed in `sets/crystal.ts` (`PieceArt.facets`). **Next:** owner's verdict on both; middle tones for other sets still open.
+
+**`CheZZ-m6m` (chat 53, third round):** Ornate knight and plinth are traced from the owner's images (`tools/pieces/trace-ornate.py`, `tools/pieces/ref/`), shafts meet the plinth, no dot on the pawn. Casual is now chess silhouettes in blue swimwear and shorts (`PieceArt.cloth/trim`), replacing the green figures; keep blue small on kings and rooks or the recogniser takes white for black. Beach: rook reverted, knight belly lines back, king rays, queen crown line and surfboard stripe meet their outlines. Cactus knight eye dark again. Formal: queen head is one circle under the hat (`PieceArt.over`), king pockets back, square rook pockets and placket line, no grey on the knight. 3D: same light on every piece, rounded rook rim. **Next:** owner's verdict; middle tones for other sets still open.
+
+**`CheZZ-m6l` (chat 53, second round):** Outline removed; new **Casual** set (green clothes via `PieceArt.leaf`); **Ornate** redrawn with `golds` trim on patterned plinths; 3D rook/knight taller, new knight head and mane, left key light, brighter king/queen tops; Formal faces/neck/jacket fixed; loose detail lines removed or joined (Formal, Casual, Beach, Duck); stronger `shades` tone; previews are black pawn/king and white knight; swatch circles; several custom boards with add/remove (`Settings.customBoards`). New sets must be listed in `tools/vision/build-model.mjs`. Art must stay clear of the square's edge (roughly y 6-94) or screenshot recognition fails. **Next:** middle tones for the sets beyond Beach and Formal's knight (still open from the owner's request); owner's verdict.
+
+**`CheZZ-m6k` (chat 53):** owner's round on four sets. Cactus redrawn (ordinary chess shapes, single-tick spines, sage/dark green with pink/orange tulips, pots in the piece colors: `PieceArt.leaf/blooms`, `--leaf-fill`, `--bloom-fill`). 3D is now rendered from real models seen from above (`tools/pieces/render3d.py` -> `sets/sculpted-art.ts`, grey-alpha PNG; do not use WebP, resvg ignores its alpha). Formal: neckties on king and rook, bow tie on knight, queen hat line and neck. Beach: no green, parts joined to the shapes. Vision model rebuilt; `pnpm verify` passes (567 tests); browser tests not run. **Next:** owner's verdict.
+
+**`CheZZ-m6j` (chat 52, handover):** 15 piece sets, all registered: Classic, Symmetric, Modern, Geometric, Outline, Emblem, Ornate,
+Pixel, Eyes, Duck, Beach, Cactus (Classic in flowerpots), Ghost, Formal, 3D (keep last). Themed five are in `sets/themed.ts`.
+Latest owner-requested redesigns (duck knight, Beach king/queen, Ghost colors/knight/pawn, Formal instead of a swimwear set,
+Cactus, 3D from a top-down view) **await his verdict**. Vision model covers all sets. `pnpm verify` passes; browser tests not run.
+No exact copies of Chessskins art (no license; permission email drafted for him).
+**Open:** his review of the sets (and the 15-set Appearance menu on his devices); `pnpm e2e`; `docs/ENGINE.md` is outdated;
+newer eligible dependency releases; release test round and tag v1.0.0; his decisions on tagline, mobile load speed, smaller
+CheZZ.html, board color sliders; touch drawing of arrows saved in PGN.
+
+**`CheZZ-m6i` (chat 52):** duck knight simplified (duck still preview), Pixel pawn smaller. Owner asked for near-exact copies of the
+Chessskins sets with small changes: **declined** (no license; "free" is the price). Open route: permission from
+support@chessskins.com (draft given), then add them exactly. **Next:** owner's verdict on the previews and the pawn.
+
+**`CheZZ-m6h` (chat 52):** owner rejected the first duck (shared body, pieces too alike). Four **preview** sets in
+`packages/pieces/src/sets/previews.ts` (Duck redrawn, Beach with green, Cactus, Ghost): original designs, a different silhouette per
+piece, **not registered**. Chessskins pages he linked give no license to copy (own art: no redistribution; community: hosting
+permission only). `PieceArt.tints` + `PieceSet.tint` added. **Next:** owner's verdict; register the approved ones (then rebuild the
+vision model and add them to its lists).
+
+**`CheZZ-m6g` (chat 52):** Pixel rook and pawn enlarged; **Eyes** set added (Maurizio Monge, MIT, from the original SVGs,
+`PieceArt.drawing`). Duck set drawn as preview only (`sets/duck.ts`, not registered; wait for the owner). Not added: his Swimsuit,
+Cactus, 3D, Omate and Spooky images (Swimsuit/Cactus: Chessskins, no redistribution; the rest: no licence found). Needs a licence or
+proof of ownership. **Next:** owner's verdict on the sets and the duck.
+
+**`CheZZ-m6f` (chat 52):** three piece sets added: Ornate (detailed), Pixel, 3D (last in the list, as the owner asked). `PieceArt` gained
+`shades` and `lights` (translucent, work with any piece color). Vision model rebuilt; `pnpm verify` passes (513 tests); browser
+tests not run. **Next:** owner's verdict on the three sets; newer releases now eligible are not applied yet (`pnpm outdated -r`).
+
+**`CheZZ-m6e` (chat 51):** low levels, see `docs/CHANGELOG.md`. Measured on real moves of players rated under 900:
+log-likelihood -2.00 (600, T 1.2) vs -2.04 (500, T 1). Owner decided: stay with Maia3-5M (no 23M download); above the model's
+range Stockfish keeps doing the work. All tests passed: 486 unit, 77 browser (`--shard=i/14`
+on a 1-CPU sandbox, `library-review.spec.ts` included). Offered, not yet asked for: a smaller `CheZZ.html` (gzip Stockfish, trimmed ONNX runtime).
+
+**`CheZZ-m6d` (chat 51):** see `docs/CHANGELOG.md`. Owner: **no other site’s name in the game**; naming them told us what he
+wants. Levels are tournament Elo (`levels.ts`, ChessGoals pairs; under ~1400 estimated). Review follows Chesskit: change it
+there first, no home-made overrides. In a lost position a queen giveaway rates “excellent” (win % unchanged).
+Seen once: `library-review.spec.ts:61` timed out on a 1-CPU sandbox (also on m6c).
+
+**`CheZZ-m6c` (chat 51):** review styles Chess.com / Lichess, see `docs/CHANGELOG.md`. **Opponent unchanged on purpose.** The owner
+saw the 500 level give its queen away. Measured on the same real Lichess positions, share of moves giving away a rook or queen
+(for 4+ pawns), players vs Maia plan: 800-999: 4.3 / 4.2 %; 1000-1199: 3.4 / 2.8 %; 1200-1399: 2.2 / 1.8 %; 1400-1599: 1.3 / 1.2 %.
+Filtering such moves would make the levels stronger than real players. Add only if he asks for it after seeing these numbers.
+Not re-measured: 1700+. Browser tests run: review, settings, library-review, single-file (12 passed); run the full `pnpm e2e`.
+
+**`CheZZ-m6a` (chat 50):** opponent below the top level is **Maia-3** (`packages/engine/src/maia/`, worker
+`apps/web/src/engine/maia*.ts`, model `packages/engine/models/`, AGPL-3.0), with a Chess.com / Lichess rating choice;
+Stockfish judges its candidates at strong levels and plays the top level. Calibration and method:
+`tools/calibration/README.md`. Analysis follows Chess.com's definitions: **Blunder** = large drop plus lost material or an allowed mate; **Miss** (new)
+= a large drop that only fails to punish the opponent's error, or a forced mate let slip; material is counted where the
+exchange settles (`classify.ts`, `material.ts`). Checked on the owner's 29-move game of 2026-12-24.
+**Verify:** app probabilities against the Python tuning; error table with the shipped settings; strong levels with the lite
+Stockfish; full browser tests; `docs/ENGINE.md` still describes the old model.
+
 **`CheZZ-m5u` (chat 49):** (1) **Engine levels rebuilt** (owner: make every level match chess.com and Lichess human levels): one
 depth-and-error model for 100 to just below 3200 (no `UCI_Elo` limiter), 3200 = unlimited engine; fitted by games between
 neighbours, against Lichess's computer levels rebuilt with the real engine, and by error shares. Numbers, method, tools
@@ -178,7 +296,7 @@ The owner's complaint (500 blunders far more than a person) is addressed: 250 cp
 losses 2.5 % (was 8 %). The label now reads "≈ 1500 Elo" (no "engine Elo"). (2) **Emblem redrawn** (owner: the shapes did not look
 good): stepped foot, collar and trumpet neck, tapering tower, ogive mitre, coronet over a cup, domed crown with arches, new horse
 head; sheet shown by the Emblem section of `docs/PIECE_SETS.md`; vision model rebuilt. **Not verified by the owner:** the new
-Emblem pieces by eye on every board colour; how the levels feel (he is the only test against people: 100 to 800 are placed by the
+Emblem pieces by eye on every board color; how the levels feel (he is the only test against people: 100 to 800 are placed by the
 ladder, not by a Lichess level). **Not measured (one core is too slow):** 2800 against Lichess level 7 (2800 beat 2300 12 of 12), games
 between 2800, 3000 and 3200. **Next:** the owner's verdict on Emblem, Outline; levels adjusted from his live feedback (the anchors
 are the table in `docs/ENGINE.md`, one line each in `ANCHORS`); then M4a-2 / M2b-2b extras. Sandbox: background jobs started
@@ -191,14 +309,14 @@ levels were re-fitted by games and against the rebuilt Lichess levels; the engin
 choice). (2) **Emblem redrawn a third time** (rounded and soft, one thin base, five tall pieces at one height, smaller pawn, king as a
 three-lobed crown, queen as a crown of pearls, straight rook, arch bishop with a centred slit, thick-necked knight). (3) In Classic,
 Modern, Outline and Geometric the pawn is smaller, the bishop slimmer and the king lowered to the queen's top (`scaleArt`, `matchTop`).
-(4) Board colours: new default **Sage** (light #b7c4a8, dark #6f8f68: exactly the colours of the sample sheets; the owner rejected #eeeed2); the old Green is second in the list in
-Walnut's place; Walnut removed (saved Walnut becomes Brown). The owner did not want the blue colour: not built. **Not verified by the
-owner:** the new Emblem by eye, the feel of the 500 level, the Sage colour. **Third round (same chat, after his screenshots of chess.com and Lichess pieces):** Emblem redrawn from them (see `docs/PIECE_SETS.md`), Classic bishop redesigned, Outline bishop fatter / bigger king cross / rook line removed, Modern knight back pulled in, pawns slightly bigger again. **Next:** his verdict on these; then M4a-2 / M2b-2b extras.
+(4) Board colors: new default **Sage** (light #b7c4a8, dark #6f8f68: exactly the colors of the sample sheets; the owner rejected #eeeed2); the old Green is second in the list in
+Walnut's place; Walnut removed (saved Walnut becomes Brown). The owner did not want the blue color: not built. **Not verified by the
+owner:** the new Emblem by eye, the feel of the 500 level, the Sage color. **Third round (same chat, after his screenshots of chess.com and Lichess pieces):** Emblem redrawn from them (see `docs/PIECE_SETS.md`), Classic bishop redesigned, Outline bishop fatter / bigger king cross / rook line removed, Modern knight back pulled in, pawns slightly bigger again. **Next:** his verdict on these; then M4a-2 / M2b-2b extras.
 
 **`CheZZ-m5u-d` (chat 49, fourth round):** bishop cut-outs (Classic fatter, Emblem), Emblem fixes (lower base, queen, knight, king
 lines, pawn height), Symmetric bishop cut as a preview only, board themes Mauve / Teal / Clay / Stone instead of Purple / Midnight /
-Rose / Sand, custom board starts black and white, in-app colour picker (HEX first). Checks: unit tests, lint, typecheck, all browser
-tests (69 passed, 5 skipped). **Not verified by the owner:** the new pieces and colours. **Next steps:** (1) the owner's verdict on
+Rose / Sand, custom board starts black and white, in-app color picker (HEX first). Checks: unit tests, lint, typecheck, all browser
+tests (69 passed, 5 skipped). **Not verified by the owner:** the new pieces and colors. **Next steps:** (1) the owner's verdict on
 these, on the Symmetric bishop preview and on how the 500 level plays; (2) M5 release hardening: his test round, the first real
 deployments with the checklist in `docs/DEPLOY.md` (Vercel, Cloudflare Pages, Docker on the VPS), then tag `v1.0.0`; (3) open
 milestones: M2b-2b review extras, M3 (Shaded and Pixel piece sets need renderer options: ask first), M4 (M4a-2 vision in a
@@ -305,6 +423,14 @@ chat, so the full `pnpm e2e` (63 tests) is for the owner.
 If a spec fails, send the red error text. Then run `pnpm e2e focus-zoom` once and read the printed "Tab order, …" lines: whether each
 order makes sense is the one check left to a person (it looked logical here: top bar, board, game controls, move buttons, footer actions).
 
+**m5u-p (2026-12-23):** owner tested: screenshot import and Cloudflare deploy are good. Blunder cut-off 20 -> 15 points (`classify.ts`), new marks (`ClassMark.tsx`). His 16...b6 position: review numbers match a 6M-node search within 0.4 pawns. **Open: the 500 level is too weak** (recorded: loses 2.5+ pawns on 15% of moves). Next: re-fit 250-1400 aiming at about 7% for 500, keeping each level beating the one below (manual tools in `packages/engine/tests/manual/`), then owner judges.
+
+**m5u-o (2026-12-23):** library remembers filters and order (`features/library/view.ts`); persistent storage is requested when the library holds games. Custom-start review was already tested (stale note). Owner is testing screenshot import, deployments and move ratings; wait for his results, then tag v1.0.0. Planned in §2 but never built, ask him: board hue/brightness/contrast sliders.
+
+**m5u-n (2026-12-23):** Copy PGN after a review carries its move signs as NAGs (tree not changed); no eval comments. pnpm 12.28.0 (12.29.0 from 2026-12-24, with stockfish 19.0.2, @playwright/test 1.66.0, @preact/signals 2.12.0 and @types/node 26.6.12 once each is 14 days old: check dates). Nothing else is left that does not need the owner, except M3 piece sets (ask first).
+
+**m5u-m (2026-12-23):** play ends a game by itself on threefold repetition and at 50 moves, as chess.com does (`PlaySession.ruling`; the Claim draw button is gone; analysis and `@chezz/core` unchanged). Lichess instead offers a claim button plus an auto-claim preference: add only if he asks. Applied Dependabot PR #4 (vite 8.4.2, typescript-eslint 8.75.0, both past 14 days). Owner: move animation is OK; keep the current Symmetric bishop (preview dropped, closed). Still open: his screenshot-import test, first real deployments, then v1.0.0.
+
 **m5u-l (2026-12-23):** turn is read from the last-move highlight (`packages/vision/src/turn.ts`: exactly two tinted squares, one occupied; else White, check overrides). M4a-2 is complete; try it on real chess.com/Lichess screenshots. Still open: symmetric bishop preview, move-animation check, "draw by repetition" notice (asked what he expects).
 
 **m5u-k (2026-12-23):** screenshot reading runs in an inline worker (`features/analysis/vision.worker.ts`; works in both builds, `e2e/picture.spec.ts`); a picture with Black's king in check now opens with Black to move. Left of M4a-2: turn detection from the last-move highlight.
@@ -319,7 +445,7 @@ order makes sense is the one check left to a person (it looked logical here: top
 
 **m5u-f (2026-12-22):** Emblem queen bottom narrower and rounded, bishop on the common stand, knight muzzle reshaped; bishop ball joins cleaned (Classic, Emblem). Symmetric bishop with cuts sent as a preview only, waiting for the owner (not in the code).
 
-**m5u-e (2026-12-22):** Emblem bishop/king/queen/knight redrawn, stands restored, Classic bishop slot; colour picker survives scrollbar use and has per-colour reset; analysis sends move history. Open: "draw by repetition" notice; measure the 500 level (review of owner game).
+**m5u-e (2026-12-22):** Emblem bishop/king/queen/knight redrawn, stands restored, Classic bishop slot; color picker survives scrollbar use and has per-color reset; analysis sends move history. Open: "draw by repetition" notice; measure the 500 level (review of owner game).
 
 **Next (M5, in order):** owner's test round (above); first real deployments with the checklist in `docs/DEPLOY.md` (Vercel, Cloudflare Pages,
 Docker on the VPS); then tag `v1.0.0` (steps in CONTRIBUTING.md, "Releasing"). Lighthouse and the docs review are done.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePreset, presetToJson, type Look } from './colour-preset';
+import { parsePreset, presetToJson, type Look } from './color-preset';
 import {
   COLOR_KEYS,
   DEFAULT_COLORS,
@@ -17,7 +17,7 @@ const look: Look = {
   colors: { ...DEFAULT_COLORS, lastMove: '#00ff88' },
 };
 
-describe('colours', () => {
+describe('colors', () => {
   it('takes defaults for missing or damaged values and lowercases the rest', () => {
     expect(readColors(undefined)).toEqual(DEFAULT_COLORS);
     expect(readColors({ check: '#AABBCC', arrowBest: 'blue', whiteFill: 5 })).toEqual({
@@ -40,7 +40,7 @@ describe('colours', () => {
     });
   });
 
-  it('gives every palette four valid, different piece colours', () => {
+  it('gives every palette four valid, different piece colors', () => {
     for (const palette of PIECE_PALETTES) {
       const values = Object.values(palette.colors);
       expect(values).toHaveLength(4);
@@ -50,7 +50,7 @@ describe('colours', () => {
   });
 });
 
-describe('colour presets', () => {
+describe('color presets', () => {
   it('round-trips a look', () => {
     const result = parsePreset(presetToJson(look), {
       boardTheme: 'green',
@@ -61,7 +61,7 @@ describe('colour presets', () => {
   });
 
   it('keeps what a short preset leaves out', () => {
-    const text = JSON.stringify({ kind: 'chezz-colours', colors: { check: '#ABCDEF' } });
+    const text = JSON.stringify({ kind: 'chezz-colors', colors: { check: '#ABCDEF' } });
     const result = parsePreset(text, look);
     expect(result).toEqual({
       ok: true,
@@ -73,24 +73,24 @@ describe('colour presets', () => {
     expect(parsePreset('{oops', look)).toEqual({ ok: false, reason: 'json' });
     expect(parsePreset('[1, 2]', look)).toEqual({ ok: false, reason: 'kind' });
     expect(parsePreset('{"kind":"other"}', look)).toEqual({ ok: false, reason: 'kind' });
-    expect(parsePreset('{"kind":"chezz-colours","version":2}', look)).toEqual({
+    expect(parsePreset('{"kind":"chezz-colors","version":2}', look)).toEqual({
       ok: false,
       reason: 'version',
     });
   });
 
-  it('names the colour or board field that is wrong and applies nothing', () => {
+  it('names the color or board field that is wrong and applies nothing', () => {
     for (const key of COLOR_KEYS) {
-      const text = JSON.stringify({ kind: 'chezz-colours', colors: { [key]: 'red' } });
+      const text = JSON.stringify({ kind: 'chezz-colors', colors: { [key]: 'red' } });
       expect(parsePreset(text, look)).toEqual({ ok: false, reason: 'color', detail: key });
     }
-    expect(parsePreset('{"kind":"chezz-colours","board":{"theme":"neon"}}', look)).toEqual({
+    expect(parsePreset('{"kind":"chezz-colors","board":{"theme":"neon"}}', look)).toEqual({
       ok: false,
       reason: 'board',
       detail: 'theme',
     });
     expect(
-      parsePreset('{"kind":"chezz-colours","board":{"theme":"custom","dark":"nope"}}', look),
+      parsePreset('{"kind":"chezz-colors","board":{"theme":"custom","dark":"nope"}}', look),
     ).toEqual({ ok: false, reason: 'board', detail: 'dark' });
   });
 });

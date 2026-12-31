@@ -1,6 +1,6 @@
 # CheZZ
 
-Play, analyse and review chess in the browser, online or offline. CheZZ is an installable web app (PWA) and also
+Play, analyse and review chess in the browser, even offline. CheZZ is an installable web app (PWA) and also
 builds to a single HTML file. Everything runs on your device: there are no accounts and no server to depend on.
 
 ## Features
@@ -11,7 +11,7 @@ builds to a single HTML file. Everything runs on your device: there are no accou
 - Keep a searchable library of your games. Unfinished games are saved and can be resumed.
 - Set up positions in the board editor. Import from FEN, PGN or a screenshot of a board; export PGN, a board image
   or a short video clip.
-- Several piece sets, board colour presets and sound sets, all adjustable.
+- Several piece sets, board color presets and sound sets, all adjustable.
 - Works offline once installed. An optional download (about 95 MB) adds the full-strength engine.
 
 ## Quick start

@@ -12,8 +12,8 @@ function board(tinted: number[]) {
       const light = ((i % 8) + Math.floor(i / 8)) % 2 === 0;
       const plain = light ? [235, 236, 208] : [115, 149, 82];
       // A half-transparent yellow, as board apps mark the last move.
-      const colour = tinted.includes(i) ? plain.map((v, c) => (v + [255, 255, 51][c]!) / 2) : plain;
-      data.set([...colour, 255], (y * SIDE + x) * 4);
+      const color = tinted.includes(i) ? plain.map((v, c) => (v + [255, 255, 51][c]!) / 2) : plain;
+      data.set([...color, 255], (y * SIDE + x) * 4);
     }
   return { width: SIDE, height: SIDE, data };
 }

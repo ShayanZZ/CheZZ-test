@@ -26,7 +26,7 @@ export interface DetectedCell {
   readonly piece: DetectedPiece | undefined;
   /** How sure the reading is, 0 to 1 (empty squares: how sure it is that nothing stands there). */
   readonly confidence: number;
-  /** Pieces that look alike (same colour and shape) share a number; `-1` for empty squares. */
+  /** Pieces that look alike (same color and shape) share a number; `-1` for empty squares. */
   readonly cluster: number;
 }
 

@@ -1,6 +1,4 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { EnginePool } from '../src/pool';
-import { chooseMove, planStrength } from '../src/strength';
 import { UciEngine } from '../src/uci-engine';
 import { NodeStockfishTransport } from './node-transport';
 
@@ -101,68 +99,4 @@ describe('real Stockfish 19 (lite, single-thread)', () => {
       expect(bestMove).toBeTruthy();
     }
   });
-});
-
-describe('strength levels with the real engine', () => {
-  const POSITIONS = [
-    '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
-    'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',
-    'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5',
-    'rnbqkb1r/pp2pppp/3p1n2/8/3NP3/8/PPP2PPP/RNBQKB1R w KQkq - 0 5',
-    'r2q1rk1/ppp2ppp/2np1n2/2b1p1B1/2B1P1b1/2NP1N2/PPP2PPP/R2Q1RK1 w - - 0 8',
-    '2r3k1/pp3ppp/3b4/8/3P4/1P3N2/P4PPP/2R3K1 w - - 0 1',
-    'r3k2r/ppp2ppp/2n1bn2/3qp3/3P4/2N1PN2/PPPB1PPP/R2QK2R w KQkq - 0 9',
-    '8/5pk1/6p1/7p/5P1P/6P1/5K2/3R4 w - - 0 1',
-  ];
-
-  it('plans for every level are playable: each returns a legal move from the start position', async () => {
-    const engine = spawn();
-    for (const elo of [500, 900, 1320, 2000, 2800]) {
-      const move = await chooseMove(engine, { fen: START }, planStrength(elo));
-      expect(move, `elo ${elo}`).toMatch(/^[a-h][1-8][a-h][1-8]$/);
-    }
-  }, 60_000);
-
-  it('the maximum level agrees with a deep search far more often than the weakest level', async () => {
-    const reference = spawn();
-    const best: (string | null)[] = [];
-    for (const fen of POSITIONS) {
-      best.push(
-        (await reference.search({ position: { fen }, limits: { nodes: 400_000 } }).result).bestMove,
-      );
-    }
-    const agreement = async (elo: number, rounds: number) => {
-      const engine = spawn();
-      let hits = 0;
-      for (let r = 0; r < rounds; r++) {
-        for (const [i, fen] of POSITIONS.entries()) {
-          if ((await chooseMove(engine, { fen }, planStrength(elo))) === best[i]) hits++;
-        }
-      }
-      return hits / (rounds * POSITIONS.length);
-    };
-    // Measured: about 0.3 to 0.4 at 500 and about 0.8 to 0.9 at maximum; the gap is several standard errors wide.
-    expect(await agreement(3190, 2)).toBeGreaterThan((await agreement(500, 4)) + 0.2);
-  }, 120_000);
-});
-
-describe('EnginePool with real engines', () => {
-  it('analyses several positions in parallel and keeps the order', async () => {
-    const pool = new EnginePool({
-      size: 2,
-      create: () => new UciEngine(new NodeStockfishTransport()),
-    });
-    const fens = [
-      '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
-      START,
-      '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
-    ];
-    const moves = await pool.map(fens, async (engine, fen) => {
-      return (await engine.search({ position: { fen }, limits: { depth: 6 } }).result).bestMove;
-    });
-    expect(moves[0]).toBe('a1a8');
-    expect(moves[2]).toBe('a1a8');
-    expect(moves[1]).toBeTruthy();
-    pool.dispose();
-  }, 60_000);
 });

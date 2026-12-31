@@ -45,7 +45,7 @@ describe('detectPosition', () => {
 describe('pieces no set was trained on', () => {
   // A fantasy set (a dolphin for the knight, a plant for the queen) cannot be named from shapes it has never seen. What must
   // hold is everything else: where the pieces stand, which side they belong to, and that alike pieces are grouped.
-  it('finds every piece, its colour and its twins', () => {
+  it('finds every piece, its color and its twins', () => {
     const detection = detectPosition(load('fantasy'));
     expect(detection).toBeDefined();
     if (!detection) return;

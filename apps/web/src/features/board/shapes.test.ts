@@ -27,10 +27,10 @@ describe('toggleShape', () => {
   it('adds a new shape', () => {
     expect(toggleShape([], arrow)).toEqual([arrow]);
   });
-  it('removes the same shape drawn again in the same colour', () => {
+  it('removes the same shape drawn again in the same color', () => {
     expect(toggleShape([arrow], { ...arrow })).toEqual([]);
   });
-  it('changes the colour when the same line is drawn in another colour', () => {
+  it('changes the color when the same line is drawn in another color', () => {
     expect(toggleShape([arrow], { ...arrow, color: 'green' })).toEqual([
       { ...arrow, color: 'green' },
     ]);

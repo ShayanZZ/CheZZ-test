@@ -100,7 +100,7 @@ for (const [screen, viewport, touch] of [
       await audit(page, 'start screen');
 
       await page.getByRole('button', { name: 'Settings' }).first().click();
-      for (const tab of ['Board', 'Colours', 'Sound', 'Engine']) {
+      for (const tab of ['Pieces', 'Board', 'Sound', 'Engine']) {
         await dialog.getByRole('tab', { name: tab }).click();
         await page.waitForTimeout(200);
         await audit(page, `Settings, ${tab}`);

@@ -1,8 +1,11 @@
+import { loadPictures } from '../src/index';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { describe, expect, it } from 'vitest';
 import { PIECE_ROLES, PIECE_SETS, pieceSvg, validatePieceSet } from '../src/index';
 import type { PieceSet } from '../src/index';
+
+await loadPictures();
 
 const WHITE = { fill: '#f4efe3', stroke: '#1a1d1b' };
 const BLACK = { fill: '#3a3f3c', stroke: '#e9e3d2' };

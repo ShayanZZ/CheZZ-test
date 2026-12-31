@@ -1,7 +1,9 @@
 import { settings, type EnginePower } from '../storage/settings';
 import { signal } from '@preact/signals';
 import {
-  MAX_ELO,
+  TOP_LEVEL,
+  needsEngine,
+  type RatingScale,
   CachePackStore,
   EnginePool,
   createEngine,
@@ -17,6 +19,7 @@ import {
 } from '@chezz/engine';
 import { describeFailure, type EngineInfo } from '../features/analysis/engine-info';
 import { PACKS_SUPPORTED, bundledBuilds, packManifestUrl, packScriptUrl } from './engine-files';
+import { preloadMaia } from './maia-service';
 import { StrongEngine } from './strong-engine';
 
 export interface EngineState {
@@ -77,7 +80,7 @@ let shared: Promise<UciEngine> | undefined;
 /** What the shared engine was built for; a change replaces it before the next move. */
 let sharedFor: string | undefined;
 
-const isTop = (level: number): boolean => level >= MAX_ELO;
+const isTop = (level: number): boolean => level >= TOP_LEVEL;
 const sharedKey = (level: number): string => `${strongEngine.generation.peek()}:${isTop(level)}`;
 
 export interface GetEngineOptions {
@@ -279,6 +282,12 @@ export function preloadEngine(level?: number, options: GetEngineOptions = {}): v
   void getEngine(level, options).catch(() => undefined);
 }
 
+/** Gets whatever this opponent needs ready before its first move. */
+export function preloadOpponent({ level, scale }: { level: number; scale: RatingScale }): void {
+  if (!isTop(level)) preloadMaia();
+  if (needsEngine(level, scale)) preloadEngine(level, { retryFull: true });
+}
+
 /**
  * Called once when the app opens. The compact engine is tiny, so it starts at once. The downloaded full engine is
  * about 94 MB, so when the last game was at Maximum it waits for a game to start (`startGame`, `resumeGame`).
@@ -287,7 +296,9 @@ export function warmUpEngine(): void {
   void strongEngine
     .ready()
     .then(() => {
-      if (!(isTop(settings.peek().setup.level) && strongEngine.installed())) preloadEngine();
+      const { level } = settings.peek().setup;
+      if (!isTop(level)) preloadMaia();
+      if (!(isTop(level) && strongEngine.installed())) preloadEngine();
     })
     .catch(() => undefined);
 }

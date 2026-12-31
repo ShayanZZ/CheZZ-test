@@ -6,12 +6,12 @@ test.use({ serviceWorkers: 'block' });
 type Key = 'Shift' | 'Control' | 'Alt';
 
 /** The transforms of the marked squares on the board in view. */
-const marks = (page: Page, colour?: string) =>
+const marks = (page: Page, color?: string) =>
   page
-    .locator(`.board:visible .mark.${colour ? `shape-${colour}` : 'shape'}`)
+    .locator(`.board:visible .mark.${color ? `shape-${color}` : 'shape'}`)
     .evaluateAll((all) => all.map((mark) => (mark as HTMLElement).style.transform));
-const arrows = (page: Page, colour?: string) =>
-  page.locator(`.board:visible .board-shapes .${colour ? `shape-${colour}` : 'shape'}`);
+const arrows = (page: Page, color?: string) =>
+  page.locator(`.board:visible .board-shapes .${color ? `shape-${color}` : 'shape'}`);
 
 async function expectNothingDrawn(page: Page): Promise<void> {
   await expect.poll(() => marks(page)).toEqual([]);
@@ -89,7 +89,7 @@ for (const [screen, width, height] of [
     await expect(arrows(page, 'red')).toHaveCount(1);
     await rightClick(page, 'd4');
 
-    // Colours come from the key held down.
+    // Colors come from the key held down.
     await rightDrag(page, 'b1', 'c3', { key: 'Shift' });
     await rightDrag(page, 'd2', 'd4', { key: 'Control' });
     await rightDrag(page, 'c1', 'g5', { key: 'Alt' });
@@ -99,10 +99,10 @@ for (const [screen, width, height] of [
     await expect(arrows(page, 'blue')).toHaveCount(1);
     await expect(arrows(page, 'yellow')).toHaveCount(1);
     await expect(arrows(page, 'red')).toHaveCount(1);
-    for (const colour of ['green', 'yellow', 'red']) {
-      await expect.poll(async () => (await marks(page, colour)).length).toBe(1);
+    for (const color of ['green', 'yellow', 'red']) {
+      await expect.poll(async () => (await marks(page, color)).length).toBe(1);
     }
-    // The same line in another colour changes the colour instead of adding a second arrow.
+    // The same line in another color changes the color instead of adding a second arrow.
     await rightDrag(page, 'g1', 'f3', { key: 'Shift' });
     await expect(arrows(page, 'red')).toHaveCount(0);
     await expect(arrows(page, 'green')).toHaveCount(2);

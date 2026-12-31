@@ -37,24 +37,29 @@ move with `uci` and `san`; a variation is reviewed by passing its last node).
      If the move is the engine's first choice, the loss is 0 (this keeps independent searches from rating a best move as a slip).
    - `cpLoss` is the same in centipawns (bounded), for ACPL.
    - `accuracy` = `moveAccuracy(winLoss)`, an exponential curve from 100 (no loss) towards 0.
-4. **Classes** (`classifyMove`, thresholds in `DEFAULT_THRESHOLDS`, in win-percentage points given away):
+4. **Classes** (`classifyMove`, thresholds in `DEFAULT_THRESHOLDS`). Limits are win-percentage points given away. The rules are
+   checked from top to bottom and the first match wins. They follow the open-source Chesskit classifier; `miss` is CheZZ's own.
 
-   | Class        | Rule                                                                                                                                                |
-   | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `forced`     | The mover had exactly one legal move. Not rated, left out of accuracy and ACPL.                                                                     |
-   | `book`       | The position after the move is a named opening position (`openings.ts`) and the loss is below `bookBelow` (5). Counts in accuracy and ACPL.         |
-   | `great`      | The engine's first choice, and the second-best line was at least 15 points worse (an only move). Not given when the mover already had 95 % or more. |
-   | `best`       | The engine's first choice.                                                                                                                          |
-   | `excellent`  | Loss below 2.                                                                                                                                       |
-   | `good`       | Loss below 5.                                                                                                                                       |
-   | `inaccuracy` | Loss below 10.                                                                                                                                      |
-   | `mistake`    | Loss below 20.                                                                                                                                      |
-   | `blunder`    | Loss of 20 or more.                                                                                                                                 |
+   | Class        | Rule                                                                                                                                                                                                                           |
+   | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `forced`     | The mover had exactly one legal move. Left out of accuracy and ACPL.                                                                                                                                                           |
+   | `book`       | The position after the move is a named opening position (`openings.ts`) and the loss is at most 5.                                                                                                                             |
+   | `brilliant`  | A piece sacrifice that loses at most 2, leaves the mover at 50 % or more, and was not needed to win (the best other move gave at most 97 %).                                                                                   |
+   | `great`      | The same conditions without a sacrifice, not a simple recapture, and the move either turns a worse position into a better one (a gain above 10) or beats the best other move by more than 10.                                  |
+   | `best`       | The engine's first choice.                                                                                                                                                                                                     |
+   | `miss`       | A forced mate in 5 or fewer is let go while the mover stays at 50 % or more; or the loss is above 10 right after the opponent gave away more than 10, and the mover is no more than 5 points worse off than before that error. |
+   | `blunder`    | Loss above 20.                                                                                                                                                                                                                 |
+   | `mistake`    | Loss above 10.                                                                                                                                                                                                                 |
+   | `inaccuracy` | Loss above 5.                                                                                                                                                                                                                  |
+   | `good`       | Loss above 2.                                                                                                                                                                                                                  |
+   | `excellent`  | Loss of 2 or less.                                                                                                                                                                                                             |
 
-   These are an initial calibration modelled on expected-points loss. They are meant to be tuned after looking at real reviews: pass `thresholds` to try other values. The first four limits (excellent, good, inaccuracy, mistake) are sliders in Settings (`AnalysisSettings.ratings`); `rerate(review, thresholds)` rates a finished review again from its stored evaluations, with no search.
-   There is no "brilliant" class yet (it needs sacrifice detection) and no "book" class (opening names come with the opening database in M2b).
+   Delivering checkmate is never `brilliant` or `great`. The four limits (2, 5, 10, 20) are sliders in Settings, Engine
+   (`AnalysisSettings.ratings`); changing them also moves the `book` and `miss` limits built on them. `rerate(review, thresholds)`
+   rates a finished review again from its stored evaluations, with no search.
 
-5. **Summary** per side: `moves`, `counts` per class, `accuracy` and `acpl`.
+5. **Summary** per side: `moves`, `counts` per class, `accuracy` and `acpl`. The review table lists ten ratings and counts
+   forced moves under Best.
    - Game accuracy is the mean of the volatility-weighted mean and the harmonic mean of the move accuracies. Each move is weighted by the spread of the
      win percentage over a short window starting at the move (bounded 0.5 to 12), so sharp phases count more than calm ones; the harmonic mean makes a few bad moves
      count for more than a plain average would. This is the same family of method as Lichess's published accuracy description, written independently; numbers will
@@ -107,4 +112,4 @@ and implements the same interface.
 
 ## Not here yet
 
-Opening names, the "book" class and the brilliant class, retry / learn-from-mistakes, the persistent cache (M4), and applying a review to the move tree as annotations (glyphs and comments in PGN, M4).
+The brilliant class, and evaluation comments in exported PGN (move signs are written).

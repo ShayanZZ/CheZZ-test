@@ -1,6 +1,6 @@
 import type { Color, TimeControl } from '@chezz/core';
 import { timeControl } from '@chezz/core';
-import { MAX_ELO, MIN_ELO } from '@chezz/engine';
+import { TOP_LEVEL, convertLevel, minLevel, type RatingScale } from '@chezz/engine';
 
 export type PlayMode = 'engine' | 'local';
 export type ColorChoice = Color | 'random';
@@ -10,8 +10,10 @@ export interface GameSetup {
   mode: PlayMode;
   /** Side played against the engine. */
   color: ColorChoice;
-  /** Approximate rating, comparable with chess.com and Lichess. */
+  /** Rating on the chosen site's scale; `TOP_LEVEL` is the engine without limits. */
   level: number;
+  /** Which site's rating `level` is. */
+  scale: RatingScale;
   /** `undefined`: no clock. */
   time: TimeControl | undefined;
   /** Two players sitting opposite each other: the game uses the Symmetric piece set, whose pieces read the same from both sides. */
@@ -23,23 +25,27 @@ export interface Level {
   elo: number;
 }
 
-/** Eight preset strengths, from a first-time player to the unlimited engine. Names live in the i18n catalog (`level.<id>`). */
+/** Eight preset strengths as Chess.com ratings. Names live in the i18n catalog (`level.<id>`). */
 export const LEVELS: readonly Level[] = [
-  { id: 'beginner', elo: 250 },
-  { id: 'novice', elo: 500 },
-  { id: 'casual', elo: 800 },
+  { id: 'beginner', elo: 400 },
+  { id: 'novice', elo: 700 },
+  { id: 'casual', elo: 1000 },
   { id: 'intermediate', elo: 1400 },
   { id: 'advanced', elo: 1800 },
-  { id: 'expert', elo: 2300 },
-  { id: 'master', elo: 2800 },
-  { id: 'maximum', elo: MAX_ELO },
+  { id: 'expert', elo: 2200 },
+  { id: 'master', elo: 2600 },
+  { id: 'maximum', elo: TOP_LEVEL },
 ];
 
-export const MIN_LEVEL = MIN_ELO;
-export const MAX_LEVEL = MAX_ELO;
+export const MIN_LEVEL = minLevel('elo');
+export const MAX_LEVEL = TOP_LEVEL;
 
-export const levelOf = (elo: number): Level | undefined =>
-  LEVELS.find((level) => level.elo === elo);
+/** A preset's rating on the given scale (the same strength on both). */
+export const presetElo = (level: Level, scale: RatingScale): number =>
+  convertLevel(level.elo, 'elo', scale);
+
+export const levelOf = (elo: number, scale: RatingScale): Level | undefined =>
+  LEVELS.find((level) => presetElo(level, scale) === elo);
 
 export interface TimePreset {
   id: string;
@@ -80,6 +86,7 @@ export const DEFAULT_SETUP: GameSetup = {
   mode: 'engine',
   color: 'white',
   level: 1500,
+  scale: 'elo',
   time: undefined,
   faceToFace: false,
 };
@@ -91,6 +98,6 @@ export const sameControl = (a: TimeControl | undefined, b: TimeControl | undefin
 export const controlLabel = (control: TimeControl | undefined): string =>
   control ? presetLabel(control.initialMs / 60_000, control.incrementMs / 1000) : '';
 
-/** Resolves "random" to a colour (injectable randomness for tests). */
+/** Resolves "random" to a color (injectable randomness for tests). */
 export const resolveColor = (choice: ColorChoice, random: () => number = Math.random): Color =>
   choice === 'random' ? (random() < 0.5 ? 'white' : 'black') : choice;
